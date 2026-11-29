@@ -123,7 +123,7 @@ function diagModal(){modal(`<div class="box-h"><h2 class="t-title">Diagnostics</
 
 // ---------- Tools hub (Courses) ----------
 function toolsHtml(C){const lastM=(S.mocks||[]).filter(m=>m.c===C.id).slice(-1)[0];const row=(act,id,icn,t,sub)=>`<button class="row" data-act="${act}"${id!=null?` data-id="${id}"`:''}><span class="mark">${ic(icn,18)}</span><span class="main-t"><span class="t">${t}</span><span class="s">${sub}</span></span><span class="end">${ic('chev',16)}</span></button>`;
- const study=[row('mocks',C.id,'clock','Mock exams',`Practice, mixed, diagnostic, weakness-focused, midterm, final and challenge exams, with a full report${lastM?`. Last: ${lastM.score}/${lastM.n}`:''}`),
+ const study=[row('learnpick',C.id,'seal','Learn mode','Finds where your understanding ends, plans a path to your goal, and teaches it step by step'),row('mocks',C.id,'clock','Mock exams',`Practice, mixed, diagnostic, weakness-focused, midterm, final and challenge exams, with a full report${lastM?`. Last: ${lastM.score}/${lastM.n}`:''}`),
   row('fc',C.id,'cards','Flashcards',`${fcDeck(C.id).length} cards from lesson key facts, your mistakes and your documents`),row('lib',C.id,'book','Formula and concept library','Every formula, definition and theorem, with examples and related topics'),
   row('notes',null,'file','Your notes and documents','Lecture notes, slides and past exams: revision notes, flashcards and questions from them'),row('ch',C.id,'trophy','Challenge a friend','The same 10 questions for both of you. Compare scores'),
   row('focus',null,'focus','Focus session','Timed focus blocks with breaks and an objective'),row('cal',null,'clock','Calendar','Tests, assignments and study days. Export to your calendar app')];

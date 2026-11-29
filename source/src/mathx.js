@@ -12,8 +12,8 @@ const MX_NAMES=Object.keys(MX_FN).concat(Object.keys(MX_GREEK),['pi']).sort((a,b
 function mxPre(s){s=String(s);
  const grab=(str,i)=>{if(str[i]!=='{'){const m=str.slice(i).match(/^\s*(\\[a-zA-Z]+|.)/);return m?[m[1],i+m[0].length]:['',i]}let d=0,j=i;for(;j<str.length;j++){if(str[j]==='{')d++;else if(str[j]==='}'){d--;if(!d)break}}return[str.slice(i+1,j),j+1]};
  let guard=0;while(/\\[dt]?frac/.test(s)&&guard++<50){const i=s.search(/\\[dt]?frac/);const k=s.indexOf('frac',i)+4;const[a,j]=grab(s,k);const[b,l]=grab(s,j);s=s.slice(0,i)+`((${a})/(${b}))`+s.slice(l)}
- guard=0;while(/\\sqrt/.test(s)&&guard++<50){const i=s.indexOf('\\sqrt');let k=i+5,n=null;if(s[k]==='['){const c=s.indexOf(']',k);n=s.slice(k+1,c);k=c+1}const[a,j]=grab(s,k);s=s.slice(0,i)+(n?`((${a})^(1/(${n})))`:`sqrt(${a})`)+s.slice(j)}
- s=s.replace(/\\left|\\right|\\,|\\;|\\!|\\ /g,'').replace(/\\cdot|\\times/g,'*').replace(/\\div/g,'/').replace(/\\operatorname\{([a-z]+)\}/g,'$1').replace(/\\(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|ln|log|exp|pi|alpha|beta|gamma|delta|theta|lambda|mu|sigma|omega|phi|tau|rho)\b/g,'$1 ').replace(/\\infty/g,'∞').replace(/[{]/g,'(').replace(/[}]/g,')');
+ guard=0;while(/\\sqrt/.test(s)&&guard++<50){const i=s.indexOf('\\sqrt');let k=i+5,n=null;if(s[k]==='['){const c=s.indexOf(']',k);if(c<0)throw new Error('A [ isn’t closed');n=s.slice(k+1,c);k=c+1}const[a,j]=grab(s,k);s=s.slice(0,i)+(n?`((${a})^(1/(${n})))`:`sqrt(${a})`)+s.slice(j)}
+ s=s.replace(/\\left|\\right|\\,|\\;|\\!|\\ /g,'').replace(/\\cdot|\\times/g,'*').replace(/\\div/g,'/').replace(/\\operatorname\{([a-z]+)\}/g,'$1').replace(/\\(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|ln|log|exp|pi|alpha|beta|gamma|delta|theta|lambda|mu|sigma|omega|phi|tau|rho)(?![a-zA-Z])/g,'$1 ').replace(/\\infty/g,'∞').replace(/\\leq?(?![a-zA-Z])/g,'≤').replace(/\\geq?(?![a-zA-Z])/g,'≥').replace(/\\neq?(?![a-zA-Z])/g,'≠').replace(/[{\[]/g,'(').replace(/[}\]]/g,')');
  s=s.replace(/[×·∙]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\*\*/g,'^').replace(/θ/g,'theta').replace(/α/g,'alpha').replace(/β/g,'beta').replace(/λ/g,'lambda').replace(/ω/g,'omega').replace(/μ/g,'mu');
  return s}
 
@@ -37,14 +37,21 @@ function mxParse(src){const T=mxTok(mxPre(src));let p=0,absD=0;const pk=()=>T[p]
   if(k.t==='n')return{k:'n',v:k.v,s:k.s};if(k.t==='c')return{k:'c',v:k.v};if(k.t==='v')return{k:'v',v:k.v};
   if(k.t==='('){const e=expr();eat(')');return{k:'p',a:e}}
   if(k.t==='|'){absD++;const e=expr();absD--;eat('|');return{k:'f',f:'abs',a:e}}
-  if(k.t==='f'){let ex=null;if(pk()&&pk().t==='^'){p++;ex=postfix()}let a;if(pk()&&pk().t==='('){p++;a=expr();eat(')')}else{if(!startsPrimary(pk()))throw new Error(`${k.v} needs something to act on`);a=power()}const c={k:'f',f:k.v,a};return ex?{k:'b',o:'^',a:c,b:ex}:c}
+  if(k.t==='f'){let ex=null,fn=k.v;if(pk()&&pk().t==='^'){p++;if(pk()&&pk().t==='-'){p++;ex={k:'neg',a:postfix()}}else ex=postfix()}
+   // sin^-1 x and \sin^{-1}(x) mean arcsin, not 1/sin
+   if(ex){let e=ex;while(e.k==='p')e=e.a;if(e.k==='neg'&&(e.a.k==='n'||e.a.k==='p')){let u=e.a;while(u.k==='p')u=u.a;if(u.k==='n'&&u.v===1){const inv={sin:'arcsin',cos:'arccos',tan:'arctan'}[fn];if(!inv)throw new Error(`${fn}^-1 is ambiguous here: write 1/${fn}(x) for a reciprocal`);fn=inv;ex=null}}}
+   let a;if(pk()&&pk().t==='('){p++;a=expr();eat(')')}else{if(!startsPrimary(pk()))throw new Error(`${fn} needs something to act on`);a=power();
+    // sin 2x means sin(2x): a number coefficient takes the letters right after it
+    if(a.k==='n')while(pk()&&(pk().t==='v'||pk().t==='c'))a={k:'b',o:'*',a,b:power(),im:true}}
+   const c={k:'f',f:fn,a};return ex?{k:'b',o:'^',a:c,b:ex}:c}
   throw new Error(k.t===')'?'There’s an extra closing bracket':`Unexpected “${k.t}”`)}
  if(!T.length)throw new Error('Empty');const e=expr();if(p<T.length)throw new Error(T[p].t===')'?'There’s an extra closing bracket':`Unexpected “${T[p].t==='v'?T[p].v:T[p].t}”`);return e}
 
 function mxEval(n,env){switch(n.k){case'n':return n.v;case'c':return MX_CONST[n.v];case'v':return n.v in env?env[n.v]:NaN;case'p':return mxEval(n.a,env);case'neg':return-mxEval(n.a,env);
  case'fact':{const v=mxEval(n.a,env);if(v<0||v>170||Math.abs(v-Math.round(v))>1e-9)return NaN;let r=1;for(let i=2;i<=Math.round(v);i++)r*=i;return r}
  case'f':return MX_FN[n.f](mxEval(n.a,env));
- case'b':{const a=mxEval(n.a,env),b=mxEval(n.b,env);switch(n.o){case'+':return a+b;case'-':return a-b;case'*':return a*b;case'/':return a/b;case'^':{if(a<0&&Math.abs(b-Math.round(b))>1e-12){const q=1/b,qi=Math.round(q);if(Math.abs(q-qi)<1e-9&&qi%2)return-Math.pow(-a,b);return NaN}return Math.pow(a,b)}}}}return NaN}
+ case'b':{const a=mxEval(n.a,env),b=mxEval(n.b,env);switch(n.o){case'+':return a+b;case'-':return a-b;case'*':return a*b;case'/':return a/b;case'^':{if(a<0&&isFinite(b)&&Math.abs(b-Math.round(b))>1e-12){// real odd roots: (-8)^(2/3) = 4, (-8)^(-1/3) = -1/2
+     for(let q=3;q<100;q+=2){const pq=Math.round(b*q);if(Math.abs(b*q-pq)<1e-9){const r=Math.pow(-a,b);return pq%2?-r:r}}return NaN}return Math.pow(a,b)}}}}return NaN}
 function mxVars(n,s=new Set()){if(n.k==='v')s.add(n.v);for(const c of['a','b'])if(n[c])mxVars(n[c],s);return s}
 
 // ---- rendering ----
@@ -58,29 +65,31 @@ function mxHtml(n,ctx=0){const wrap=(s,need)=>need?`(${s})`:s;switch(n.k){
  case'f':return n.f==='sqrt'?`<span class="mx-sq">√<span class="mx-rad">${mxHtml(n.a,0)}</span></span>`:n.f==='abs'?`|${mxHtml(n.a,0)}|`:`${n.f.replace(/^arc/,'arc')} ${n.a.k==='v'||n.a.k==='n'||n.a.k==='c'?mxHtml(n.a,9):`(${mxHtml(n.a.k==='p'?n.a.a:n.a,0)})`}`;
  case'b':{const pr=MX_PREC[n.o];
   if(n.o==='/')return`<span class="mx-fr"><span>${mxHtml(un(n.a),0)}</span><span>${mxHtml(un(n.b),0)}</span></span>`;
+  if(n.o==='^'&&n.a.k==='f'&&n.a.f!=='sqrt'&&n.a.f!=='abs'){const f=n.a,g=f.a;return wrap(`${f.f}<sup>${mxHtml(un(n.b),0)}</sup> ${g.k==='v'||g.k==='n'||g.k==='c'?mxHtml(g,9):`(${mxHtml(un(g),0)})`}`,ctx>2.5)}
   if(n.o==='^')return wrap(`${mxHtml(n.a,5)}<sup>${mxHtml(un(n.b),0)}</sup>`,ctx>4);
   if(n.o==='*'){const juxt=mxJuxt(n);return wrap(mxHtml(n.a,2)+(juxt?'':' · ')+mxHtml(n.b,2.5),ctx>2)}
   return wrap(`${mxHtml(n.a,pr)} ${n.o==='-'?'−':'+'} ${mxHtml(n.b,pr+.5)}`,ctx>pr)}}return''}
 const un=n=>n.k==='p'?n.a:n;
-const mxJuxt=n=>n.im||(n.a.k==='n'&&(n.b.k==='v'||n.b.k==='c'||n.b.k==='f'||n.b.k==='p'||(n.b.k==='b'&&n.b.o==='^'&&n.b.a.k!=='n')));
+const mxJuxt=n=>{let l=n.b;while(l.k==='b'||l.k==='fact')l=l.a;if(l.k==='n')return false;return n.im||(n.a.k==='n'&&(n.b.k==='v'||n.b.k==='c'||n.b.k==='f'||n.b.k==='p'||(n.b.k==='b'&&n.b.o==='^'&&n.b.a.k!=='n')))};
+const MX_TEXF=['sec','csc','cot','sin','cos','tan','ln','log','exp','sinh','cosh','tanh','arcsin','arccos','arctan'];
 function mxTex(n,ctx=0){const wrap=(s,need)=>need?`\\left(${s}\\right)`:s;switch(n.k){
  case'n':return n.s||String(n.v);case'c':return n.v==='pi'?'\\pi':'e';case'v':{const[b,s]=n.v.split('_');return(MX_GREEK[b]?'\\'+b:b)+(s?`_{${s}}`:'')}
  case'p':return n.a.k==='b'&&n.a.o==='/'?mxTex(n.a,0):wrap(mxTex(n.a,0),true);case'neg':return wrap('-'+mxTex(n.a,3),ctx>3);case'fact':return mxTex(n.a,9)+'!';
- case'f':return n.f==='sqrt'?`\\sqrt{${mxTex(un(n.a),0)}}`:n.f==='abs'?`\\left|${mxTex(un(n.a),0)}\\right|`:['sec','csc','cot','sin','cos','tan','ln','log','exp','sinh','cosh','tanh','arcsin','arccos','arctan'].includes(n.f)?`\\${n.f}${n.a.k==='p'?mxTex(n.a):`\\left(${mxTex(n.a,0)}\\right)`}`:`\\operatorname{${n.f}}\\left(${mxTex(un(n.a),0)}\\right)`;
- case'b':{const pr=MX_PREC[n.o];if(n.o==='/')return`\\frac{${mxTex(un(n.a),0)}}{${mxTex(un(n.b),0)}}`;if(n.o==='^')return wrap(`${mxTex(n.a,5)}^{${mxTex(un(n.b),0)}}`,ctx>4);
+ case'f':return n.f==='sqrt'?`\\sqrt{${mxTex(un(n.a),0)}}`:n.f==='abs'?`\\left|${mxTex(un(n.a),0)}\\right|`:MX_TEXF.includes(n.f)?`\\${n.f}${n.a.k==='p'?mxTex(n.a):`\\left(${mxTex(n.a,0)}\\right)`}`:`\\operatorname{${n.f}}\\left(${mxTex(un(n.a),0)}\\right)`;
+ case'b':{const pr=MX_PREC[n.o];if(n.o==='/')return`\\frac{${mxTex(un(n.a),0)}}{${mxTex(un(n.b),0)}}`;if(n.o==='^'&&n.a.k==='f'&&n.a.f!=='sqrt'&&n.a.f!=='abs'&&MX_TEXF.includes(n.a.f))return wrap(`\\${n.a.f}^{${mxTex(un(n.b),0)}}\\left(${mxTex(un(n.a.a),0)}\\right)`,ctx>2.5);if(n.o==='^')return wrap(`${mxTex(n.a,5)}^{${mxTex(un(n.b),0)}}`,ctx>4);
   if(n.o==='*')return wrap(mxTex(n.a,2)+(mxJuxt(n)?' ':' \\cdot ')+mxTex(n.b,2.5),ctx>2);return wrap(`${mxTex(n.a,pr)} ${n.o} ${mxTex(n.b,pr+.5)}`,ctx>pr)}}return''}
 
 // ---- a line: expression, equation or inequality ----
-function mxLine(src){const raw=String(src).trim();if(!raw)return null;
+function mxLine(src){const raw=String(src).trim();if(!raw)return null;if(raw.length>1500)throw new Error('That line is too long to check');if(/^d\s*\/\s*d[a-z]$/.test(raw))throw new Error('Write what to differentiate after d/dx');
  {const c=mxCongParse(raw.replace(/\\equiv/g,'≡').replace(/\\pmod\{([^}]+)\}/g,'(mod $1)'));if(c){c.src=raw;return c}}
- const dd=raw.match(/^\s*d\s*\/\s*d([a-z])\s*(.+)$/);if(dd){const inner=mxParse(dd[2]);return{kind:'expr',E:mxDiff(inner,dd[1]),dOf:inner,dv:dd[1],vars:mxVars(inner),src:raw,label:null,isD:true}}
+ const dd=raw.match(/^\s*d\s*\/\s*d([a-z])\s*(.+)$/)||mxPre(raw).match(/^\s*\(\(d\)\/\(d\s*([a-z])\)\)\s*(.+)$/);if(dd){const inner=mxParse(dd[2]);return{kind:'expr',E:mxDiff(inner,dd[1]),dOf:inner,dv:dd[1],vars:mxVars(inner),src:raw,label:null,isD:true}}
  let s=mxPre(raw);let label=null;
- const fx=s.match(/^\s*([a-zA-Z])\s*\(\s*([a-z])\s*\)\s*=(.*)$/);if(fx){label=`${fx[1]}(${fx[2]})`;s=fx[3]}
- const rel=s.match(/<=|>=|≤|≥|=|<|>/);
- if(rel&&!fx){const i=rel.index,op=rel[0].replace('<=','≤').replace('>=','≥');const L=mxParse(s.slice(0,i)),R=mxParse(s.slice(i+rel[0].length));if(/[=<>≤≥]/.test(s.slice(i+rel[0].length)))throw new Error('Use one = per line');return{kind:op==='='?'eq':'ineq',op,L,R,vars:new Set([...mxVars(L),...mxVars(R)]),src:raw,label:L.k==='v'&&L.v==='y'?'y':null}}
+ let fx=s.match(/^\s*([a-zA-Z])\s*\(\s*([a-z])\s*\)\s*=(.*)$/);if(fx&&fx[1]===fx[2])fx=null;if(fx){label=`${fx[1]}(${fx[2]})`;s=fx[3]}
+ const rel=s.match(/<=|>=|≤|≥|≠|=|<|>/);
+ if(rel&&!fx){const i=rel.index,op=rel[0].replace('<=','≤').replace('>=','≥');if(/[=<>≤≥≠]/.test(s.slice(i+rel[0].length)))throw new Error('Use one = per line');const L=mxParse(s.slice(0,i)),R=mxParse(s.slice(i+rel[0].length));return{kind:op==='='?'eq':'ineq',op,L,R,vars:new Set([...mxVars(L),...mxVars(R)]),src:raw,label:L.k==='v'&&L.v==='y'?'y':null}}
  const E=mxParse(s);return{kind:'expr',E,vars:mxVars(E),src:raw,label}}
 function mxLineHtml(l){if(l.kind==='cong')return`${mxHtml(l.L)} ≡ ${mxHtml(l.R)} (mod ${l.n})`;if(l.isD)return`<span class="mx-fr"><span>d</span><span>d<i>${l.dv}</i></span></span>[${mxHtml(l.dOf)}]`;if(l.kind==='expr')return(l.label?`${l.label.replace(/^(\w)\((\w)\)$/,'<i>$1</i>(<i>$2</i>)')} = `:'')+mxHtml(l.E);return`${mxHtml(l.L)} ${l.op==='≤'||l.op==='≥'?l.op:l.op} ${mxHtml(l.R)}`}
-function mxLineTex(l){if(l.kind==='cong')return`${mxTex(l.L)} \\equiv ${mxTex(l.R)} \\pmod{${l.n}}`;if(l.isD)return`\\frac{d}{d${l.dv}}\\left[${mxTex(l.dOf)}\\right]`;if(l.kind==='expr')return(l.label?`${l.label} = `:'')+mxTex(l.E);return`${mxTex(l.L)} ${{'=':'=','<':'<','>':'>','≤':'\\le','≥':'\\ge'}[l.op]} ${mxTex(l.R)}`}
+function mxLineTex(l){if(l.kind==='cong')return`${mxTex(l.L)} \\equiv ${mxTex(l.R)} \\pmod{${l.n}}`;if(l.isD)return`\\frac{d}{d${l.dv}}\\left[${mxTex(l.dOf)}\\right]`;if(l.kind==='expr')return(l.label?`${l.label} = `:'')+mxTex(l.E);return`${mxTex(l.L)} ${{'=':'=','<':'<','>':'>','≤':'\\le','≥':'\\ge','≠':'\\neq'}[l.op]} ${mxTex(l.R)}`}
 // function of x for plotting, if the line is one
 function mxPlotFn(l){if(!l)return null;let E=null;if(l.kind==='expr')E=l.E;else if(l.kind==='eq'&&l.L.k==='v'&&l.L.v==='y'&&!mxVars(l.R).has('y'))E=l.R;if(!E)return null;const vs=[...mxVars(E)];if(vs.some(v=>v!=='x'))return null;if(!vs.length&&l.kind==='expr'&&!l.label)return null;return x=>mxEval(E,{x})}
 
@@ -92,11 +101,14 @@ function mxRoots(h,lo=-10,hi=10){const N=4000,dx=(hi-lo)/N,rs=[];let px=lo,py=h(
  for(let i=1;i<=N;i++){const x=lo+i*dx,y=h(x);if(isFinite(py)&&Math.abs(py)<1e-12)add(px);
   if(isFinite(py)&&isFinite(y)&&py*y<0){let a=px,b=x,fa=py;for(let k=0;k<80;k++){const m=(a+b)/2,fm=h(m);if(!isFinite(fm))break;if(fa*fm<=0)b=m;else{a=m;fa=fm}}const m=(a+b)/2;if(Math.abs(h(m))<1e-6*(1+Math.abs(py)+Math.abs(y)))add(m)}
   px=x;py=y}
+ if(isFinite(py)&&Math.abs(py)<1e-12)add(px);
  // touching roots (like x² = 0): local minimum of |h| near zero
  for(let i=1;i<N;i++){const x=lo+i*dx,a=Math.abs(h(x-dx)),b=Math.abs(h(x)),c=Math.abs(h(x+dx));if(b<=a&&b<=c&&b<1e-3){let L=x-dx,R=x+dx;for(let k=0;k<60;k++){const m1=L+(R-L)/3,m2=R-(R-L)/3;if(Math.abs(h(m1))<Math.abs(h(m2)))R=m2;else L=m1}const m=(L+R)/2;if(Math.abs(h(m))<1e-9)add(m)}}
  return rs.sort((a,b)=>a-b)}
 // Compare consecutive lines. Returns {s:'ok'|'bad'|'unk', msg}
 function mxCheck(A,B){if(!A||!B)return null;if(A.kind==='cong'&&B.kind==='cong')return mxCongCheck(A,B);if(A.kind==='cong'||B.kind==='cong')return null;
+ // a d/dx line is an operation on the line above, not an equal step: confirm it differentiates that line, otherwise it starts something new
+ if(B.isD&&A.kind==='expr'){const r=mxCheck({kind:'expr',E:A.E,vars:mxVars(A.E)},{kind:'expr',E:B.dOf,vars:mxVars(B.dOf)});return r&&r.s==='ok'?{s:'ok',msg:'Differentiates the line above'}:null}
  if(A.kind==='expr'&&B.kind==='expr'){const vs=[...new Set([...A.vars,...B.vars])];let ok=0,dom=0;
   for(const e of mxSamples(vs,40)){const a=mxEval(A.E,e),b=mxEval(B.E,e);if(isFinite(a)&&isFinite(b)){if(!mxClose(a,b))return{s:'bad',msg:`Not equal: ${vs.length?`at ${vs.map(v=>`${v.replace('_','')} = ${e[v]}`).join(', ')}, `:''}the line above is ${mxFmt(a)} but this one is ${mxFmt(b)}`};ok++}else if(isFinite(a)!==isFinite(b))dom++}
   if(ok<6)return{s:'unk',msg:'Couldn’t check: too few values where both lines are defined'};return{s:'ok',msg:dom?'Equal wherever both are defined (one line is defined in places the other isn’t)':'Equal for every value tested'}}
@@ -104,11 +116,16 @@ function mxCheck(A,B){if(!A||!B)return null;if(A.kind==='cong'&&B.kind==='cong')
   if(vs.length===0){const ta=mxClose(mxEval(A.L,{}),mxEval(A.R,{})),tb=mxClose(mxEval(B.L,{}),mxEval(B.R,{}));return tb?{s:'ok',msg:'True'}:{s:'bad',msg:`False: the left side is ${mxFmt(mxEval(B.L,{}))}, the right side is ${mxFmt(mxEval(B.R,{}))}`}}
   if(vs.length>1)return{s:'unk',msg:'Step checks for equations work with one variable'};const v=vs[0];
   const ha=x=>mxEval(A.L,{[v]:x})-mxEval(A.R,{[v]:x}),hb=x=>mxEval(B.L,{[v]:x})-mxEval(B.R,{[v]:x});
-  const idA=mxSamples([v],30).every(e=>{const y=ha(e[v]);return!isFinite(y)||Math.abs(y)<1e-9}),idB=mxSamples([v],30).every(e=>{const y=hb(e[v]);return!isFinite(y)||Math.abs(y)<1e-9});
+  const ident=h=>{let fin=0;for(const e of mxSamples([v],30)){const y=h(e[v]);if(isFinite(y)){if(Math.abs(y)>=1e-9)return false;fin++}}return fin>=3};const idA=ident(ha),idB=ident(hb);
   if(idA||idB)return idA&&idB?{s:'ok',msg:'Both are true for every value'}:{s:'bad',msg:idB?`This line is true for every ${v}, but the line above isn’t`:`The line above is true for every ${v}, this one isn’t`};
-  const ra=mxRoots(ha),rb=mxRoots(hb);const lost=ra.filter(r=>!rb.some(q=>Math.abs(q-r)<1e-5)),extra=rb.filter(r=>!ra.some(q=>Math.abs(q-r)<1e-5));
+  // a root of one side is only lost/gained if the other side is clearly not 0 there (guards against a scan missing a root)
+  const near0=(h,r)=>{const y=h(r);if(isFinite(y)&&Math.abs(y)<1e-7)return true;const d=1e-7*(1+Math.abs(r)),p=h(r-d),q=h(r+d);return isFinite(p)&&isFinite(q)&&p*q<=0&&Math.abs(p)<1e-3&&Math.abs(q)<1e-3};
+  const cmp=L=>{const ra=mxRoots(ha,-L,L),rb=mxRoots(hb,-L,L),same=(q,r)=>Math.abs(q-r)<1e-5*(1+Math.abs(r));return{L,ra:ra.length?ra:rb,lost:ra.filter(r=>!rb.some(q=>same(q,r))&&!near0(hb,r)),extra:rb.filter(r=>!ra.some(q=>same(q,r))&&!near0(ha,r))}};
+  // look between −10 and 10 first, then wider so answers like x = 200 are checked too
+  let C=cmp(10);if(!C.lost.length&&!C.extra.length){const W=cmp(1000);if(W.lost.length||W.extra.length||!C.ra.length)C=W;if(!C.ra.length)C=cmp(1e6)}
+  const{ra,lost,extra}=C,rng=C.L===10?'−10 and 10':C.L===1000?'−1000 and 1000':'−10⁶ and 10⁶';
   const f=rs=>rs.slice(0,4).map(r=>`${v} ≈ ${mxFmt(+r.toFixed(6))}`).join(', ')+(rs.length>4?'…':'');
-  if(!lost.length&&!extra.length)return{s:'ok',msg:ra.length?`Same solutions (${f(ra)}), checked for ${v} between −10 and 10`:`Neither has a solution with ${v} between −10 and 10`};
+  if(!lost.length&&!extra.length)return{s:'ok',msg:ra.length?`Same solutions (${f(ra)}), checked for ${v} between ${rng}`:`Neither has a solution with ${v} between ${rng}`};
   return{s:'bad',msg:[lost.length?`Lost solution${lost.length>1?'s':''} ${f(lost)}`:'',extra.length?`gained ${f(extra)}, which doesn’t solve the line above`:''].filter(Boolean).join('; ').replace(/^g/,'G')+'. Did you divide by something that can be 0, or square both sides?'}}
  if(A.kind==='expr'&&B.kind==='eq')return null;
  return{s:'unk',msg:A.kind==='ineq'||B.kind==='ineq'?'Inequality steps aren’t checked yet':null}}
@@ -119,7 +136,7 @@ let MX_DEG=false;
  for(const[f,g]of[['asin',Math.asin],['acos',Math.acos],['atan',Math.atan]]){MX_FN[f]=x=>MX_DEG?g(x)/k:g(x);MX_FN['arc'+f.slice(1)]=MX_FN[f]}}
 
 // ---- symbolic derivative with light simplification ----
-const mN=v=>({k:'n',v,s:String(v)}),mB=(o,a,b)=>({k:'b',o,a,b}),mF=(f,a)=>({k:'f',f,a});
+const mN=v=>({k:'n',v,s:String(+v.toPrecision(12))}),mB=(o,a,b)=>({k:'b',o,a,b}),mF=(f,a)=>({k:'f',f,a});
 function mxSimp(n){if(!n)return n;if(n.k==='p')return mxSimp(n.a);if(n.k==='neg'){const a=mxSimp(n.a);if(a.k==='n')return mN(-a.v);if(a.k==='neg')return a.a;return{k:'neg',a}}
  if(n.k==='f')return mF(n.f,mxSimp(n.a));if(n.k==='fact')return{k:'fact',a:mxSimp(n.a)};if(n.k!=='b')return n;
  const a=mxSimp(n.a),b=mxSimp(n.b),isN=(x,v)=>x.k==='n'&&x.v===v;
@@ -141,7 +158,7 @@ function mxD(n,v){const d=x=>mxD(x,v),has=x=>mxVars(x).has(v);if(!has(n))return 
   case'sec':return ch(mB('*',mF('sec',a),mF('tan',a)));case'csc':return ch({k:'neg',a:mB('*',mF('csc',a),mF('cot',a))});case'cot':return ch({k:'neg',a:mB('^',mF('csc',a),mN(2))});
   case'ln':return mB('/',da,a);case'log':return mB('/',da,mB('*',a,mF('ln',mN(10))));case'exp':return ch(n);case'sqrt':return mB('/',da,mB('*',mN(2),n));
   case'asin':case'arcsin':return mB('/',da,mF('sqrt',mB('-',mN(1),mB('^',a,mN(2)))));case'acos':case'arccos':return{k:'neg',a:mB('/',da,mF('sqrt',mB('-',mN(1),mB('^',a,mN(2)))))};case'atan':case'arctan':return mB('/',da,mB('+',mN(1),mB('^',a,mN(2))));
-  case'sinh':return ch(mF('cosh',a));case'cosh':return ch(mF('sinh',a));case'tanh':return ch(mB('^',mF('sech',a),mN(2)));case'abs':return ch(mB('/',a,n))}}}
+  case'sinh':return ch(mF('cosh',a));case'cosh':return ch(mF('sinh',a));case'tanh':return ch(mB('/',mN(1),mB('^',mF('cosh',a),mN(2))));case'abs':return ch(mB('/',a,n))}}}
  throw new Error('Can’t differentiate that')}
 MX_FN.sech=x=>1/Math.cosh(x);
 function mxDiff(E,v='x'){let r=mxD(E,v);for(let i=0;i<4;i++)r=mxSimp(r);return r}
@@ -152,7 +169,7 @@ const modP=(a,n)=>((a%n)+n)%n;
 function modInv(a,n){let[o,r]=[modP(a,n),n],[s0,s1]=[1,0];while(r){const q=Math.floor(o/r);[o,r]=[r,o-q*r];[s0,s1]=[s1,s0-q*s1]}return o===1?modP(s0,n):null}
 function modPow(b,e,n){let r=1%n;b=modP(b,n);while(e>0){if(e&1)r=r*b%n;b=b*b%n;e=Math.floor(e/2)}return r}
 // returns residue or {inv:true} when a division by a non-invertible number happens
-function mxModEval(n,env,m){const ev=x=>mxModEval(x,env,m);switch(n.k){case'n':if(!Number.isInteger(n.v))throw{bad:'Congruences only work with whole numbers'};return modP(n.v,m);
+function mxModEval(n,env,m){const ev=x=>mxModEval(x,env,m);switch(n.k){case'n':if(!Number.isInteger(n.v))throw{bad:'Congruences only work with whole numbers'};if(Math.abs(n.v)>Number.MAX_SAFE_INTEGER)throw{bad:'That number is too large to check exactly (over 2⁵³)'};return modP(n.v,m);
  case'v':if(!(n.v in env))throw{bad:'Unknown letter'};return modP(env[n.v],m);case'p':return ev(n.a);case'neg':return modP(-ev(n.a),m);
  case'b':{if(n.o==='^'){const e=mxEval(n.b,{});if(!Number.isInteger(e)||e<0)throw{bad:'Exponents in a congruence must be whole numbers ≥ 0'};return modPow(ev(n.a),e,m)}const a=ev(n.a),b=ev(n.b);
   if(n.o==='+')return(a+b)%m;if(n.o==='-')return modP(a-b,m);if(n.o==='*')return a*b%m;if(n.o==='/'){const iv=modInv(b,m);if(iv==null)throw{div:b};return a*iv%m}}}
@@ -162,12 +179,14 @@ function mxCongParse(s){const m=s.match(/^(.*?)(?:≡|\\equiv|===)(.*?)(?:\(\s*m
  const L=mxParse(m[1]),R=mxParse(m[2]);return{kind:'cong',L,R,n,vars:new Set([...mxVars(L),...mxVars(R)])}}
 function mxCongSet(c,M){const vs=[...c.vars];if(vs.length>1)throw{bad:'Step checks for congruences work with one variable'};const v=vs[0];const out=[];
  if(!v){try{return modP(mxModEval(c.L,{},c.n)-mxModEval(c.R,{},c.n),c.n)===0?'all':[]}catch(e){throw e}}
- for(let x=0;x<M;x++){if(modP(mxModEval(c.L,{[v]:x},c.n)-mxModEval(c.R,{[v]:x},c.n),c.n)===0)out.push(x)}return out}
+ for(let x=0;x<M;x++){if(modP(mxModEval(c.L,{[v]:x},c.n)-mxModEval(c.R,{[v]:x},c.n),c.n)===0)out.push(x)}return out.length===M?'all':out}
 function mxCongCheck(A,B){const M=A.n*B.n/gcdI(A.n,B.n);if(M>200000)return{s:'unk',msg:'Moduli too large to compare'};let a,b;
  try{a=mxCongSet(A,M)}catch(e){return{s:'unk',msg:e.bad||'Couldn’t check the line above'}}
  try{b=mxCongSet(B,M)}catch(e){if(e.div!=null)return{s:'bad',msg:`You divided by ${e.div}, which has no inverse modulo ${B.n} because gcd(${e.div}, ${B.n}) = ${gcdI(e.div,B.n)}. Division mod n only works by numbers coprime to n.`,hint:`To cancel a common factor c from both sides, divide the modulus by gcd(c, n) as well.`};return{s:'unk',msg:e.bad||'Couldn’t check this line'}}
  const v=[...B.vars][0]||[...A.vars][0]||'x';const fmt=(xs,n)=>{const r=[...new Set(xs.map(x=>x%n))].sort((p,q)=>p-q);return`${v} ≡ ${r.slice(0,6).join(', ')}${r.length>6?'…':''} (mod ${n})`};
- if(a==='all'||b==='all')return a===b?{s:'ok',msg:'Both are true'}:{s:'bad',msg:b==='all'?'This line is always true, the line above isn’t':'This line is false'};
+ if(a==='all'&&b==='all')return{s:'ok',msg:B.vars.size||A.vars.size?'Both are true for every value':'Both are true'};
+ if(a==='all'&&!B.vars.size)return{s:'bad',msg:'This line is false'};if(b==='all'&&!A.vars.size)return{s:'bad',msg:'This line is always true, the line above isn’t'};
+ const all=()=>[...Array(M).keys()];if(a==='all')a=all();if(b==='all')b=all();
  const lost=a.filter(x=>!b.includes(x)),extra=b.filter(x=>!a.includes(x));
  if(!lost.length&&!extra.length)return{s:'ok',msg:a.length?`Same solutions: ${fmt(a,M)}`:'Neither has a solution'};
  const g=A.n!==B.n?gcdI(A.n,B.n):0;

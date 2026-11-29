@@ -62,7 +62,7 @@ function balance(eq){const sides=eq.replace(/⟶|→|=>|->|=/g,'→').split('→
  const lcm=x.reduce((a,v)=>a*v[1]/gcdN(a,v[1]),1);let co=x.map(v=>v[0]*lcm/v[1]);if(co.some(v=>v<=0)){if(co.every(v=>v<0))co=co.map(v=>-v);else throw new Error('No balanced form with all positive coefficients. Check which side each species is on.')}
  const g=co.reduce((a,v)=>gcdN(a,v));co=co.map(v=>v/g);
  const check=els.every(e=>P.reduce((a,p,j)=>a+(p.el[e]||0)*co[j]*(j<L.length?1:-1),0)===0);
- const fmt=(s,c)=>`${c===1?'':c}${s.replace(/(\d+)/g,'<sub>$1</sub>')}`;
+ const fmt=(s,c)=>`${c===1?'':c}${s.replace(/([A-Za-z\)\]])(\d+)/g,'$1<sub>$2</sub>')}`;
  return{html:`${sp.slice(0,L.length).map((s,j)=>fmt(s,co[j])).join(' + ')} → ${sp.slice(L.length).map((s,j)=>fmt(s,co[L.length+j])).join(' + ')}`,co,els,check,P,sp,L:L.length}}
 function balancerModal(prev){modal(`<div class="box-h"><span class="mark">${ic('flask',18)}</span><div><div class="t-label">CHEM 120 tools</div><h2 class="t-title">Equation balancer</h2></div><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
  <p style="margin:0;color:var(--ink-2);line-height:1.5">Type an unbalanced equation. Margin balances it with exact arithmetic and shows the atom count for each element, so you can check your own answer.</p>

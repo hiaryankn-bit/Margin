@@ -168,6 +168,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     // MARK: start / end
+    func durationTitle(_ m: Int) -> String {
+        if m < 60 { return "\(m) minutes" }
+        if m % 60 != 0 { return "\(m / 60) h \(m % 60) min" }
+        return m == 60 ? "1 hour" : "\(m / 60) hours"
+    }
+
     @objc func menuStartLock() {
         if locked { return }
         let a = NSAlert(); a.messageText = "Start a Focus Lock"
@@ -176,7 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let box = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: needPw ? 92 : 28))
         let pop = NSPopUpButton(frame: NSRect(x: 0, y: needPw ? 64 : 0, width: 260, height: 26))
         let mins = [25, 50, 90, 120, 180, 240]
-        pop.addItems(withTitles: mins.map { $0 < 60 ? "\($0) minutes" : ($0 % 60 == 0 ? "\($0/60) hour\($0 == 60 ? "" : "s")" : "\($0/60) h \($0%60) min") })
+        pop.addItems(withTitles: mins.map(durationTitle))
         pop.selectItem(at: 1)
         box.addSubview(pop)
         let p1 = secureField("Choose a password", y: 32), p2 = secureField("Type it again", y: 0)
@@ -264,7 +270,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let left = Int(end.timeIntervalSinceNow.rounded(.up))
         if left <= 0 { endLock(notify: true); NSSound(named: NSSound.Name("Glass"))?.play(); return }
         let h = left / 3600, m = (left % 3600) / 60, s = left % 60
-        barLabel?.stringValue = "Focus Lock  ·  " + (h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)) + " left"
+        barLabel?.stringValue = "Focus Lock  ·  " + (h > 0 ? String(format: "%ld:%02ld:%02ld", h, m, s) : String(format: "%ld:%02ld", m, s)) + " left"
         if NSApp.isActive == false { NSApp.activate(ignoringOtherApps: true); kiosk?.makeKeyAndOrderFront(nil) }
     }
 
@@ -322,7 +328,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         return LOCK_HOSTS.contains { host == $0 || host.hasSuffix("." + $0) }
     }
 
-    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    @objc func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if locked && !allowedWhileLocked(a.request.url) { decisionHandler(.cancel); return }
         // Ordinary links out of Margin open in the browser, but never during a lock
         if !locked, a.navigationType == .linkActivated, a.targetFrame?.isMainFrame ?? true, let u = a.request.url,
@@ -333,7 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     // window.open: sign-in pages load in place; other links go to the browser unless locked
-    func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
+    @objc func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
         guard let u = a.request.url else { return nil }
         if locked { return nil }
         let h = u.host ?? ""
@@ -343,32 +349,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     @available(macOS 12.0, *)
-    func webView(_ w: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+    @objc func webView(_ w: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         decisionHandler(.grant) // microphone for the voice tutor and lecture recording
     }
 
-    func webView(_ w: WKWebView, runOpenPanelWith p: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+    @objc func webView(_ w: WKWebView, runOpenPanelWith p: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
         let o = NSOpenPanel(); o.allowsMultipleSelection = p.allowsMultipleSelection; o.canChooseDirectories = false
         o.begin { r in completionHandler(r == .OK ? o.urls : nil) }
     }
 
-    func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping () -> Void) {
+    @objc func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping () -> Void) {
         let a = NSAlert(); a.messageText = m; a.addButton(withTitle: "OK"); a.runModal(); completionHandler()
     }
 
-    func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+    @objc func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         let a = NSAlert(); a.messageText = m; a.addButton(withTitle: "OK"); a.addButton(withTitle: "Cancel")
         completionHandler(a.runModal() == .alertFirstButtonReturn)
     }
 
-    func webView(_ w: WKWebView, runJavaScriptTextInputPanelWithPrompt p: String, defaultText t: String?, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+    @objc func webView(_ w: WKWebView, runJavaScriptTextInputPanelWithPrompt p: String, defaultText t: String?, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
         let a = NSAlert(); a.messageText = p
         let tf = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24)); tf.stringValue = t ?? ""; a.accessoryView = tf
         a.addButton(withTitle: "OK"); a.addButton(withTitle: "Cancel")
         completionHandler(a.runModal() == .alertFirstButtonReturn ? tf.stringValue : nil)
     }
 
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+    @objc func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
 }
 
 let app = NSApplication.shared

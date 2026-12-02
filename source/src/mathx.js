@@ -137,13 +137,13 @@ let MX_DEG=false;
 
 // ---- symbolic derivative with light simplification ----
 const mN=v=>({k:'n',v,s:String(+v.toPrecision(12))}),mB=(o,a,b)=>({k:'b',o,a,b}),mF=(f,a)=>({k:'f',f,a});
-function mxSimp(n){if(!n)return n;if(n.k==='p')return mxSimp(n.a);if(n.k==='neg'){const a=mxSimp(n.a);if(a.k==='n')return mN(-a.v);if(a.k==='neg')return a.a;return{k:'neg',a}}
+function mxSimp(n){if(!n||n.dk!=null)return n;if(n.k==='p')return mxSimp(n.a);if(n.k==='neg'){const a=mxSimp(n.a);if(a.k==='n')return mN(-a.v);if(a.k==='neg')return a.a;return{k:'neg',a}}
  if(n.k==='f')return mF(n.f,mxSimp(n.a));if(n.k==='fact')return{k:'fact',a:mxSimp(n.a)};if(n.k!=='b')return n;
  const a=mxSimp(n.a),b=mxSimp(n.b),isN=(x,v)=>x.k==='n'&&x.v===v;
  if(a.k==='n'&&b.k==='n'&&n.o!=='/'&&n.o!=='^'){const v=n.o==='+'?a.v+b.v:n.o==='-'?a.v-b.v:a.v*b.v;return v<0?{k:'neg',a:mN(-v)}:mN(v)}
  switch(n.o){case'+':if(isN(a,0))return b;if(isN(b,0))return a;if(b.k==='neg')return mB('-',a,b.a);break;
   case'-':if(isN(b,0))return a;if(isN(a,0))return mxSimp({k:'neg',a:b});if(b.k==='neg')return mB('+',a,b.a);break;
-  case'*':if(isN(a,0)||isN(b,0))return mN(0);if(isN(a,1))return b;if(isN(b,1))return a;if(isN(a,-1))return{k:'neg',a:b};if(a.k==='neg')return mxSimp({k:'neg',a:mB('*',a.a,b)});if(b.k==='neg')return mxSimp({k:'neg',a:mB('*',a,b.a)});if(b.k==='n'&&a.k!=='n')return mB('*',b,a);if(a.k==='n'&&b.k==='b'&&b.o==='*'&&b.a.k==='n')return mB('*',mN(a.v*b.a.v),b.b);break;
+  case'*':if(isN(a,0)||isN(b,0))return mN(0);if(isN(a,1))return b;if(isN(b,1))return a;if(isN(a,-1))return{k:'neg',a:b};if(a.k==='neg')return mxSimp({k:'neg',a:mB('*',a.a,b)});if(b.k==='neg')return mxSimp({k:'neg',a:mB('*',a,b.a)});if(a.k==='n'&&(b.dk!=null||b.k==='b'&&b.o==='*'&&b.a.dk!=null)){const F=b.dk!=null?b:b.a,f=mxDegF(Math.abs(a.v)*F.dk,F.dinv),r=b.dk!=null?f:mB('*',f,b.b);return a.v<0?{k:'neg',a:r}:r}if(b.k==='n'&&a.k!=='n')return mB('*',b,a);if(a.k==='n'&&b.k==='b'&&b.o==='*'&&b.a.k==='n')return mB('*',mN(a.v*b.a.v),b.b);break;
   case'/':if(isN(a,0))return mN(0);if(isN(b,1))return a;break;
   case'^':if(isN(b,0))return mN(1);if(isN(b,1))return a;break}
  return mB(n.o,a,b)}
@@ -154,11 +154,27 @@ function mxD(n,v){const d=x=>mxD(x,v),has=x=>mxVars(x).has(v);if(!has(n))return 
   case'/':return!has(b)?mB('/',d(a),b):mB('/',mB('-',mB('*',d(a),b),mB('*',a,d(b))),mB('^',b,mN(2)));
   case'^':if(!has(b))return mB('*',mB('*',b,mB('^',a,mxSimp(mB('-',b,mN(1))))),d(a));if(!has(a))return a.k==='c'&&a.v==='e'?mB('*',n,d(b)):mB('*',mB('*',n,mF('ln',a)),d(b));
    return mB('*',n,d(mB('*',b,mF('ln',a))))}}
- case'f':{const a=n.a,da=d(a);const ch=x=>mB('*',x,da);switch(n.f){case'sin':return ch(mF('cos',a));case'cos':return ch({k:'neg',a:mF('sin',a)});case'tan':return ch(mB('^',mF('sec',a),mN(2)));
+ case'f':{const r=mxDF(n,v);return MX_DEG&&MX_TRIG.has(n.f)?mxDegScale(r,false):MX_DEG&&MX_ATRIG.has(n.f)?mxDegScale(r,true):r}}
+ throw new Error('Can’t differentiate that')}
+// degrees mode: sin x means sin(πx/180), so the chain rule adds π/180 to the derivative of every trig function,
+// and inverse trig answers in degrees, which adds 180/π. The factor goes in front, merged with any number already there.
+const MX_TRIG=new Set(['sin','cos','tan','sec','csc','cot']),MX_ATRIG=new Set(['asin','acos','atan','arcsin','arccos','arctan']);
+// a plain number with no letters or constants in it, like 2 or 1/2
+const mxPureNum=x=>{if(x.k==='n')return true;if(x.k==='neg'||x.k==='p')return mxPureNum(x.a);return x.k==='b'&&x.o!=='^'&&mxPureNum(x.a)&&mxPureNum(x.b)};
+// c·π/180 (or c·180/π when inv), kept as a fraction in lowest terms and tagged so later numbers can merge into it
+function mxDegF(c,inv){const pi={k:'c',v:'pi'};let q=1;while(q<=1000&&Math.abs(c*q-Math.round(c*q))>1e-9)q++;let f;
+ if(q>1000)f=inv?mB('/',mN(c*180),pi):mB('/',mB('*',mN(c),pi),mN(180));
+ else{let p=Math.round(c*q)*(inv?180:1),d=q*(inv?1:180);const g=gcdI(p,d);p/=g;d/=g;
+  if(inv)f=d===1?mB('/',mN(p),pi):mB('/',mN(p),mB('*',mN(d),pi));else{const top=p===1?pi:mB('*',mN(p),pi);f=d===1?top:mB('/',top,mN(d))}}
+ f.dk=c;f.dinv=inv;return f}
+function mxDegScale(r,inv){for(let i=0;i<3;i++)r=mxSimp(r);let neg=false,c=1;if(r.k==='neg'){neg=true;r=r.a}
+ if(mxPureNum(r)){c=mxEval(r,{});r=mN(1)}else if(r.k==='b'&&r.o==='*'&&mxPureNum(r.a)){c=mxEval(r.a,{});r=r.b}else if(r.k==='b'&&r.o==='*'&&mxPureNum(r.b)){c=mxEval(r.b,{});r=r.a}
+ if(c<0){neg=!neg;c=-c}const f=mxDegF(c,inv),out=r.k==='n'&&r.v===1?f:mB('*',f,r);return neg?{k:'neg',a:out}:out}
+function mxDF(n,v){const d=x=>mxD(x,v);{const a=n.a,da=d(a);const ch=x=>mB('*',x,da);switch(n.f){case'sin':return ch(mF('cos',a));case'cos':return ch({k:'neg',a:mF('sin',a)});case'tan':return ch(mB('^',mF('sec',a),mN(2)));
   case'sec':return ch(mB('*',mF('sec',a),mF('tan',a)));case'csc':return ch({k:'neg',a:mB('*',mF('csc',a),mF('cot',a))});case'cot':return ch({k:'neg',a:mB('^',mF('csc',a),mN(2))});
   case'ln':return mB('/',da,a);case'log':return mB('/',da,mB('*',a,mF('ln',mN(10))));case'exp':return ch(n);case'sqrt':return mB('/',da,mB('*',mN(2),n));
   case'asin':case'arcsin':return mB('/',da,mF('sqrt',mB('-',mN(1),mB('^',a,mN(2)))));case'acos':case'arccos':return{k:'neg',a:mB('/',da,mF('sqrt',mB('-',mN(1),mB('^',a,mN(2)))))};case'atan':case'arctan':return mB('/',da,mB('+',mN(1),mB('^',a,mN(2))));
-  case'sinh':return ch(mF('cosh',a));case'cosh':return ch(mF('sinh',a));case'tanh':return ch(mB('/',mN(1),mB('^',mF('cosh',a),mN(2))));case'abs':return ch(mB('/',a,n))}}}
+  case'sinh':return ch(mF('cosh',a));case'cosh':return ch(mF('sinh',a));case'tanh':return ch(mB('/',mN(1),mB('^',mF('cosh',a),mN(2))));case'abs':return ch(mB('/',a,n))}}
  throw new Error('Can’t differentiate that')}
 MX_FN.sech=x=>1/Math.cosh(x);
 function mxDiff(E,v='x'){let r=mxD(E,v);for(let i=0;i<4;i++)r=mxSimp(r);return r}

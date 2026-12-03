@@ -56,7 +56,9 @@ sup,sub{font-size:.7em;line-height:0}
 .page{max-width:760px;margin:0 auto;padding:var(--s6) var(--s5) 120px;animation:pagein 220ms var(--ease) both}
 @keyframes pagein{from{opacity:0;transform:translateY(4px)}}
 .tabbar{display:none}
+.mob-only{display:none}
 @media (max-width:899px){
+  .mob-only{display:inline-flex}
   .side{display:none}
   .page{padding:var(--s5) var(--s4) 110px}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}

@@ -212,7 +212,7 @@ const fmtMin=ms=>{const m=Math.round(ms/60000);if(ms>0&&m<1)return'&lt;1 min';re
 
 // ================= TODAY =================
 function viewToday(){const d=ensureDaily(),h=hist(),L=lvlInfo(S.xp),stk=liveStreak(),C=CREG[S.course],ns=allNodes(C.id),rec=recommended(C.id),rn=REG[rec];const due=ns.filter(n=>isDue(n.key)).length;const myM=S.mistakes.filter(m=>REG[m.nk]&&REG[m.nk].course.id===C.id);const goal=S.goal;const acc=h.q?Math.round(h.c/h.q*100):null;
-  let o=`<div class="hello"><div><h1 class="t-title">${greet()}, ${esc(S.name)}</h1><p class="t-sub">${fmtDate(new Date())}</p></div></div>`;
+  let o=`<div class="hello"><div><h1 class="t-title">${greet()}, ${esc(S.name)}</h1><p class="t-sub">${fmtDate(new Date())}</p></div><button class="icon-btn mob-only" data-act="settings" aria-label="Settings">${ic('settings',22)}</button></div>`;
   if(S.lastDay&&S.lastDay!==dayStr()&&stk>0)o+=`<div style="margin-top:16px" class="badge gold">${ic('flame',14)} Study today to keep your ${stk}-day streak</div>`;
   o+=`<section class="hero" aria-label="Today"><button class="emblem" data-act="level" aria-label="Level ${L.n}, ${Math.min(100,Math.round(d.xp/goal*100))}% of today's goal">${emblem(168,d.xp/goal,{draw:true})}</button>
    <div class="stats"><div class="kv"><div class="k">Daily goal</div><div class="v num">${Math.min(d.xp,goal)}<small> / ${goal} XP</small></div></div><div class="kv"><div class="k">Streak</div><div class="v num">${stk}<small> ${stk===1?'day':'days'}</small></div></div>

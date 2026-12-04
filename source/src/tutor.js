@@ -133,7 +133,7 @@ const TUTOR_SYS=`You are the tutor inside Margin, a study app for a first-year U
 Ground every answer in the COURSE MATERIAL below. It takes priority over your general knowledge: use its notation, theorem names (TD, DIC, CAD, LDET, FℓT, IVT, MVT…), constants (R_H = 2.179 × 10⁻¹⁸ J, R = 8.3145 L·kPa/(K·mol), g = 9.81 m/s²) and conventions. "Notes" passages are the student's own course notes and outrank "Lesson" passages.
 After any claim taken from the material, cite it in square brackets with its label, for example [Notes: CHEM Module 4, p. 16] or [Lesson: Bézout & EEA].
 If the material does not cover the question, say so in one short line ("Not in your notes; here's the general idea."), then answer from general knowledge.
-Style: informal and brief. Work step by step with short numbered steps when solving. If the student is working on graded assignment questions, guide with hints rather than giving the final answer. Write math in plain Unicode (x², √, ≤, ∑, ∫); no LaTeX. No headings.`;
+Style: informal and brief. Work step by step with short numbered steps when solving. If the student is working on graded assignment questions, guide with hints rather than giving the final answer. Write math as LaTeX between single dollar signs ($x^2$, $\frac{a}{b}$, $\sqrt{x}$); put a longer equation on its own line between double dollar signs. No headings.`;
 
 // ---------- Teaching modes, alternative explanations, misconception capture ----------
 const TMODES=[['explain','Explain','Answer clearly and briefly, with short numbered steps when solving.'],
@@ -153,7 +153,7 @@ function takeMiscon(m){const re=/\[\[misconception:\s*([^\]]+)\]\]/i;const x=Str
 function ctxBlock(hits){return hits.length?hits.map(h=>`[${h.title}]\n${h.text.slice(0,1400)}`).join('\n\n'):'(No matching passages.)'}
 
 // ---------- view ----------
-function viewAsk(){if(TUT.mode==='grade')return gradeView();const ctx=TUT.ctx;const k=ctx&&ctx.k&&REG[ctx.k];
+function viewAsk(){if(TUT.mode==='grade')return gradeView();if(TUT.mode==='learn')return learnView();const ctx=TUT.ctx;const k=ctx&&ctx.k&&REG[ctx.k];
   const sug=k?[`Explain ${k.name} simply`,`What's the most common mistake in ${k.name}?`,`Give me a practice question on ${k.name}`]:['Explain the Extended Euclidean Algorithm','Why is O₂ paramagnetic?','When do I use L\'Hôpital\'s Rule?','How do I draw a free-body diagram on an incline?'];
   return`<div class="ask"><div class="ask-h"><div><h1 class="t-title">Ask</h1><p class="t-sub">Answers use your notes first, then the lessons. Sources are cited in brackets. Attach a photo or file with the clip.</p></div></div>
    ${askTabs()}${tmodesHtml()}
@@ -167,9 +167,9 @@ function keyBtnHtml(){const c=aiCfg();return`${ic('key',16)}<span>API key</span>
 function noKeyHtml(){return`<div class="tip keycta">${ic('key',17)}<div><div class="lbl">Connect the tutor</div>Paste an API key from Anthropic, OpenAI, Google Gemini, OpenRouter or any OpenAI-compatible service. It stays on this device.<button class="btn btn-primary btn-block" data-act="aisettings">${ic('key',16)} Add API key</button></div></div>`}
 function askRefresh(){const b=$('#keybtn');if(b)b.innerHTML=keyBtnHtml();showRoute()}
 function md(t){let h=esc(t);h=h.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\[((?:Notes|Lesson):[^\]\n]{1,120})\]/g,'<span class="cite">$1</span>');
-  const lines=h.split('\n');let out='',list=null;for(const l of lines){const m=l.match(/^\s*(\d+)[.)]\s+(.*)$/),b=l.match(/^\s*[-•*]\s+(.*)$/);if(m||b){const tag=m?'ol':'ul';if(list!==tag){if(list)out+=`</${list}>`;out+=`<${tag}>`;list=tag}out+=`<li>${(m?m[2]:b[1])}</li>`}else{if(list){out+=`</${list}>`;list=null}if(l.trim())out+=`<p>${l}</p>`}}if(list)out+=`</${list}>`;return out}
+  const lines=h.split('\n');let out='',list=null;for(const l of lines){const m=l.match(/^\s*(\d+)[.)]\s+(.*)$/),b=l.match(/^\s*[-•*]\s+(.*)$/);if(m||b){const tag=m?'ol':'ul';if(list!==tag){if(list)out+=`</${list}>`;out+=`<${tag}>`;list=tag}out+=`<li>${(m?m[2]:b[1])}</li>`}else{if(list){out+=`</${list}>`;list=null}if(l.trim())out+=`<p>${l}</p>`}}if(list)out+=`</${list}>`;return tex(out)}
 function mattsHtml(m){return m.atts&&m.atts.length?`<div class="matts">${m.atts.map(a=>a.thumb?`<img src="${a.thumb}" alt="${esc(a.name)}">`:`<span class="mfile">${ic('file',14)}<span>${esc(a.name)}</span></span>`).join('')}</div>`:''}
-function msgHtml(m,i,arr){const last=arr&&i===arr.length-1;return m.role==='user'?`<div class="msg me">${mattsHtml(m)}${esc(m.show!=null?m.show:m.content)}</div>`:`<div class="msg ai">${m.content?md(String(m.content).replace(/\[\[misconception:[^\]]*\]?\]?/i,'')):m.err?'':'<span class="typing">Thinking…</span>'}${m.err?`<p class="xerr">${esc(m.err)}</p>`:''}${m.mis?`<p class="misn">Noted for your profile: ${esc(m.mis)}</p>`:''}${m.content&&!TUT.busy?`<div class="altrow">${window.speechSynthesis?`<button class="btn btn-ghost btn-sm spk" data-act="speak" data-id="${i}" aria-label="Read aloud">${ic('speak',16)}</button>`:''}${last?`<button class="btn btn-ghost btn-sm" data-act="askalt">Explain it another way</button>`:''}</div>`:''}</div>`}
+function msgHtml(m,i,arr){const last=arr&&i===arr.length-1;return m.role==='user'?`<div class="msg me">${mattsHtml(m)}${texEsc(m.show!=null?m.show:m.content)}</div>`:`<div class="msg ai">${m.content?md(String(m.content).replace(/\[\[misconception:[^\]]*\]?\]?/i,'')):m.err?'':'<span class="typing">Thinking…</span>'}${m.err?`<p class="xerr">${esc(m.err)}</p>`:''}${m.mis?`<p class="misn">Noted for your profile: ${esc(m.mis)}</p>`:''}${m.content&&!TUT.busy?`<div class="altrow">${window.speechSynthesis?`<button class="btn btn-ghost btn-sm spk" data-act="speak" data-id="${i}" aria-label="Read aloud">${ic('speak',16)}</button>`:''}${last?`<button class="btn btn-ghost btn-sm" data-act="askalt">Explain it another way</button>`:''}</div>`:''}</div>`}
 function renderMsgs(){const box=askEl('#msgs');if(!box)return;box.innerHTML=TUT.msgs.map((m,i,a)=>msgHtml(m,i,a)).join('');const last=box.lastElementChild;if(last)last.scrollIntoView({block:'end',behavior:'smooth'})}
 async function showRoute(){const w=askEl('#aiwarn');if(!w)return;const r=await aiRoute();document.querySelectorAll('#askfile').forEach(i=>i.accept=attAccept());if(r)return w.innerHTML='';
   w.innerHTML=IN_CLAUDE?`<div class="tip">${ic('hint',17)}<div><div class="lbl">Connect the tutor</div>The tutor needs Claude access. Allow it when Claude asks, or use the phone app with your own API key.</div></div>`:noKeyHtml()}
@@ -250,7 +250,7 @@ Rules:
 - Mark only what is written. Never invent steps that aren't there. If part of the photo is unreadable, say which part.
 - Be specific: quote or paraphrase the exact line you're commenting on.
 - Give partial credit the way a real marker would. If the student gives the "out of" value, use it; otherwise choose a sensible total for the question (usually 3 to 10).
-- Use Unicode math (∀ ∃ ∈ ≤ ≥ ≡ √ ² ₁), never LaTeX.
+- Use LaTeX math between dollar signs ($x^2$, $\frac{a}{b}$), which the app renders. Plain Unicode is fine too.
 - Course material may be provided; prefer its theorem names and notation.
 ${graded?'- This is GRADED WORK (an assignment). Do NOT write a corrected solution or the final answer. Point to each problem and say what kind of fix is needed, as hints.':'- This is practice. After the feedback you may give a short model answer.'}
 Reply in exactly this format:
@@ -280,7 +280,7 @@ function gradeView(){const g=gradeState();const hist=(S.graded||[]).slice(0,6);
   <div id="gres" aria-live="polite">${g.res?gradeResHtml(g.res):''}</div>
   ${hist.length?`<section class="ghist"><h2 class="t-label">Recent marks</h2>${hist.map(h=>`<div class="ghrow"><span class="gsc num">${h.s!=null?`${h.s}/${h.t}`:'–'}</span><span class="gq">${esc(h.q||'(question in photo)')}</span><span class="gmeta">${CREG[h.c]?CREG[h.c].name:''} · ${new Date(h.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})}</span></div>`).join('')}</section>`:''}
  </div>`}
-function askTabs(){const m=TUT.mode||'ask';return`<div class="seg asktabs" role="tablist" aria-label="Ask or grade">${[['ask','Ask a question'],['grade','Grade my work']].map(([k,t])=>`<button role="tab" aria-selected="${m===k}" class="${m===k?'on':''}" data-act="askmode" data-id="${k}">${t}</button>`).join('')}</div>`}
+function askTabs(){const m=TUT.mode||'ask';return`<div class="seg asktabs" role="tablist" aria-label="Ask, grade or learn">${[['ask','Ask a question'],['grade','Grade my work'],['learn','Learn']].map(([k,t])=>`<button role="tab" aria-selected="${m===k}" class="${m===k?'on':''}" data-act="askmode" data-id="${k}">${t}</button>`).join('')}</div>`}
 function gradeResHtml(r){if(r.err)return`<div class="msg ai err">${esc(r.err)}</div>`;const sc=parseScore(r.text);
  return`<div class="gcard">${sc?`<div class="gscore"><span class="num">${sc.s}<small>/${sc.t}</small></span><span class="gbar"><i style="width:${Math.round(100*sc.s/sc.t)}%"></i></span></div>`:''}<div class="mdx">${md(r.text.replace(/^\*\*Score:\*\*[^\n]*\n?/,''))||'<span class="thinking">Marking…</span>'}</div>${r.done?`<div class="gbtns"><button class="btn btn-ghost btn-sm" data-act="gradeask">Ask a follow-up</button><button class="btn btn-ghost btn-sm" data-act="gradenew">Mark something else</button></div>`:''}</div>`}
 function parseScore(t){const m=String(t||'').match(/\*\*Score:\*\*\s*([\d.]+)\s*\/\s*([\d.]+)/);if(!m)return null;const s=+m[1],T=+m[2];return T>0&&s>=0&&s<=T?{s,t:T}:null}

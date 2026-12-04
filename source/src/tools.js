@@ -13,7 +13,7 @@ function micToggle(){if(!SR){toast('Voice input isn’t supported in this browse
  r.onend=()=>{VOICE.on=false;paintMic();const box=askEl('#askin');const q=box&&box.value.trim();if(q){box.value='';askSend(q)}else VOICE.speak=false};
  try{r.start()}catch(e){VOICE.on=false;paintMic()}}
 function paintMic(){document.querySelectorAll('[data-act=mic]').forEach(b=>{b.classList.toggle('on',VOICE.on);b.setAttribute('aria-pressed',VOICE.on)})}
-function speakText(t){if(!window.speechSynthesis)return toast('Read-aloud isn’t supported here');speechSynthesis.cancel();const clean=String(t).replace(/\[\[[^\]]*\]\]/g,'').replace(/\[(Notes|Lesson)[^\]]*\]/g,'').replace(/[*`#>]/g,'').replace(/≡/g,' is congruent to ').replace(/≤/g,' at most ').replace(/≥/g,' at least ').replace(/√/g,' root ').replace(/²/g,' squared').replace(/³/g,' cubed');
+function speakText(t){if(!window.speechSynthesis)return toast('Read-aloud isn’t supported here');speechSynthesis.cancel();const clean=texSpeech(String(t)).replace(/\[\[[^\]]*\]\]/g,'').replace(/\[(Notes|Lesson)[^\]]*\]/g,'').replace(/[*`#>]/g,'').replace(/≡/g,' is congruent to ').replace(/≤/g,' at most ').replace(/≥/g,' at least ').replace(/√/g,' root ').replace(/²/g,' squared').replace(/³/g,' cubed');
  const u=new SpeechSynthesisUtterance(clean.slice(0,4000));u.lang='en-CA';u.rate=1.02;speechSynthesis.speak(u)}
 
 // ---------- Flashcards ----------

@@ -216,6 +216,34 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;margin:0 3px;line-height:1.2}
 .fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 1px}.fr>span:last-child{padding:1px 3px 0}
 .ovl{border-top:1px solid currentColor;padding-top:1px}
+/* ===== LaTeX math (see tex.js) ===== */
+.mth{font-family:var(--math);font-size:1.06em;line-height:1.45;white-space:nowrap;letter-spacing:0}
+.mthd{display:block;text-align:center;margin:10px 0;padding:2px 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.mth-v{font-style:italic}.mth-rm{font-style:normal}
+.mth-fn{font-style:normal;margin-right:.18em}
+.mth-op,.mth-o{margin:0 .26em}.mth-rel,.mth-r{margin:0 .3em}.mth-p{margin-right:.15em}
+.mth-t{font-style:normal;white-space:pre}
+.mth-sp{display:inline-block;width:.18em}
+.mth-ss{white-space:nowrap}
+.mth-big{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.32em;margin:0 .12em;line-height:1}
+.mth-big>.mth-op{margin:0;font-size:1.45em;line-height:1}
+.mth-big>.mth-limop{font-size:1em;font-style:normal;padding:0 .05em}
+.mth-lim{font-size:.6em;line-height:1.1;white-space:nowrap}
+.mth-del{display:inline-block;vertical-align:middle;font-weight:300}
+.mth-del-h{transform:scaleY(1.9);transform-origin:center}
+.mth-tb{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle;margin:0 .2em}
+.mth-tr{display:flex;gap:.8em;align-items:baseline}
+.mth-tc{white-space:nowrap}
+.mth-al>.mth-tr>.mth-tc:first-child{text-align:right}
+.mth-mat>.mth-tr{justify-content:center}
+.mth-cases>.mth-tr>.mth-tc:last-child{padding-left:.3em}
+.mth-ul{border-bottom:1px solid currentColor;padding-bottom:1px}
+.mth-box{border:1px solid currentColor;padding:0 .25em;border-radius:3px}
+.mth-binom{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.9em;line-height:1.15;text-align:center;margin:0 .1em}
+.mth-binom>span{padding:0 .25em}
+.mth-acc{position:relative;display:inline-block}
+.mth-acc:before{position:absolute;left:0;right:0;top:-.5em;font-size:.72em;line-height:1;text-align:center;font-style:normal}
+.mth-vec:before{content:'→'}.mth-hat:before{content:'^'}.mth-bar:before{content:'‾'}.mth-tilde:before{content:'~'}.mth-dot:before{content:'·'}.mth-ddot:before{content:'··'}
 .opts{display:grid;gap:8px;margin-top:var(--s5)}
 .opt{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:54px;padding:12px var(--s4);border-radius:var(--r);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:16px;line-height:1.4;transition:box-shadow var(--dur),background var(--dur),transform 120ms var(--ease);animation:qin 240ms var(--ease) both}
 .opt:nth-child(2){animation-delay:30ms}.opt:nth-child(3){animation-delay:60ms}.opt:nth-child(4){animation-delay:90ms}.opt:nth-child(n+5){animation-delay:120ms}
@@ -452,6 +480,19 @@ select.textin{appearance:none;-webkit-appearance:none;padding-right:36px;backgro
 @media (min-width:900px){.composer{bottom:0}}
 .askbtn{margin:0 0 var(--s4)}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* ===== Learn (teaching harness) ===== */
+.lhgoal{width:100%;min-height:84px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;line-height:1.45;resize:vertical;outline:none}
+.lhgoal:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lh-step{margin-top:var(--s4)}
+.lh-say{font-size:15.5px;line-height:1.6}
+.lh-say p{margin:0 0 8px}.lh-say p:last-child{margin:0}
+.lh-claim{margin:8px 0 0;padding:8px 12px;border-left:2px solid var(--gold);background:var(--gold-soft);border-radius:0 var(--r) var(--r) 0;font-size:14px;line-height:1.45}
+.lh-chk{margin-top:var(--s3);padding:14px 16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.lh-why{width:100%;min-height:50px;margin:10px 0 2px;padding:8px 10px;border-radius:var(--r);border:0;background:var(--surface-2);color:var(--ink);font:inherit;font-size:15px;resize:vertical;outline:none}
+.lh-why:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lh-plan .row .s{white-space:normal}
+.lh .gcard .t-label{margin-bottom:2px}
+
 /* ===== Exam planner ===== */
 .cd{flex:none;width:46px;height:46px;border-radius:var(--r);background:var(--surface-2);display:grid;place-content:center;text-align:center;line-height:1}
 .cd b{font-size:18px;font-weight:600}.cd small{font-size:11px;color:var(--muted);margin-top:2px}

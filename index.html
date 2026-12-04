@@ -243,6 +243,34 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;margin:0 3px;line-height:1.2}
 .fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 1px}.fr>span:last-child{padding:1px 3px 0}
 .ovl{border-top:1px solid currentColor;padding-top:1px}
+/* ===== LaTeX math (see tex.js) ===== */
+.mth{font-family:var(--math);font-size:1.06em;line-height:1.45;white-space:nowrap;letter-spacing:0}
+.mthd{display:block;text-align:center;margin:10px 0;padding:2px 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.mth-v{font-style:italic}.mth-rm{font-style:normal}
+.mth-fn{font-style:normal;margin-right:.18em}
+.mth-op,.mth-o{margin:0 .26em}.mth-rel,.mth-r{margin:0 .3em}.mth-p{margin-right:.15em}
+.mth-t{font-style:normal;white-space:pre}
+.mth-sp{display:inline-block;width:.18em}
+.mth-ss{white-space:nowrap}
+.mth-big{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.32em;margin:0 .12em;line-height:1}
+.mth-big>.mth-op{margin:0;font-size:1.45em;line-height:1}
+.mth-big>.mth-limop{font-size:1em;font-style:normal;padding:0 .05em}
+.mth-lim{font-size:.6em;line-height:1.1;white-space:nowrap}
+.mth-del{display:inline-block;vertical-align:middle;font-weight:300}
+.mth-del-h{transform:scaleY(1.9);transform-origin:center}
+.mth-tb{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle;margin:0 .2em}
+.mth-tr{display:flex;gap:.8em;align-items:baseline}
+.mth-tc{white-space:nowrap}
+.mth-al>.mth-tr>.mth-tc:first-child{text-align:right}
+.mth-mat>.mth-tr{justify-content:center}
+.mth-cases>.mth-tr>.mth-tc:last-child{padding-left:.3em}
+.mth-ul{border-bottom:1px solid currentColor;padding-bottom:1px}
+.mth-box{border:1px solid currentColor;padding:0 .25em;border-radius:3px}
+.mth-binom{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.9em;line-height:1.15;text-align:center;margin:0 .1em}
+.mth-binom>span{padding:0 .25em}
+.mth-acc{position:relative;display:inline-block}
+.mth-acc:before{position:absolute;left:0;right:0;top:-.5em;font-size:.72em;line-height:1;text-align:center;font-style:normal}
+.mth-vec:before{content:'→'}.mth-hat:before{content:'^'}.mth-bar:before{content:'‾'}.mth-tilde:before{content:'~'}.mth-dot:before{content:'·'}.mth-ddot:before{content:'··'}
 .opts{display:grid;gap:8px;margin-top:var(--s5)}
 .opt{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:54px;padding:12px var(--s4);border-radius:var(--r);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:16px;line-height:1.4;transition:box-shadow var(--dur),background var(--dur),transform 120ms var(--ease);animation:qin 240ms var(--ease) both}
 .opt:nth-child(2){animation-delay:30ms}.opt:nth-child(3){animation-delay:60ms}.opt:nth-child(4){animation-delay:90ms}.opt:nth-child(n+5){animation-delay:120ms}
@@ -479,6 +507,19 @@ select.textin{appearance:none;-webkit-appearance:none;padding-right:36px;backgro
 @media (min-width:900px){.composer{bottom:0}}
 .askbtn{margin:0 0 var(--s4)}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* ===== Learn (teaching harness) ===== */
+.lhgoal{width:100%;min-height:84px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;line-height:1.45;resize:vertical;outline:none}
+.lhgoal:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lh-step{margin-top:var(--s4)}
+.lh-say{font-size:15.5px;line-height:1.6}
+.lh-say p{margin:0 0 8px}.lh-say p:last-child{margin:0}
+.lh-claim{margin:8px 0 0;padding:8px 12px;border-left:2px solid var(--gold);background:var(--gold-soft);border-radius:0 var(--r) var(--r) 0;font-size:14px;line-height:1.45}
+.lh-chk{margin-top:var(--s3);padding:14px 16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.lh-why{width:100%;min-height:50px;margin:10px 0 2px;padding:8px 10px;border-radius:var(--r);border:0;background:var(--surface-2);color:var(--ink);font:inherit;font-size:15px;resize:vertical;outline:none}
+.lh-why:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lh-plan .row .s{white-space:normal}
+.lh .gcard .t-label{margin-bottom:2px}
+
 /* ===== Exam planner ===== */
 .cd{flex:none;width:46px;height:46px;border-radius:var(--r);background:var(--surface-2);display:grid;place-content:center;text-align:center;line-height:1}
 .cd b{font-size:18px;font-weight:600}.cd small{font-size:11px;color:var(--muted);margin-top:2px}
@@ -632,6 +673,345 @@ select.textin{appearance:none;-webkit-appearance:none;padding-right:36px;backgro
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
+// =====================================================================
+// Math: a small LaTeX renderer, entirely local
+//
+// Margin ships no math library, so this is the subset of LaTeX the four
+// courses and a tutoring model actually write: variables, fractions, roots,
+// powers and subscripts, sums and integrals with limits, relations and set
+// symbols, upright function names, text, accents, matrices, cases and
+// aligned lines. Delimiters are $...$ (inline), $$...$$ (its own line),
+// \(...\) and \[...\]. Fractions and radicals reuse the app's own .fr and
+// .ovl markup, so rendered math matches the rest of the app.
+//
+//   tex(html)     math inside already-safe HTML (tags left alone, code skipped)
+//   texEsc(s)     escape a raw string first, then render its math
+//   texQ(q)       render math in a question object's prompt, options and steps
+//   texSpeech(s)  the same math as words, for read-aloud
+//   texFixJson(s) repair unescaped LaTeX backslashes in a JSON reply
+//
+// Nothing here throws on bad input: an unknown command is shown upright and
+// an unterminated $ is left as text.
+// =====================================================================
+
+const TEX_GREEK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',vartheta:'ϑ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',omicron:'ο',pi:'π',varpi:'ϖ',rho:'ρ',varrho:'ϱ',sigma:'σ',varsigma:'ς',tau:'τ',upsilon:'υ',phi:'φ',varphi:'ϕ',chi:'χ',psi:'ψ',omega:'ω',Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Upsilon:'Υ',Phi:'Φ',Psi:'Ψ',Omega:'Ω'};
+const TEX_SYM={cdot:'·',times:'×',div:'÷',pm:'±',mp:'∓',ast:'∗',star:'⋆',circ:'∘',bullet:'•',oplus:'⊕',ominus:'⊖',otimes:'⊗',odot:'⊙',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',sim:'∼',simeq:'≃',cong:'≅',equiv:'≡',propto:'∝',ll:'≪',gg:'≫',in:'∈',notin:'∉',ni:'∋',subset:'⊂',subseteq:'⊆',supset:'⊃',supseteq:'⊇',subsetneq:'⊊',cup:'∪',cap:'∩',setminus:'∖',emptyset:'∅',varnothing:'∅',forall:'∀',exists:'∃',nexists:'∄',neg:'¬',lnot:'¬',land:'∧',wedge:'∧',lor:'∨',vee:'∨',to:'→',rightarrow:'→',leftarrow:'←',Rightarrow:'⇒',implies:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',iff:'⇔',mapsto:'↦',uparrow:'↑',downarrow:'↓',infty:'∞',partial:'∂',nabla:'∇',angle:'∠',perp:'⊥',parallel:'∥',triangle:'△',square:'□',Box:'□',therefore:'∴',because:'∵',ldots:'…',dots:'…',cdots:'⋯',vdots:'⋮',ddots:'⋱',hbar:'ℏ',ell:'ℓ',prime:'′',degree:'°',percent:'%',backslash:'\\',mid:'∣',nmid:'∤',bot:'⊥',top:'⊤',aleph:'ℵ'};
+const TEX_BIGOP={sum:'∑',prod:'∏',coprod:'∐',int:'∫',iint:'∬',iiint:'∭',oint:'∮',bigcup:'⋃',bigcap:'⋂',bigoplus:'⨁',bigotimes:'⨂'};
+const TEX_FN='sin cos tan sec csc cot arcsin arccos arctan sinh cosh tanh log ln lg exp max min sup inf lim det gcd lcm dim ker deg arg Pr mod'.split(' ');
+const TEX_ARITY={frac:2,dfrac:2,tfrac:2,cfrac:2,binom:2,dbinom:2,sqrt:1,text:1,textrm:1,textnormal:1,mbox:1,operatorname:1,mathrm:1,mathbf:1,mathit:1,mathbb:1,mathcal:1,mathfrak:1,overline:1,underline:1,bar:1,vec:1,hat:1,tilde:1,dot:1,ddot:1,widehat:1,widetilde:1,boxed:1,pmod:1,not:1};
+const TEX_BIN='+−±∓×·÷∗⋆∘•⊕⊖⊗⊙∪∩∧∨';
+const TEX_REL='=<>≤≥≠≈∼≃≅≡∝≪≫∈∉∋⊂⊆⊃⊇⊆→←↔⇒⇐⇔↦∴∵⊥∥∣∤∅';
+const TEX_CMD=new Set([...Object.keys(TEX_GREEK),...Object.keys(TEX_SYM),...Object.keys(TEX_BIGOP),...TEX_FN,...Object.keys(TEX_ARITY),
+ 'left','right','big','Big','bigg','Bigg','bigl','bigr','Bigl','Bigr','biggl','biggr','Biggl','Biggr','begin','end',
+ 'quad','qquad','displaystyle','textstyle','scriptstyle','limits','nolimits','hline','not']);
+const TEX_SAY={le:'at most',leq:'at most',ge:'at least',geq:'at least',ne:'is not equal to',neq:'is not equal to',approx:'is about',equiv:'is equivalent to',times:'times',div:'divided by',cdot:'times',pm:'plus or minus',mp:'minus or plus',in:'in',notin:'not in',subset:'is a subset of',subseteq:'is a subset of',supset:'contains',supseteq:'contains',cup:'union',cap:'and',to:'to',rightarrow:'to',Rightarrow:'implies',Leftrightarrow:'if and only if',infty:'infinity',partial:'partial',int:'integral of',iint:'double integral of',oint:'contour integral of',sum:'sum of',prod:'product of',forall:'for all',exists:'there exists',emptyset:'the empty set',varnothing:'the empty set',therefore:'therefore',because:'because',mid:'divides',nmid:'does not divide',perp:'perpendicular to',parallel:'parallel to',triangle:'triangle',ldots:'and so on',dots:'and so on',cdots:'and so on',circ:'degrees',degree:'degrees',angle:'angle'};
+
+function texE(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function texNorm(s){return String(s==null?'':s).replace(/&(amp|lt|gt|quot|nbsp|minus|times|divide|le|ge|ne|rarr|hellip|#39);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' ',minus:'−',times:'×',divide:'÷',le:'≤',ge:'≥',ne:'≠',rarr:'→',hellip:'…','#39':"'"})[k]||m).replace(/\u00a0/g,' ')}
+
+// One balanced {…} group starting at i.
+function texGroup(s,i){
+  let d=0,j=i;
+  for(;j<s.length;j++){
+    const c=s[j];
+    if(c==='\\'){j++;continue}
+    if(c==='{'){d++;continue}
+    if(c==='}'){d--;if(!d)break}
+  }
+  const src=s.slice(i+1,j);
+  return{src,end:Math.min(s.length,j+1),hi:/\\(frac|dfrac|tfrac|sqrt|begin|sum|prod|int|oint|iint|binom)/.test(src)};
+}
+// One argument: a group, a command with its arguments, or a single character.
+function texArg(s,i){
+  while(s[i]===' ')i++;
+  if(s[i]==='{')return texGroup(s,i);
+  if(s[i]==='\\'){
+    const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));
+    if(!m)return{src:'',end:i+1,hi:false};
+    const name=m[1];let end=i+m[0].length;
+    if(name==='sqrt'&&s[end]==='['){const k=s.indexOf(']',end);if(k>end)end=k+1}
+    if(name==='not'){const g=texArg(s,end);return{src:s.slice(i,g.end),end:g.end,hi:false}}
+    const n=TEX_ARITY[name]||0;
+    for(let k=0;k<n;k++){const g=texArg(s,end);end=g.end}
+    return{src:s.slice(i,end),end,hi:!!n};
+  }
+  const c=s[i]||'';
+  return{src:c,end:i+(c?1:0),hi:false};
+}
+// A delimiter after \left, \right or \big.
+function texDelim(s,i){
+  while(s[i]===' ')i++;
+  const c=s[i];
+  if(!c)return{t:'',end:i};
+  if(c==='.')return{t:'',end:i+1};
+  if(c==='\\'){
+    const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));
+    if(!m)return{t:'',end:i+1};
+    const map={lbrace:'{',rbrace:'}',langle:'⟨',rangle:'⟩',vert:'|',Vert:'‖',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉'};
+    return{t:map[m[1]]||'',end:i+m[0].length};
+  }
+  return{t:c,end:i+1};
+}
+
+// ---------- the parser: a list of nodes, each a kind and its HTML ----------
+function texSeq(src,display){
+  const s=String(src==null?'':src),out=[];let i=0;
+  const add=(h,k,x)=>{const n=Object.assign({h,k:k||'x',hi:false},x||{});out.push(n);return n};
+  const pop=()=>out.length?out.pop():null;
+  const top=()=>out.length?out[out.length-1]:null;
+  const sub=v=>texNodes(texSeq(v,display),display);
+  while(i<s.length){
+    const c=s[i];
+    if(c===' '||c==='\t'||c==='\n'||c==='\r'){i++;continue}
+    if(c==='{'){const g=texGroup(s,i);add(sub(g.src),'x',{hi:g.hi});i=g.end;continue}
+    if(c==='}'||c==='&'){i++;continue}
+    if(c==='^'||c==='_'){
+      const a=texArg(s,i+1),n=pop()||{h:'',k:'x'};
+      if(c==='^')n.sup=sub(a.src);else n.sub=sub(a.src);
+      if(a.hi)n.hi=true;
+      out.push(n);i=a.end;continue;
+    }
+    if(c==='\\'){
+      const m=/^\\(?:([a-zA-Z]+)|(.)|$)/.exec(s.slice(i));
+      if(!m){i++;continue}
+      const cmd=m[1]||'',ch=m[2]||'',after=i+m[0].length;
+      if(!cmd){
+        if(ch==='\\'){add('<br>','x');i=after;continue}
+        if(ch===','||ch===':'||ch===';'||ch===' '){add('<span class="mth-sp"></span>','x');i=after;continue}
+        if(ch==='!'){i=after;continue}
+        if(ch&&'{}$%&#_'.indexOf(ch)>=0){add(texE(ch),'x');i=after;continue}
+        add(texE(ch),'x');i=after;continue;
+      }
+      if(cmd==='left'||cmd==='right'){
+        const d=texDelim(s,after);
+        if(cmd==='right'){i=d.end;continue}
+        let j=d.end,depth=1;
+        while(j<s.length){
+          if(/^\\left(?![a-zA-Z])/.test(s.slice(j))){depth++;j+=5;continue}
+          if(/^\\right(?![a-zA-Z])/.test(s.slice(j))){depth--;if(!depth)break;j+=6;continue}
+          j++;
+        }
+        const body=s.slice(d.end,j),dr=texDelim(s,j+6);
+        const hi=/\\(frac|dfrac|tfrac|sqrt|begin|sum|prod|int|oint|iint|binom)/.test(body);
+        const cl=hi?' class="mth-del mth-del-h"':' class="mth-del"';
+        const op=d.t?`<span${cl}>${texE(d.t)}</span>`:'',cl2=dr.t?`<span${cl}>${texE(dr.t)}</span>`:'';
+        add(op+sub(body)+cl2,'x',{hi});i=dr.end;continue;
+      }
+      if(/^(big|Big|bigg|Bigg)(l|r|m)?$/.test(cmd)){
+        const d=texDelim(s,after);
+        add(d.t?`<span class="mth-del mth-del-h">${texE(d.t)}</span>`:'','x');i=d.end;continue;
+      }
+      if(cmd==='begin'){
+        const bm=/^\s*\{([a-zA-Z]+\*?)\}/.exec(s.slice(after));
+        if(bm){
+          const name=bm[1],start=after+bm[0].length,rest=s.slice(start);
+          const em=new RegExp('\\\\end\\s*\\{'+name.replace('*','\\*')+'\\}').exec(rest);
+          if(em){add(texEnv(name,rest.slice(0,em.index),display),'x',{hi:true});i=start+em.index+em[0].length;continue}
+        }
+        i=after;continue;
+      }
+      if(cmd==='frac'||cmd==='dfrac'||cmd==='tfrac'||cmd==='cfrac'||cmd==='binom'||cmd==='dbinom'){
+        const a=texArg(s,after),b=texArg(s,a.end),A=sub(a.src),B=sub(b.src);
+        const bin=cmd==='binom'||cmd==='dbinom';
+        add(bin?`<span class="mth-binom"><span>${A}</span><span>${B}</span></span>`:`<span class="fr"><span>${A}</span><span>${B}</span></span>`,'x',{hi:true});
+        i=b.end;continue;
+      }
+      if(cmd==='sqrt'){
+        let j=after,n='';
+        if(s[j]==='['){const k=s.indexOf(']',j);if(k>j){n=s.slice(j+1,k);j=k+1}}
+        const a=texArg(s,j);
+        add(`${n?`<sup>${sub(n)}</sup>`:''}√<span class="ovl">${sub(a.src)}</span>`,'x',{hi:true});
+        i=a.end;continue;
+      }
+      if(cmd==='text'||cmd==='textrm'||cmd==='textnormal'||cmd==='mbox'){const a=texArg(s,after);add(texE(a.src),'t');i=a.end;continue}
+      if(cmd==='operatorname'){const a=texArg(s,after);add(`<span class="mth-fn">${texE(a.src)}</span>`,'x');i=a.end;continue}
+      if(cmd==='mathrm'){const a=texArg(s,after);add(`<span class="mth-rm">${sub(a.src)}</span>`,'x');i=a.end;continue}
+      if(cmd==='mathbf'){const a=texArg(s,after);add(`<b>${sub(a.src)}</b>`,'x');i=a.end;continue}
+      if(cmd==='mathit'){const a=texArg(s,after);add(`<i>${sub(a.src)}</i>`,'x');i=a.end;continue}
+      if(cmd==='mathbb'||cmd==='mathcal'||cmd==='mathfrak'){
+        const a=texArg(s,after);
+        const bb={'R':'ℝ','Z':'ℤ','N':'ℕ','Q':'ℚ','C':'ℂ','P':'ℙ','F':'𝔽','E':'𝔼','H':'ℍ','K':'𝕂'};
+        const h=cmd==='mathbb'?[...a.src].map(x=>bb[x]||x).join(''):a.src;
+        add(`<span class="mth-rm">${texE(h)}</span>`,'x');i=a.end;continue;
+      }
+      if(cmd==='overline'||cmd==='bar'){const a=texArg(s,after);add(`<span class="ovl">${sub(a.src)}</span>`,'x',{hi:true});i=a.end;continue}
+      if(cmd==='underline'){const a=texArg(s,after);add(`<span class="mth-ul">${sub(a.src)}</span>`,'x');i=a.end;continue}
+      if(cmd==='boxed'){const a=texArg(s,after);add(`<span class="mth-box">${sub(a.src)}</span>`,'x',{hi:true});i=a.end;continue}
+      if(cmd==='vec'||cmd==='hat'||cmd==='tilde'||cmd==='dot'||cmd==='ddot'||cmd==='widehat'||cmd==='widetilde'){
+        const a=texArg(s,after),k=cmd.replace(/^wide/,'');
+        add(`<span class="mth-acc mth-${k}">${sub(a.src)}</span>`,'x');i=a.end;continue;
+      }
+      if(cmd==='pmod'){const a=texArg(s,after);add(`<span class="mth-p">(mod&nbsp;</span>${sub(a.src)}<span class="mth-p">)</span>`,'x');i=a.end;continue}
+      if(cmd==='not'){const a=texArg(s,after);add(sub(a.src).replace('=','≠').replace('∈','∉').replace('⊂','⊄').replace('≤','≰'),'r');i=a.end;continue}
+      if(cmd==='quad'||cmd==='qquad'){add(`<span class="mth-sp" style="width:${cmd==='quad'?1:2}em"></span>`,'x');i=after;continue}
+      if(cmd==='displaystyle'||cmd==='textstyle'||cmd==='scriptstyle'||cmd==='limits'||cmd==='nolimits'||cmd==='hline'){i=after;continue}
+      if(TEX_BIGOP[cmd]){add(TEX_BIGOP[cmd],'x',{big:true});i=after;continue}
+      // lim, max and friends stack their limit below in display math, as in print
+      if(/^(lim|max|min|sup|inf|gcd|lcm|det|arg)$/.test(cmd)){add(cmd,'x',{big:true,lim:true});i=after;continue}
+      if(TEX_FN.indexOf(cmd)>=0){add(`<span class="mth-fn">${cmd}</span>`,'x');i=after;continue}
+      if(TEX_GREEK[cmd]){add(texE(TEX_GREEK[cmd]),/[A-Z]/.test(cmd)?'rm':'v');i=after;continue}
+      if(TEX_SYM[cmd]){
+        const g=TEX_SYM[cmd],k=TEX_BIN.indexOf(g)>=0?'o':TEX_REL.indexOf(g)>=0?'r':'x';
+        add(texE(g),k);i=after;continue;
+      }
+      // unknown command: upright, never a crash
+      add(`<span class="mth-fn">${texE(cmd)}</span>`,'x');i=after;continue;
+    }
+    const three=s.substr(i,3),two=s.substr(i,2);
+    if(three==='<=>'){add('⇔','r');i+=3;continue}
+    if(two==='>='){add('≥','r');i+=2;continue}
+    if(two==='<='){add('≤','r');i+=2;continue}
+    if(two==='!='){add('≠','r');i+=2;continue}
+    if(two==='=>'){add('⇒','r');i+=2;continue}
+    if(two==='->'){add('→','r');i+=2;continue}
+    if(c>='0'&&c<='9'){
+      let j=i;while(j<s.length&&s[j]>='0'&&s[j]<='9')j++;
+      if(s[j]==='.'&&s[j+1]>='0'&&s[j+1]<='9'){j++;while(j<s.length&&s[j]>='0'&&s[j]<='9')j++}
+      add(texE(s.slice(i,j)),'n');i=j;continue;
+    }
+    if(/[A-Za-z]/.test(c)){
+      let j=i;while(j<s.length&&/[A-Za-z]/.test(s[j]))j++;
+      const w=s.slice(i,j);
+      if(TEX_FN.indexOf(w)>=0){add(`<span class="mth-fn">${w}</span>`,'x');i=j;continue}
+      add(`<i>${texE(w)}</i>`,'v');i=j;continue;
+    }
+    if(c==="'"){const n=pop()||{h:'',k:'x'};n.sup=(n.sup||'')+'′';out.push(n);i++;continue}
+    if(c==='-'||TEX_BIN.indexOf(c)>=0){
+      const p=top(),pw=p?String(p.h).replace(/<[^>]+>/g,''):'';
+      const unary=!p||p.k==='o'||p.k==='r'||'([{|=+−,;<'.indexOf(pw.slice(-1))>=0;
+      add(texE(c==='-'?'−':c),unary?'x':'o');i++;continue;
+    }
+    if(c===':'){add(':', 'r');i++;continue}
+    if(TEX_REL.indexOf(c)>=0){add(texE(c),'r');i++;continue}
+    if(c===','||c===';'){add(texE(c),'p');i++;continue}
+    add(texE(c),'x');i++;
+  }
+  return out;
+}
+function texNodes(ns,display){
+  return (ns||[]).map(n=>{
+    const sup=n.sup?`<sup>${n.sup}</sup>`:'',sub=n.sub?`<sub>${n.sub}</sub>`:'';
+    if(n.big){
+      const op=`<span class="mth-op${n.lim?' mth-limop':''}">${n.h}</span>`;
+      if(display&&(sup||sub))return `<span class="mth-big">${sup?`<span class="mth-lim">${n.sup}</span>`:''}${op}${sub?`<span class="mth-lim">${n.sub}</span>`:''}</span>`;
+      return `<span class="mth-x">${op}${sup}${sub}</span>`;
+    }
+    return `<span class="mth-${n.k}">${sup||sub?`<span class="mth-ss">${n.h}${sup}${sub}</span>`:n.h}</span>`;
+  }).join('');
+}
+// aligned, gather, cases, matrix, array
+function texEnv(name,body,display){
+  let b=String(body==null?'':body);
+  if(/^array/.test(name)){const m=b.match(/^\s*\{[^{}]*\}/);if(m)b=b.slice(m[0].length)}
+  const html=b.split(/\\\\/).map(r=>r.replace(/^\s*\[[^\]]*\]/,'')).map(r=>
+    `<span class="mth-tr">${r.split('&').map(c=>`<span class="mth-tc">${texNodes(texSeq(c,display),display)}</span>`).join('')}</span>`).join('');
+  const cls='mth-tb'+(/cases/.test(name)?' mth-cases':/matrix/.test(name)?' mth-mat':/align|gather|split|eqnarray|array/.test(name)?' mth-al':'');
+  const d=/pmatrix/.test(name)?['(',')']:/bmatrix/.test(name)?['[',']']:/vmatrix/.test(name)?['|','|']:/Bmatrix/.test(name)?['{','}']:/cases/.test(name)?['{','']:['',''];
+  const del=t=>t?`<span class="mth-del mth-del-h">${texE(t)}</span>`:'';
+  return `${del(d[0])}<span class="${cls}">${html}</span>${del(d[1])}`;
+}
+function texMath(src,display){
+  const inner=texNodes(texSeq(texNorm(src),!!display),!!display);
+  return `<span class="mth${display?' mthd':''}">${inner}</span>`;
+}
+// Math in one run of text (no tags in it).
+function texSeg(t){
+  if(t.indexOf('$')<0&&t.indexOf('\\(')<0&&t.indexOf('\\[')<0)return t;
+  let out='',i=0;
+  while(i<t.length){
+    const c=t[i];
+    if(c==='\\'){
+      const n=t[i+1];
+      if(n==='('||n==='['){
+        const j=t.indexOf(n==='('?'\\)':'\\]',i+2);
+        if(j>i){out+=texMath(t.slice(i+2,j),n==='[');i=j+2;continue}
+      }
+      if(n==='$'){out+='$';i+=2;continue}
+      out+=c+(n||'');i+=n?2:1;continue;
+    }
+    if(c==='$'){
+      if(t[i+1]==='$'){
+        const j=t.indexOf('$$',i+2);
+        if(j>i+2){out+=texMath(t.slice(i+2,j),true);i=j+2;continue}
+        i+=2;continue;
+      }
+      let j=i+1,ok=false;
+      while(j<t.length){
+        const d=t[j];
+        if(d==='\\'){j+=2;continue}
+        if(d==='$'){ok=true;break}
+        if(d==='\n')break;
+        j++;
+      }
+      const inner=ok?t.slice(i+1,j):'';
+      if(ok&&inner&&!/^\s|\s$/.test(inner)&&j-i<600){out+=texMath(inner,false);i=j+1;continue}
+      out+='$';i++;continue;
+    }
+    out+=c;i++;
+  }
+  return out;
+}
+// Math in already-safe HTML: tags are copied through, code and scripts skipped.
+function tex(h){
+  const s=String(h==null?'':h);
+  if(s.indexOf('$')<0&&s.indexOf('\\(')<0&&s.indexOf('\\[')<0)return s;
+  let out='',i=0,skip=0;
+  while(i<s.length){
+    const tm=/<\/?[a-zA-Z!]/.exec(s.slice(i));
+    const lt=tm?i+tm.index:-1,end=lt<0?s.length:lt,seg=s.slice(i,end);
+    out+=skip?seg:texSeg(seg);
+    if(lt<0)break;
+    const gt=s.indexOf('>',lt);
+    if(gt<0){out+=s.slice(lt);break}
+    const tag=s.slice(lt,gt+1);out+=tag;
+    const m=/^<(\/?)([a-zA-Z][a-zA-Z0-9]*)/.exec(tag);
+    if(m&&/^(code|pre|script|style|textarea|kbd|samp)$/i.test(m[2]))skip=m[1]?Math.max(0,skip-1):skip+1;
+    i=gt+1;
+  }
+  return out;
+}
+// A raw string from a person or a model: escape it, then render its math.
+function texEsc(s){return tex(esc(s))}
+// Math in a question object, at the point it is built, so every view gets it.
+function texQ(q){
+  if(!q||typeof q!=='object')return q;
+  const f=v=>typeof v==='string'?tex(v):v;
+  if(typeof q.prompt==='string')q.prompt=f(q.prompt);
+  if(Array.isArray(q.options))q.options=q.options.map(o=>o&&typeof o.html==='string'?{...o,html:f(o.html)}:o);
+  if(Array.isArray(q.steps))q.steps=q.steps.map(f);
+  if(typeof q.hint==='string')q.hint=f(q.hint);
+  if(typeof q.explain==='string')q.explain=f(q.explain);
+  if(q.num&&typeof q.num==='object'){q.num={...q.num};if(typeof q.num.pre==='string')q.num.pre=f(q.num.pre);if(typeof q.num.post==='string')q.num.post=f(q.num.post);if(typeof q.num.show==='string')q.num.show=f(q.num.show)}
+  return q;
+}
+// The same math, as words for read-aloud.
+function texSay(e){
+  let s=String(e==null?'':e);
+  for(let a=0;a<3;a++)s=s.replace(/\\(d?t?frac)\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'$2 over $3').replace(/\\(d?binom)\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'$2 choose $3');
+  s=s.replace(/\\sqrt\s*(?:\[([^{}\]]*)\])?\s*\{([^{}]*)\}/g,(m,n,r)=>n?`the ${n} root of ${r}`:`the square root of ${r}`);
+  s=s.replace(/\\left|\\right/g,' ');
+  s=s.replace(/\^\{?2\}?/g,' squared ').replace(/\^\{?3\}?/g,' cubed ').replace(/\^\s*\{([^{}]{1,24})\}/g,' to the power of $1 ').replace(/\^([A-Za-z0-9])/g,' to the power of $1 ');
+  s=s.replace(/_\{([^{}]{1,24})\}/g,' sub $1 ').replace(/_([A-Za-z0-9])/g,' sub $1 ');
+  const say=(dict,fallback)=>Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(k=>{s=s.replace(new RegExp('\\\\'+k+'(?![A-Za-z])','g'),' '+(fallback?k:dict[k])+' ')});
+  say(TEX_SAY,false);say(TEX_GREEK,true);
+  s=s.replace(/\\[a-zA-Z]+/g,' ').replace(/\\[,;:! ]/g,' ').replace(/[{}]/g,' ').replace(/\s+/g,' ').trim();
+  return s;
+}
+function texSpeech(t){
+  const s=String(t==null?'':t);
+  if(s.indexOf('$')<0&&s.indexOf('\\(')<0&&s.indexOf('\\[')<0)return s;
+  return s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]{1,400})\$/g,(m,a,b,c,d)=>{
+    const inner=a||b||c||(d!=null?d:'');
+    if(d!=null&&(/^\s|\s$/.test(d)))return m;
+    return ' '+texSay(inner)+' ';
+  });
+}
+// Models forget to double backslashes inside JSON. A backslash before a known
+// LaTeX command name is a LaTeX backslash, so make it a valid JSON escape.
+function texFixJson(t){
+  return String(t==null?'':t).replace(/(?<!\\)\\([a-zA-Z]{2,})/g,(m,n)=>TEX_CMD.has(n)?'\\\\'+n:m);
+}
+
 // ===== math helpers =====
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -3837,7 +4217,7 @@ const TUTOR_SYS=`You are the tutor inside Margin, a study app for a first-year U
 Ground every answer in the COURSE MATERIAL below. It takes priority over your general knowledge: use its notation, theorem names (TD, DIC, CAD, LDET, FℓT, IVT, MVT…), constants (R_H = 2.179 × 10⁻¹⁸ J, R = 8.3145 L·kPa/(K·mol), g = 9.81 m/s²) and conventions. "Notes" passages are the student's own course notes and outrank "Lesson" passages.
 After any claim taken from the material, cite it in square brackets with its label, for example [Notes: CHEM Module 4, p. 16] or [Lesson: Bézout & EEA].
 If the material does not cover the question, say so in one short line ("Not in your notes; here's the general idea."), then answer from general knowledge.
-Style: informal and brief. Work step by step with short numbered steps when solving. If the student is working on graded assignment questions, guide with hints rather than giving the final answer. Write math in plain Unicode (x², √, ≤, ∑, ∫); no LaTeX. No headings.`;
+Style: informal and brief. Work step by step with short numbered steps when solving. If the student is working on graded assignment questions, guide with hints rather than giving the final answer. Write math as LaTeX between single dollar signs ($x^2$, $\frac{a}{b}$, $\sqrt{x}$); put a longer equation on its own line between double dollar signs. No headings.`;
 
 // ---------- Teaching modes, alternative explanations, misconception capture ----------
 const TMODES=[['explain','Explain','Answer clearly and briefly, with short numbered steps when solving.'],
@@ -3857,7 +4237,7 @@ function takeMiscon(m){const re=/\[\[misconception:\s*([^\]]+)\]\]/i;const x=Str
 function ctxBlock(hits){return hits.length?hits.map(h=>`[${h.title}]\n${h.text.slice(0,1400)}`).join('\n\n'):'(No matching passages.)'}
 
 // ---------- view ----------
-function viewAsk(){if(TUT.mode==='grade')return gradeView();const ctx=TUT.ctx;const k=ctx&&ctx.k&&REG[ctx.k];
+function viewAsk(){if(TUT.mode==='grade')return gradeView();if(TUT.mode==='learn')return learnView();const ctx=TUT.ctx;const k=ctx&&ctx.k&&REG[ctx.k];
   const sug=k?[`Explain ${k.name} simply`,`What's the most common mistake in ${k.name}?`,`Give me a practice question on ${k.name}`]:['Explain the Extended Euclidean Algorithm','Why is O₂ paramagnetic?','When do I use L\'Hôpital\'s Rule?','How do I draw a free-body diagram on an incline?'];
   return`<div class="ask"><div class="ask-h"><div><h1 class="t-title">Ask</h1><p class="t-sub">Answers use your notes first, then the lessons. Sources are cited in brackets. Attach a photo or file with the clip.</p></div></div>
    ${askTabs()}${tmodesHtml()}
@@ -3871,9 +4251,9 @@ function keyBtnHtml(){const c=aiCfg();return`${ic('key',16)}<span>API key</span>
 function noKeyHtml(){return`<div class="tip keycta">${ic('key',17)}<div><div class="lbl">Connect the tutor</div>Paste an API key from Anthropic, OpenAI, Google Gemini, OpenRouter or any OpenAI-compatible service. It stays on this device.<button class="btn btn-primary btn-block" data-act="aisettings">${ic('key',16)} Add API key</button></div></div>`}
 function askRefresh(){const b=$('#keybtn');if(b)b.innerHTML=keyBtnHtml();showRoute()}
 function md(t){let h=esc(t);h=h.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\[((?:Notes|Lesson):[^\]\n]{1,120})\]/g,'<span class="cite">$1</span>');
-  const lines=h.split('\n');let out='',list=null;for(const l of lines){const m=l.match(/^\s*(\d+)[.)]\s+(.*)$/),b=l.match(/^\s*[-•*]\s+(.*)$/);if(m||b){const tag=m?'ol':'ul';if(list!==tag){if(list)out+=`</${list}>`;out+=`<${tag}>`;list=tag}out+=`<li>${(m?m[2]:b[1])}</li>`}else{if(list){out+=`</${list}>`;list=null}if(l.trim())out+=`<p>${l}</p>`}}if(list)out+=`</${list}>`;return out}
+  const lines=h.split('\n');let out='',list=null;for(const l of lines){const m=l.match(/^\s*(\d+)[.)]\s+(.*)$/),b=l.match(/^\s*[-•*]\s+(.*)$/);if(m||b){const tag=m?'ol':'ul';if(list!==tag){if(list)out+=`</${list}>`;out+=`<${tag}>`;list=tag}out+=`<li>${(m?m[2]:b[1])}</li>`}else{if(list){out+=`</${list}>`;list=null}if(l.trim())out+=`<p>${l}</p>`}}if(list)out+=`</${list}>`;return tex(out)}
 function mattsHtml(m){return m.atts&&m.atts.length?`<div class="matts">${m.atts.map(a=>a.thumb?`<img src="${a.thumb}" alt="${esc(a.name)}">`:`<span class="mfile">${ic('file',14)}<span>${esc(a.name)}</span></span>`).join('')}</div>`:''}
-function msgHtml(m,i,arr){const last=arr&&i===arr.length-1;return m.role==='user'?`<div class="msg me">${mattsHtml(m)}${esc(m.show!=null?m.show:m.content)}</div>`:`<div class="msg ai">${m.content?md(String(m.content).replace(/\[\[misconception:[^\]]*\]?\]?/i,'')):m.err?'':'<span class="typing">Thinking…</span>'}${m.err?`<p class="xerr">${esc(m.err)}</p>`:''}${m.mis?`<p class="misn">Noted for your profile: ${esc(m.mis)}</p>`:''}${m.content&&!TUT.busy?`<div class="altrow">${window.speechSynthesis?`<button class="btn btn-ghost btn-sm spk" data-act="speak" data-id="${i}" aria-label="Read aloud">${ic('speak',16)}</button>`:''}${last?`<button class="btn btn-ghost btn-sm" data-act="askalt">Explain it another way</button>`:''}</div>`:''}</div>`}
+function msgHtml(m,i,arr){const last=arr&&i===arr.length-1;return m.role==='user'?`<div class="msg me">${mattsHtml(m)}${texEsc(m.show!=null?m.show:m.content)}</div>`:`<div class="msg ai">${m.content?md(String(m.content).replace(/\[\[misconception:[^\]]*\]?\]?/i,'')):m.err?'':'<span class="typing">Thinking…</span>'}${m.err?`<p class="xerr">${esc(m.err)}</p>`:''}${m.mis?`<p class="misn">Noted for your profile: ${esc(m.mis)}</p>`:''}${m.content&&!TUT.busy?`<div class="altrow">${window.speechSynthesis?`<button class="btn btn-ghost btn-sm spk" data-act="speak" data-id="${i}" aria-label="Read aloud">${ic('speak',16)}</button>`:''}${last?`<button class="btn btn-ghost btn-sm" data-act="askalt">Explain it another way</button>`:''}</div>`:''}</div>`}
 function renderMsgs(){const box=askEl('#msgs');if(!box)return;box.innerHTML=TUT.msgs.map((m,i,a)=>msgHtml(m,i,a)).join('');const last=box.lastElementChild;if(last)last.scrollIntoView({block:'end',behavior:'smooth'})}
 async function showRoute(){const w=askEl('#aiwarn');if(!w)return;const r=await aiRoute();document.querySelectorAll('#askfile').forEach(i=>i.accept=attAccept());if(r)return w.innerHTML='';
   w.innerHTML=IN_CLAUDE?`<div class="tip">${ic('hint',17)}<div><div class="lbl">Connect the tutor</div>The tutor needs Claude access. Allow it when Claude asks, or use the phone app with your own API key.</div></div>`:noKeyHtml()}
@@ -3954,7 +4334,7 @@ Rules:
 - Mark only what is written. Never invent steps that aren't there. If part of the photo is unreadable, say which part.
 - Be specific: quote or paraphrase the exact line you're commenting on.
 - Give partial credit the way a real marker would. If the student gives the "out of" value, use it; otherwise choose a sensible total for the question (usually 3 to 10).
-- Use Unicode math (∀ ∃ ∈ ≤ ≥ ≡ √ ² ₁), never LaTeX.
+- Use LaTeX math between dollar signs ($x^2$, $\frac{a}{b}$), which the app renders. Plain Unicode is fine too.
 - Course material may be provided; prefer its theorem names and notation.
 ${graded?'- This is GRADED WORK (an assignment). Do NOT write a corrected solution or the final answer. Point to each problem and say what kind of fix is needed, as hints.':'- This is practice. After the feedback you may give a short model answer.'}
 Reply in exactly this format:
@@ -3984,7 +4364,7 @@ function gradeView(){const g=gradeState();const hist=(S.graded||[]).slice(0,6);
   <div id="gres" aria-live="polite">${g.res?gradeResHtml(g.res):''}</div>
   ${hist.length?`<section class="ghist"><h2 class="t-label">Recent marks</h2>${hist.map(h=>`<div class="ghrow"><span class="gsc num">${h.s!=null?`${h.s}/${h.t}`:'–'}</span><span class="gq">${esc(h.q||'(question in photo)')}</span><span class="gmeta">${CREG[h.c]?CREG[h.c].name:''} · ${new Date(h.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})}</span></div>`).join('')}</section>`:''}
  </div>`}
-function askTabs(){const m=TUT.mode||'ask';return`<div class="seg asktabs" role="tablist" aria-label="Ask or grade">${[['ask','Ask a question'],['grade','Grade my work']].map(([k,t])=>`<button role="tab" aria-selected="${m===k}" class="${m===k?'on':''}" data-act="askmode" data-id="${k}">${t}</button>`).join('')}</div>`}
+function askTabs(){const m=TUT.mode||'ask';return`<div class="seg asktabs" role="tablist" aria-label="Ask, grade or learn">${[['ask','Ask a question'],['grade','Grade my work'],['learn','Learn']].map(([k,t])=>`<button role="tab" aria-selected="${m===k}" class="${m===k?'on':''}" data-act="askmode" data-id="${k}">${t}</button>`).join('')}</div>`}
 function gradeResHtml(r){if(r.err)return`<div class="msg ai err">${esc(r.err)}</div>`;const sc=parseScore(r.text);
  return`<div class="gcard">${sc?`<div class="gscore"><span class="num">${sc.s}<small>/${sc.t}</small></span><span class="gbar"><i style="width:${Math.round(100*sc.s/sc.t)}%"></i></span></div>`:''}<div class="mdx">${md(r.text.replace(/^\*\*Score:\*\*[^\n]*\n?/,''))||'<span class="thinking">Marking…</span>'}</div>${r.done?`<div class="gbtns"><button class="btn btn-ghost btn-sm" data-act="gradeask">Ask a follow-up</button><button class="btn btn-ghost btn-sm" data-act="gradenew">Mark something else</button></div>`:''}</div>`}
 function parseScore(t){const m=String(t||'').match(/\*\*Score:\*\*\s*([\d.]+)\s*\/\s*([\d.]+)/);if(!m)return null;const s=+m[1],T=+m[2];return T>0&&s>=0&&s<=T?{s,t:T}:null}
@@ -4003,6 +4383,353 @@ async function gradeSend(){const g=gradeRead();if(g.busy)return;await Promise.al
  g.busy=false;paint()}
 function gradeAsk(){const g=gradeState(),c=TUT.gctx;if(!c)return;TUT.mode='ask';TUT.ctx=null;TUT.atts=[];
  TUT.msgs=[{role:'user',content:c.content,show:`Mark my ${CREG[g.course].name} work${g.q?`: ${g.q.slice(0,80)}`:''}`,imgs:c.imgs,atts:(c.imgs||[]).map(()=>({kind:'image',name:'Your work'}))},{role:'assistant',content:c.reply}];go('ask')}
+
+// =====================================================================
+// Learn: a teaching harness (measure → plan → teach → practice)
+//
+// Margin's own implementation of the teaching theory behind LearnHarness
+// (github.com/amosblomqvist/learnharness, AGPL-3.0, by Amos Blomqvist):
+// probe where the learner's understanding ends, plan the smallest
+// dependency path from what they hold to the goal, then teach one
+// reasoning step at a time, checking every step before building on it.
+// No LearnHarness code is used. The app's own question generators do the
+// measuring, its own lesson material grounds the teaching, and the graph
+// of propositions lives in the progress object on this device.
+// =====================================================================
+
+const LH_PLAN_SYS=`You plan a teaching session for a first-year University of Waterloo student (MATH 135, MATH 137, CHEM 120, PHYS 121).
+You are given their goal, what they already hold, and where their understanding broke down. Reply with the smallest dependency path that carries them from what they hold to the goal: the fewest facts, in the order they must be taught, each resting on something already held or on an earlier node. Leave out anything they already hold. Leave out anything the goal does not need. Do not write the lesson.
+Reply with exactly one JSON object and nothing else, no code fences:
+{"nodes":[{"title":"one fact or idea, short","why":"why the goal needs it"}],"edges":[["title it rests on","title that follows"]]}
+Two to seven nodes. Use the course material's notation, theorem names and constants. Write math in LaTeX between dollar signs ($x^2$, $\\frac{a}{b}$), doubling backslashes inside the JSON (\\frac).`;
+
+const LH_SYS=`You are the teaching agent in Margin, a study app for a first-year University of Waterloo student taking MATH 135 (algebra and proofs), MATH 137 (calculus), CHEM 120 and PHYS 121.
+
+You teach by moving one reasoning step at a time. A step attaches exactly one new fact to something the student already holds, so that it lands as obviously true rather than as another thing to memorise. The session ends when the goal feels obviously true to them — not when it has been covered, recited or named.
+
+Rules:
+- One reasoning step per reply. Never a multi-step lecture.
+- End every step with exactly one check: a question that only understanding of that step answers. Two to four options, exactly one correct, and options that are wrong for a reason worth seeing.
+- A failed check means the step did not land. Re-explain it in a genuinely different way, then check it again. Never build on a failed or unchecked step.
+- Do not re-teach what they already hold. Do not narrate the method, number the steps, announce the plan or restate the structure.
+- The course material given to you outranks your general knowledge for notation, theorem names and constants. Cite it in brackets as [Lesson: name].
+- Write math in LaTeX between dollar signs ($x^2$, $\\frac{a}{b}$), with backslashes doubled inside the JSON ($\\frac{1}{2}$). No headings, no bold.
+- Be brief. Every sentence either installs understanding or it is noise.
+
+Reply with exactly one JSON object and nothing else — no code fences, no text outside it:
+{"say":"the step, in prose","claim":"the single fact this step established, one sentence","check":{"q":"the check","options":["…","…","…"],"correct":0,"because":"why the right option is right"}}
+"correct" is the 0-based index of the right option. When the goal now feels obviously true, reply {"say":"…","done":true} instead. When re-explaining a step that failed, add "repair": true. Escape quotes and newlines so the JSON parses.`;
+
+const lhS0=()=>{const s=S.lh;return s&&typeof s==='object'&&s.phase?s:null};
+const lhCourse=()=>REG[S.lh&&S.lh.k]?REG[S.lh.k].course.id:S.course;
+function lhErr(e){const c=e&&e.code;
+  return c==='no_ai'?'The tutor is not connected. Add an API key above, or open Margin in Claude, then continue.'
+   :c==='not_granted'?'Claude access was not allowed, so the lesson cannot continue.'
+   :c==='rate_limited'?'Too many requests at once. Wait a moment, then continue.'
+   :(e&&e.message)||'Something went wrong talking to the tutor.'}
+
+// ---------- a plain one-of-N question from the app's own generators ----------
+function lhPlainQ(k){let q=single(k);for(let i=0;i<8&&(q.sel||q.num||q.multi);i++)q=single(k);return q}
+
+// ---------- session lifecycle ----------
+function lhStart(goal){
+  const g=String(goal||'').trim();
+  if(!g){toast('Say what you want to understand first','x');return}
+  let k=TUT.ctx&&TUT.ctx.k&&REG[TUT.ctx.k]?TUT.ctx.k:null;
+  if(!k){const h=searchHits(g);if(h.length)k=h[0].n.key}
+  if(!k)k=recommended(S.course);
+  if(!REG[k]){toast('Pick a course first','x');return}
+  S.course=REG[k].course.id;
+  const pre=(PRE()[k]||[]).filter(p=>REG[p]&&statusOf(p)!=='mastered').slice(0,2);
+  const probe=[...pre,k].map(t=>({k:t,q:lhPlainQ(t),picked:null,ok:null,why:''}));
+  S.lh={phase:'measure',goal:g,k,probe,pi:0,plan:null,steps:[],cur:null,msgs:[],added:[],premise:null,busy:false,err:'',at:Date.now()};
+  save();go('ask');
+}
+function lhNew(){S.lh=null;save();go('ask')}
+function lhEnd(){const s=lhS0();if(!s)return;TUT.abort&&TUT.abort.abort&&TUT.abort.abort();s.busy=false;s.phase='done';s.cur=null;save();go('ask')}
+
+// ---------- measure ----------
+function lhProbe(key){
+  const s=lhS0();if(!s||s.phase!=='measure')return;
+  const p=s.probe[s.pi];if(!p||p.picked!=null)return;
+  p.picked=key;p.ok=key===p.q.answer;
+  const w=$('#lhwhy');p.why=w?String(w.value||'').slice(0,400):'';
+  try{srsPush(p.k,p.ok);lpRecord(p.q,p.ok,{ms:0,hint:false,hard:false,rt:'lh'})}catch(e){}
+  sfx(p.ok?'good':'bad');save();go('ask');
+}
+function lhNext(){
+  const s=lhS0();if(!s||s.phase!=='measure'||s.busy)return;
+  const p=s.probe[s.pi];if(p&&p.picked==null){toast('Answer the question first','x');return}
+  if(s.pi+1<s.probe.length){s.pi++;save();go('ask');return}
+  lhPlan();
+}
+
+// ---------- plan ----------
+async function lhPlan(){
+  const s=lhS0();if(!s||s.busy)return;
+  s.phase='plan';s.busy=true;s.plan=null;s.err='';save();go('ask');
+  let plan=null;
+  try{if(await aiRoute())plan=await lhPlanAsk(s)}catch(e){}
+  s.plan=plan||lhPlanLocal(s);s.busy=false;save();go('ask');
+}
+async function lhPlanAsk(s){
+  const n=REG[s.k];
+  const held=s.probe.filter(p=>p.ok).map(p=>REG[p.k]&&REG[p.k].name).filter(Boolean);
+  const broke=s.probe.filter(p=>p.picked!=null&&!p.ok).map(p=>REG[p.k]&&REG[p.k].name).filter(Boolean);
+  const hits=search(lessonIndex(),`${s.goal} ${n?n.name:''}`,3);
+  const q=`GOAL: ${s.goal}
+${n?`TOPIC: ${n.name} (${n.course.name}, ${n.world.title})`:''}
+WHAT THEY ALREADY HOLD (from the probe; omit these from the plan): ${held.join(', ')||'nothing established'}
+WHERE THE PROBE BROKE DOWN: ${broke.join(', ')||'no gaps shown'}
+THEIR OWN WORDS: ${s.probe.filter(p=>p.why).map(p=>`"${p.why}"`).join(' | ')||'(not given)'}
+COURSE MATERIAL (use its notation and names):
+${ctxBlock(hits)}
+Plan the lesson now, as the JSON object specified.`;
+  TUT.abort=new AbortController();
+  const txt=await callAI(LH_PLAN_SYS,[{role:'user',content:q}],()=>{},TUT.abort.signal);
+  const o=lhParse(txt);
+  const nodes=(o&&Array.isArray(o.nodes)?o.nodes:[]).map(x=>({t:String(x&&(x.title||x.t)||'').trim(),why:String(x&&x.why||'').trim()})).filter(x=>x.t).slice(0,7);
+  if(!nodes.length)return null;
+  const edges=(Array.isArray(o.edges)?o.edges:[]).filter(e=>Array.isArray(e)&&e.length===2).slice(0,12);
+  return{nodes,edges,src:'tutor'};
+}
+function lhPlanLocal(s){
+  const held=new Set(s.probe.filter(p=>p.ok).map(p=>p.k));
+  const seen=new Set([s.k]),nodes=[];
+  const walk=(k,depth)=>{
+    for(const p of PRE()[k]||[]){
+      if(!REG[p]||seen.has(p))continue;
+      seen.add(p);walk(p,depth+1);
+      if(!held.has(p)&&statusOf(p)!=='mastered')nodes.push({t:REG[p].name,why:`${REG[k].name} is built on it${statusOf(p)==='weak'?' and it looks weak':''}`});
+    }
+  };
+  walk(s.k,0);
+  nodes.push({t:REG[s.k].name,why:'this is the goal'});
+  return{nodes:nodes.slice(-7),edges:[],src:'app'};
+}
+
+// ---------- teach ----------
+function lhBrief(s){
+  const n=REG[s.k];
+  const held=s.probe.filter(p=>p.ok).map(p=>REG[p.k]&&REG[p.k].name).filter(Boolean);
+  const broke=s.probe.filter(p=>p.picked!=null&&!p.ok).map(p=>REG[p.k]&&REG[p.k].name).filter(Boolean);
+  const words=s.probe.filter(p=>p.why).map(p=>`${REG[p.k]?REG[p.k].name:p.k}: "${p.why}"`);
+  const plan=((s.plan&&s.plan.nodes)||[]).map((x,i)=>`${i+1}. ${x.t}${x.why?' — '+x.why:''}`).join('\n');
+  const hits=search(lessonIndex(),`${s.goal} ${n?n.name:''}`,4);
+  return `GOAL (what must feel obviously true at the end): ${s.goal}
+${n?`TOPIC: ${n.name} (${n.course.name}, ${n.world.title})`:''}
+WHAT THEY ALREADY HOLD (do not re-teach these): ${held.join(', ')||'nothing established yet'}
+WHERE THE PROBE BROKE DOWN: ${broke.join(', ')||'no gaps shown'}
+THEIR OWN WORDS: ${words.join(' | ')||'(not given)'}
+PLAN (a map, not a script; never narrate it or turn it into labelled segments):
+${plan||'(none)'}
+LEARNER PROFILE (from their practice history; estimates, not facts):
+${learnerBrief(n?n.course.id:S.course)||'(no practice history yet)'}
+COURSE MATERIAL (outranks general knowledge; cite as [Lesson: name]):
+${ctxBlock(hits)}
+Begin with the first reasoning step.`;
+}
+function lhMessages(s){
+  const out=[{role:'user',content:lhBrief(s)},{role:'assistant',content:'Understood.'}];
+  for(const m of (s.msgs||[]).slice(-12))out.push({role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,3000)});
+  if(out[out.length-1].role!=='user')out.push({role:'user',content:'Continue with the next reasoning step.'});
+  return out;
+}
+async function lhTeach(){
+  const s=lhS0();if(!s||s.busy)return;
+  if(s.phase!=='plan')return;
+  s.phase='teach';s.cur=null;s.steps=[];s.msgs=[];s.added=[];s.premise=null;s.err='';save();
+  lhTurn('Begin. One reasoning step, then a check.');
+}
+async function lhTurn(cue){
+  const s=lhS0();if(!s||s.busy)return;
+  if(!(await aiRoute())){s.err='The tutor is not connected. Add an API key above, or open Margin in Claude.';save();go('ask');return}
+  if(cue)s.msgs.push({role:'user',content:cue});
+  if((s.msgs||[]).length>16)s.msgs=s.msgs.slice(-16);
+  s.busy=true;s.err='';save();go('ask');
+  TUT.abort=new AbortController();
+  try{
+    const txt=await callAI(LH_SYS,lhMessages(s),t=>{const el=$('#lhstream');if(el){el.hidden=false;el.innerHTML=md(t)}},TUT.abort.signal);
+    s.msgs.push({role:'assistant',content:String(txt||'').slice(0,6000)});
+    if(s.cur&&s.cur.check)s.steps.push({say:s.cur.say,claim:s.cur.claim,ok:!!s.cur.ok});
+    const cur=lhStep(lhParse(txt),txt);
+    s.cur=cur;
+    if(cur.done){s.phase='done';if(!s.rewarded){s.rewarded=true;try{addXp(25);checkAch()}catch(e){}}}
+    if(!cur.say&&!cur.check&&!cur.claim&&!cur.done)s.err='The tutor sent something unreadable. Try Continue.';
+  }catch(e){s.err=lhErr(e)}
+  s.busy=false;save();go('ask');
+}
+function lhContinue(kind){
+  const s=lhS0();if(!s||s.busy||s.phase!=='teach')return;
+  const c=s.cur;
+  if(c&&c.check&&c.picked==null){toast('Answer the check first: teaching never builds on an unchecked step','x');return}
+  let cue='Continue with the next reasoning step.';
+  if(c&&c.check&&c.picked!=null){
+    const ok=!!c.ok;
+    cue=`My answer to your check was ${ok?'right':'wrong'}.`+(c.why?` My thinking: ${c.why}`:'')+(ok?' Continue with the next reasoning step.':' That step did not land. Re-explain it a different way, then check it again before building on it.');
+  }
+  if(kind==='repair')cue=`That step did not land${c&&c.check&&c.picked!=null?`; my answer was "${c.check.options[c.picked]}"`:''}. Re-explain it in a genuinely different way, then check it again. Do not build on it yet.`;
+  lhTurn(cue);
+}
+function lhCheck(i){
+  const s=lhS0();if(!s||!s.cur||!s.cur.check||s.cur.picked!=null)return;
+  const c=s.cur.check;
+  if(!(i>=0&&i<c.options.length))return;
+  const w=$('#lhwhy');
+  s.cur.why=w?String(w.value||'').slice(0,400):'';
+  s.cur.picked=i;s.cur.ok=i===c.correct;
+  sfx(s.cur.ok?'good':'bad');
+  lhGraphAdd(s,s.cur.ok);
+  save();go('ask');
+}
+
+// ---------- the knowledge graph ----------
+// A proposition joins the graph only when its check was answered. The next held
+// step records the one it follows from, so the graph keeps reasoning chains:
+// a premise and what was built on it, never an unchecked step in between.
+function lhGraphAdd(s,ok){
+  const c=s&&s.cur;if(!c)return;
+  const claim=strip(c.claim||c.say||'').slice(0,240);
+  if(!claim)return;
+  S.lhg=S.lhg&&typeof S.lhg==='object'?S.lhg:{props:[]};
+  S.lhg.props=Array.isArray(S.lhg.props)?S.lhg.props:[];
+  const id='p'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);
+  S.lhg.props.push({id,t:claim,k:s.k,from:s.premise?[s.premise]:[],ok:!!ok,at:Date.now()});
+  if(S.lhg.props.length>240)S.lhg.props.shift();
+  if(ok){s.premise=id;(s.added=s.added||[]).push(id)}
+}
+
+// ---------- reply parsing (the model may slip; never crash on it) ----------
+function lhParse(text){
+  let t=String(text||'').trim();
+  if(!t)return null;
+  const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f)t=f[1].trim();
+  const i=t.indexOf('{'),j=t.lastIndexOf('}');
+  if(i<0||j<=i)return null;
+  // LaTeX backslashes are repaired first: "\theta" is valid JSON (a tab), so a
+  // failed parse never reveals it.
+  const raw=t.slice(i,j+1);
+  for(const cand of [texFixJson(raw),raw]){
+    try{const o=JSON.parse(cand);if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch(e){}
+  }
+  return null
+}
+function lhStep(o,raw){
+  const out={say:'',claim:'',check:null,done:false,repair:false,picked:null,ok:null,why:''};
+  if(!o){out.say=String(raw||'').trim().slice(0,4000);return out}
+  out.say=String(o.say||o.text||'').trim();
+  out.claim=String(o.claim||'').trim();
+  out.done=!!o.done;out.repair=!!o.repair;
+  const c=o.check;
+  if(c&&typeof c==='object'){
+    const opts=(Array.isArray(c.options)?c.options:[]).map(x=>typeof x==='string'?x:String(x&&(x.label||x.text||x.html)||'')).map(x=>x.trim()).filter(Boolean).slice(0,5);
+    let ci=-1;
+    const cr=c.correct!=null?c.correct:c.answer;
+    if(typeof cr==='number')ci=cr;
+    else if(typeof cr==='string'){const s=cr.trim();const f=opts.findIndex(x=>x===s);ci=f>=0?f:(/^\d+$/.test(s)?+s:-1)}
+    if(opts.length>=2&&ci>=0&&ci<opts.length)out.check={q:String(c.q||c.question||'').trim(),options:opts,correct:ci,because:String(c.because||c.explanation||'').trim()};
+  }
+  if(!out.say&&!out.check&&!out.claim&&!out.done)out.say=String(raw||'').trim().slice(0,4000);
+  return out;
+}
+
+// ---------- views ----------
+function learnView(){
+  const s=lhS0();
+  const h=`<div class="lh"><div class="ask-h"><div><h1 class="t-title">Ask</h1><p class="t-sub">Learn works out where your understanding ends, plans the shortest path to your goal, then teaches one reasoning step at a time. Every step is checked before the next is built on it.</p></div></div>
+   ${askTabs()}<div id="aiwarn">${!IN_CLAUDE&&!aiCfg()?noKeyHtml():''}</div>${lhPhaseHtml(s)}${lhGraphHtml()}</div>`;
+  return h;
+}
+function lhPhaseHtml(s){
+  if(!s||s.phase==='goal')return lhGoalHtml();
+  if(s.phase==='measure')return lhMeasureHtml(s);
+  if(s.phase==='plan')return lhPlanHtml(s);
+  if(s.phase==='done')return lhDoneHtml(s);
+  return lhTeachHtml(s);
+}
+function lhGoalHtml(){
+  const k=TUT.ctx&&TUT.ctx.k&&REG[TUT.ctx.k]?TUT.ctx.k:null;
+  return `<div class="sec" style="margin-top:0"><div class="sec-h"><h2 class="t-sec">What do you want to understand?</h2><span class="link">Goal, not topic</span></div>
+   <p class="t-sub" style="margin:0 0 12px">One thing you want to feel obviously true by the end. Margin measures where you stand, plans the path, and teaches it.</p>
+   ${k?`<div class="ctxchip">${markEl(k)}<span>About <b>${REG[k].name}</b></span></div>`:''}
+   <label class="t-label" for="lhgoal">Your goal</label>
+   <textarea id="lhgoal" class="lhgoal" placeholder="e.g. Why does Bézout's lemma make the modular inverse exist?"></textarea>
+   <div class="stack" style="margin-top:12px"><button class="btn btn-primary btn-lg btn-block" data-act="lhstart">${ic('bolt',17)} Work out the path</button></div>
+   ${(S.lhg&&S.lhg.props&&S.lhg.props.length)?`<p class="t-sub" style="font-size:12px;margin-top:10px">${S.lhg.props.length} proposition${S.lhg.props.length===1?'':'s'} already in your knowledge graph.</p>`:''}</div>`;
+}
+function lhMeasureHtml(s){
+  const p=s.probe[s.pi];
+  if(!p)return lhGoalHtml();
+  const answered=p.picked!=null;
+  const last=s.pi+1>=s.probe.length;
+  return `<div class="sec" style="margin-top:0"><div class="sec-h"><h2 class="t-sec">Measure</h2><span class="link">Question ${s.pi+1} of ${s.probe.length}</span></div>
+   <p class="t-sub" style="margin:0 0 12px">Before teaching anything, these find where your understanding ends. Just answer; a wrong answer is information.</p>
+   <div class="qmeta">${markEl(p.k)}<span><span style="color:var(--ink);font-weight:500">${REG[p.k].name}</span><br>${REG[p.k].course.name}, ${esc(REG[p.k].world.title)}</span></div>
+   <div class="prompt">${p.q.prompt}</div>
+   ${answered&&p.why?`<div class="tnote" style="margin-top:10px;font-size:13px">You said: ${esc(p.why)}</div>`:`<textarea class="lh-why" id="lhwhy" placeholder="How are you thinking about it? (optional, and useful)"></textarea>`}
+   <div class="opts" role="group" aria-label="Answers">${p.q.options.map((o,i)=>{
+     const cls=!answered?'':(o.key===p.q.answer?'right':o.key===p.picked?'wrong':'dim');
+     return `<button class="opt ${cls}" data-act="lhprobe" data-k="${o.key}" ${answered?'disabled':''}>${i<9?`<span class="kbd k">${i+1}</span>`:''}<span>${o.html}</span>${answered&&o.key===p.q.answer?`<span class="ic">${ic('check',18,2)}</span>`:''}</button>`}).join('')}</div>
+   ${answered?`<div class="card3d" style="margin-top:14px"><div class="fb">${ic(p.ok?'check':'x',16,2.4)}<span>${p.ok?'Right':'Not quite'}${last?'. This is where the lesson starts.':'.'}</span></div>
+     ${(p.q.steps||[]).length?`<ol class="steps">${p.q.steps.filter(Boolean).map(t=>`<li>${t}</li>`).join('')}</ol>`:''}</div>
+     <div class="gbtns2"><button class="btn btn-primary" data-act="lhnext">${last?'Plan the lesson':'Next question'}</button></div>`
+    :`<p class="t-sub" style="font-size:12px;margin-top:12px">Pick an answer to continue.</p>`}
+   ${s.err?`<p class="xerr">${esc(s.err)}</p>`:''}</div>`;
+}
+function lhPlanHtml(s){
+  if(s.busy||!s.plan)return `<div class="sec" style="margin-top:0"><div class="sec-h"><h2 class="t-sec">Plan</h2><span class="link">Working out the path</span></div><p class="t-sub"><span class="typing">Choosing the fewest steps from what you hold to the goal…</span></p></div>`;
+  const P=s.plan.nodes;
+  return `<div class="sec lh-plan" style="margin-top:0"><div class="sec-h"><h2 class="t-sec">Plan</h2><span class="link">${P.length} step${P.length===1?'':'s'}${s.plan.src==='app'?', from your prerequisite map':''}</span></div>
+   <p class="t-sub" style="margin:0 0 12px">This is the map, not the lesson: the facts between where you are and your goal, in the order they have to come. Nothing you already hold is repeated, and nothing off the path is taught.</p>
+   <div class="group">${P.map((x,i)=>`<div class="row"><span class="mark sm num">${i+1}</span><span class="main-t"><span class="t">${texEsc(x.t)}</span><span class="s">${texEsc(x.why||'')}</span></span></div>`).join('')}</div>
+   <div class="stack" style="margin-top:16px"><button class="btn btn-primary btn-lg btn-block" data-act="lhteach">Start teaching</button><button class="btn btn-ghost btn-block" data-act="lhnew">Start over</button></div>
+   ${s.err?`<p class="xerr">${esc(s.err)}</p>`:''}</div>`;
+}
+function lhTeachHtml(s){
+  const steps=(s.steps||[]).map(st=>`<div class="lh-step">${st.say?`<div class="lh-say">${md(st.say)}</div>`:''}${st.claim?`<div class="lh-claim">${texEsc(st.claim)}</div>`:''}</div>`).join('');
+  const c=s.cur;
+  let cur='';
+  if(s.busy)cur=`<div class="lh-step"><div class="lh-say"><span class="typing">Thinking…</span></div><div id="lhstream" hidden></div></div>`;
+  else if(c){
+    const answered=c.check&&c.picked!=null;
+    cur=`<div class="lh-step">${c.say?`<div class="lh-say">${md(c.say)}</div>`:''}${c.claim?`<div class="lh-claim">${esc(c.claim)}</div>`:''}
+     ${c.check?`<div class="lh-chk"><div class="t-label">Check this step</div><div class="prompt" style="font-size:16px;margin-top:6px">${md(c.check.q)}</div>
+      <div class="opts" style="margin-top:12px">${c.check.options.map((o,i)=>{
+        const cls=!answered?'':(i===c.check.correct?'right':i===c.picked?'wrong':'dim');
+        return `<button class="opt ${cls}" data-act="lhcheck" data-id="${i}" ${answered?'disabled':''}><span class="kbd k">${i+1}</span><span>${texEsc(o)}</span>${answered&&i===c.check.correct?`<span class="ic">${ic('check',18,2)}</span>`:''}</button>`}).join('')}</div>
+      ${answered?`<div class="fb-note" style="margin-top:10px">${c.ok?'Right. ':'Not quite. '}${c.check.because?md(c.check.because):''}</div>`
+       :`<textarea class="lh-why" id="lhwhy" placeholder="Your thinking, in your own words (optional)"></textarea>`}</div>`:''}</div>`;
+  }
+  const c2=s.cur;
+  let acts='';
+  if(s.busy)acts='';
+  else if(c2&&c2.check&&c2.picked==null)acts=`<p class="t-sub" style="font-size:12px;margin-top:12px">Answer the check above. Teaching never builds on an unchecked step.</p>`;
+  else acts=`<div class="gbtns2"><button class="btn btn-primary" data-act="lhgo" data-id="next">Continue</button>${c2&&c2.check&&c2.picked!=null&&!c2.ok?`<button class="btn btn-secondary" data-act="lhgo" data-id="repair">Explain it another way</button>`:''}</div>`;
+  return `<div class="sec" style="margin-top:0"><div class="sec-h"><h2 class="t-sec">${esc(String(s.goal).slice(0,80))}</h2><button class="link" data-act="lhend">End</button></div>
+   <p class="t-sub" style="margin:0 0 4px">${REG[s.k]?esc(REG[s.k].name)+', '+esc(REG[s.k].course.name):''}${(s.steps||[]).length?` · ${s.steps.length} step${s.steps.length===1?'':'s'} built`:''}</p>
+   ${s.err?`<p class="xerr" role="alert">${esc(s.err)}</p>`:''}
+   ${steps}${cur}${acts}</div>`;
+}
+function lhDoneHtml(s){
+  const ids=new Set(s.added||[]);
+  const mine=((S.lhg&&S.lhg.props)||[]).filter(p=>ids.has(p.id));
+  return `<div class="sec" style="margin-top:0"><div class="sec-h"><h2 class="t-sec">Session done</h2><span class="link">${(s.steps||[]).length} step${(s.steps||[]).length===1?'':'s'} taught</span></div>
+   <div class="gcard"><div class="t-label">The goal</div><div class="lh-say" style="margin-top:4px">${esc(String(s.goal).slice(0,240))}</div>
+   ${s.cur&&s.cur.say?`<div class="lh-say" style="margin-top:12px">${md(s.cur.say)}</div>`:''}</div>
+   ${mine.length?`<div class="sec"><div class="sec-h"><h2 class="t-sec">Added to your graph</h2><span class="link">${mine.length} proposition${mine.length===1?'':'s'}</span></div><div class="group">${mine.map(p=>`<div class="row"><span class="mark sm">${ic('seal',16)}</span><span class="main-t"><span class="t" style="white-space:normal;font-weight:400;line-height:1.5">${esc(p.t)}</span>${p.from.length?`<span class="s">Follows from ${esc((S.lhg.props.find(x=>x.id===p.from[0])||{}).t||'an earlier step')}</span>`:''}</span></div>`).join('')}</div></div>`:''}
+   <div class="stack" style="margin-top:16px">${REG[s.k]?`<button class="btn btn-primary btn-lg btn-block" data-act="start" data-type="node" data-id="${s.k}">Practise ${esc(REG[s.k].name)}</button>`:''}<button class="btn btn-secondary btn-block" data-act="lhnew">Learn something else</button></div>
+   <p class="t-sub" style="font-size:12px;margin-top:10px">Practice is separate from teaching on purpose: it is retrieval under exam conditions, drawn from the same topics.</p></div>`;
+}
+function lhGraphHtml(){
+  const all=(S.lhg&&Array.isArray(S.lhg.props))?S.lhg.props:[];
+  if(!all.length)return '';
+  const ps=all.slice(-10).reverse();
+  const held=all.filter(p=>p.ok).length;
+  return `<div class="sec"><div class="sec-h"><h2 class="t-sec">Knowledge graph</h2><span class="link">${held} held of ${all.length}</span></div>
+   <p class="t-sub" style="margin:0 0 10px">Propositions the teaching established, each with the step it follows from. An estimate of what you have built, not a score.</p>
+   <div class="group">${ps.map(p=>{const from=p.from&&p.from.length?all.find(x=>x.id===p.from[0]):null;return `<div class="row"><span class="mark sm">${p.ok?ic('check',15,2.4):ic('half',15)}</span><span class="main-t"><span class="t" style="white-space:normal;font-weight:400;line-height:1.5">${esc(p.t)}</span><span class="s">${REG[p.k]?esc(REG[p.k].name):''}${from?` · follows from: ${esc(String(from.t).slice(0,70))}`:''}${p.ok?'':' · check failed, not held'}</span></span></div>`}).join('')}</div>
+   ${all.length>ps.length?`<p class="t-sub" style="font-size:12px">Showing the latest ${ps.length} of ${all.length}.</p>`:''}</div>`;
+}
 
 // =====================================================================
 // Margin learning engine
@@ -4271,7 +4998,7 @@ function micToggle(){if(!SR){toast('Voice input isn’t supported in this browse
  r.onend=()=>{VOICE.on=false;paintMic();const box=askEl('#askin');const q=box&&box.value.trim();if(q){box.value='';askSend(q)}else VOICE.speak=false};
  try{r.start()}catch(e){VOICE.on=false;paintMic()}}
 function paintMic(){document.querySelectorAll('[data-act=mic]').forEach(b=>{b.classList.toggle('on',VOICE.on);b.setAttribute('aria-pressed',VOICE.on)})}
-function speakText(t){if(!window.speechSynthesis)return toast('Read-aloud isn’t supported here');speechSynthesis.cancel();const clean=String(t).replace(/\[\[[^\]]*\]\]/g,'').replace(/\[(Notes|Lesson)[^\]]*\]/g,'').replace(/[*`#>]/g,'').replace(/≡/g,' is congruent to ').replace(/≤/g,' at most ').replace(/≥/g,' at least ').replace(/√/g,' root ').replace(/²/g,' squared').replace(/³/g,' cubed');
+function speakText(t){if(!window.speechSynthesis)return toast('Read-aloud isn’t supported here');speechSynthesis.cancel();const clean=texSpeech(String(t)).replace(/\[\[[^\]]*\]\]/g,'').replace(/\[(Notes|Lesson)[^\]]*\]/g,'').replace(/[*`#>]/g,'').replace(/≡/g,' is congruent to ').replace(/≤/g,' at most ').replace(/≥/g,' at least ').replace(/√/g,' root ').replace(/²/g,' squared').replace(/³/g,' cubed');
  const u=new SpeechSynthesisUtterance(clean.slice(0,4000));u.lang='en-CA';u.rate=1.02;speechSynthesis.speak(u)}
 
 // ---------- Flashcards ----------
@@ -5409,7 +6136,7 @@ function reviewSheet(wk){LSN=null;const w=WREG[wk],C=w.course;document.documentE
 // ================= ROUNDS =================
 let RD=null;
 function adaptLv(k){const a=S.lp&&S.lp[k];if(SEEDED||!a||a.n<4||(RD&&RD.mock))return 0;const m=lpMastery(k).pct;return m>=75?1:m<40?-1:0}
-function mk(k,extra={}){let q=REG[k].gen();const lv=adaptLv(k);if(lv)for(let t=0;t<4;t++){const hard=!!(q.multi||q.sel||q.num);if(lv>0?hard:!hard)break;q=REG[k].gen()}if(q.multi)return q.multi.map(p=>({...p,nk:k,...extra}));return[{...q,nk:k,...extra}]}
+function mk(k,extra={}){let q=REG[k].gen();const lv=adaptLv(k);if(lv)for(let t=0;t<4;t++){const hard=!!(q.multi||q.sel||q.num);if(lv>0?hard:!hard)break;q=REG[k].gen()}if(q.multi)return q.multi.map(p=>texQ({...p,nk:k,...extra}));return[texQ({...q,nk:k,...extra})]}
 const single=(k,extra)=>{const a=mk(k,extra);return a.length>1?a[Math.floor(Math.random()*a.length)]:a[0]};
 function startRound(type,id){closeModal(true);ac();stopSprint();if(type==='node'&&!S.lessonSeen[id]&&REG[id].L)return lesson(id,true);
   const C=CREG[S.course];let queue=[],cfg={};
@@ -5614,9 +6341,11 @@ let SQ='';
 function searchHits(q){q=q.trim().toLowerCase();if(q.length<2)return[];const out=[];for(const c of COURSES)for(const w of c.worlds)for(const n of w.nodes){const x=LX[n.key]||{};const hay=[n.name,w.title,c.name,...(x.keys||[]).map(k=>k[0]+' '+k[1])].join(' ').toLowerCase();const inName=(n.name+' '+w.title).toLowerCase().includes(q);if(inName||hay.includes(q))out.push({n,w,c,score:inName?0:1})}return out.sort((a,b)=>a.score-b.score).slice(0,20)}
 function renderSearch(){const box=$('#srch');if(!box)return;const hits=searchHits(SQ);box.innerHTML=SQ.trim().length<2?'':hits.length?`<div class="group">${hits.map(({n,w,c})=>`<button class="row" data-act="node" data-id="${n.key}" style="--course:var(--c-${c.id})">${markEl(n.key)}<span class="main-t"><span class="t">${n.name}</span><span class="s">${c.name}, ${esc(w.title)}</span></span><span class="end">${ic('chev',16)}</span></button>`).join('')}</div>`:`<p class="help" style="padding:8px 2px">No topics match “${esc(SQ.trim())}”. Try a term like gcd, limit or VSEPR.</p>`;document.querySelector('.chapters')&&(document.querySelector('.chapters').hidden=SQ.trim().length>=2)}
 document.addEventListener('input',e=>{if(e.target.id==='tsearch'){SQ=e.target.value;renderSearch()}if(e.target.closest&&e.target.closest('.exform')){const x=$('#exerr');if(x)x.textContent=''}});
-const APP_VER='2026.11.26.5';
-const WHATS_NEW=['Star map (Courses): every topic as a star sized by your mastery and coloured by status. Tap one to light up what it requires and what builds on it, with a warning when a weak topic will hold others back','Workspace (Courses): solve one step per line and Margin checks every step, including congruences like 3x ≡ 6 (mod 9). It catches a right answer reached through a wrong step. Calculator, LaTeX copy and d/dx built in','Graph: plot up to 4 functions, see roots, turning points and f′. Handwrite: write a solution by hand and the tutor finds where it goes wrong','CHEM tools: periodic table with configurations, molar mass, limiting reactant and yields, molecular shapes, energy diagrams. PHYS tools: free-body diagrams, a projectile simulator with motion graphs, a triangle and vector solver. Units and dimensions for both','Formula and concept library, searchable across all four courses, with examples, common mistakes and related topics','Your documents: file them by course and type, then get revision notes, key concepts, formula sheets, flashcards and practice questions from them, with page references. Record a lecture to get a transcript','Guided session on any topic: weak background first, then guided practice, then an unseen problem. Questions now get harder or easier with your mastery','New exam types: Practice (untimed, hints allowed) and Mixed. Challenge a friend with the same 10 questions','Statistics: course at a glance, compare courses, and a Memory list of what you are about to forget','Focus sessions with breaks and objectives, a calendar with assignments, export to your calendar app, save progress to a file, and Professor mode in Ask','Flashcards (Today and Courses): every lesson key fact plus your own mistakes, each scheduled by the memory model so it comes back just before you forget it','Voice in Ask: tap the microphone to ask out loud and hear the answer read back. Any answer has a Read aloud button','CHEM 120 Equation balancer (Courses): type any neutral equation and get the smallest whole-number coefficients with an atom-count check','Mock exams (Courses): diagnostic, weakness-focused, midterm and final simulations, and a challenge exam, timed, with a full report','Tutor teaching modes: Explain, Step by step, Socratic, Big picture, Exam and Challenge, plus Explain it another way. The tutor now knows your weak spots','Today\'s plan: what to study, for how long, and why, rebuilt every time you practise','Knowledge map in Courses: see how topics build on each other and where a weak foundation is holding you back','Mastery now shows a likely range and how sure it is; reviews use a memory model that predicts when you\'ll forget','Statistics: insights from your own answers, a per-topic table and a mistake notebook. Tag why you missed a question on the answer screen','Daily automatic backups (Settings)','Chapter tests are always open: 2 to 3 questions from every topic, and getting 2 of 3 right on a topic earns you mastery in it','Grade my work: in Ask, photograph your handwritten proof or long answer and get a TA-style mark with line-by-line feedback','Practice now matches your real tests: CHEM and PHYS questions have 5 options, MATH has 4, and there are Select all that apply questions','PHYS 121 rewritten in exam style: concept questions and step-by-step problems in symbols','Quiz guide: tap a test under Coming up to see what\'s on it, what the questions look like, and the key facts, examples and traps for each topic, weakest first','Today: when a test is 3 days away or less, the main button prepares you for it','The Continue button stays on screen after you answer, even with a long solution','More question types for RSA, linear congruences, Diophantine equations, geometric series, inclines, pulleys and circular motion','MATH 135: new Split the Modulus topic (in Chinese Remainder Theorem) with a lesson and practice on x² ≡ a and other nonlinear congruences','Ask: clearer messages when OpenRouter blocks a free model because of your privacy settings','Ask works with an API key from any provider (Anthropic, OpenAI, Gemini, OpenRouter or OpenAI-compatible): tap API key in Ask. You can also attach photos, PDFs and text files to a question','Ask: an AI tutor that answers from your own notes first. Import notes in Ask, Your notes. Tap Explain after any answer','Proof Lab in MATH 135, plus proof questions mixed into practice','Upcoming tests: add quiz and exam dates in Settings to get a countdown and focused prep','Diagrams in 14 lessons, and more question types across 11 topics','New CHEM topic: Bond Strength, plus questions on the uncertainty principle, lattice energy and real gases','Search in Courses, a Flag button on questions, and a daily calendar reminder','Bigger touch targets and clearer text on phones'];
-function whatsNew(){modal(`<div class="box-h"><h2 class="t-title">What's new</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div><ul class="newlist">${WHATS_NEW.map(t=>`<li>${t}</li>`).join('')}</ul><button class="btn btn-primary btn-block" data-act="close">Got it</button>`)}
+const APP_VER='2026.12.4.1';
+const WHATS_NEW=['Math is typeset (Ask, Grade and every question): write $x^2$ and it renders as real math, with powers, fractions, roots, sums and matrices. The tutor answers in LaTeX now too, and it all works offline.',
+ 'Learn (Ask): a teaching session rather than an answer. Three quick questions find where your understanding ends, a plan shows the shortest path from there to your goal, then it teaches one reasoning step at a time and checks every step before building on it. What the teaching establishes joins a knowledge graph you can read back, and practice stays separate',
+ 'Star map (Courses): every topic as a star sized by your mastery and coloured by status. Tap one to light up what it requires and what builds on it, with a warning when a weak topic will hold others back','Workspace (Courses): solve one step per line and Margin checks every step, including congruences like 3x ≡ 6 (mod 9). It catches a right answer reached through a wrong step. Calculator, LaTeX copy and d/dx built in','Graph: plot up to 4 functions, see roots, turning points and f′. Handwrite: write a solution by hand and the tutor finds where it goes wrong','CHEM tools: periodic table with configurations, molar mass, limiting reactant and yields, molecular shapes, energy diagrams. PHYS tools: free-body diagrams, a projectile simulator with motion graphs, a triangle and vector solver. Units and dimensions for both','Formula and concept library, searchable across all four courses, with examples, common mistakes and related topics','Your documents: file them by course and type, then get revision notes, key concepts, formula sheets, flashcards and practice questions from them, with page references. Record a lecture to get a transcript','Guided session on any topic: weak background first, then guided practice, then an unseen problem. Questions now get harder or easier with your mastery','New exam types: Practice (untimed, hints allowed) and Mixed. Challenge a friend with the same 10 questions','Statistics: course at a glance, compare courses, and a Memory list of what you are about to forget','Focus sessions with breaks and objectives, a calendar with assignments, export to your calendar app, save progress to a file, and Professor mode in Ask','Flashcards (Today and Courses): every lesson key fact plus your own mistakes, each scheduled by the memory model so it comes back just before you forget it','Voice in Ask: tap the microphone to ask out loud and hear the answer read back. Any answer has a Read aloud button','CHEM 120 Equation balancer (Courses): type any neutral equation and get the smallest whole-number coefficients with an atom-count check','Mock exams (Courses): diagnostic, weakness-focused, midterm and final simulations, and a challenge exam, timed, with a full report','Tutor teaching modes: Explain, Step by step, Socratic, Big picture, Exam and Challenge, plus Explain it another way. The tutor now knows your weak spots','Today\'s plan: what to study, for how long, and why, rebuilt every time you practise','Knowledge map in Courses: see how topics build on each other and where a weak foundation is holding you back','Mastery now shows a likely range and how sure it is; reviews use a memory model that predicts when you\'ll forget','Statistics: insights from your own answers, a per-topic table and a mistake notebook. Tag why you missed a question on the answer screen','Daily automatic backups (Settings)','Chapter tests are always open: 2 to 3 questions from every topic, and getting 2 of 3 right on a topic earns you mastery in it','Grade my work: in Ask, photograph your handwritten proof or long answer and get a TA-style mark with line-by-line feedback','Practice now matches your real tests: CHEM and PHYS questions have 5 options, MATH has 4, and there are Select all that apply questions','PHYS 121 rewritten in exam style: concept questions and step-by-step problems in symbols','Quiz guide: tap a test under Coming up to see what\'s on it, what the questions look like, and the key facts, examples and traps for each topic, weakest first','Today: when a test is 3 days away or less, the main button prepares you for it','The Continue button stays on screen after you answer, even with a long solution','More question types for RSA, linear congruences, Diophantine equations, geometric series, inclines, pulleys and circular motion','MATH 135: new Split the Modulus topic (in Chinese Remainder Theorem) with a lesson and practice on x² ≡ a and other nonlinear congruences','Ask: clearer messages when OpenRouter blocks a free model because of your privacy settings','Ask works with an API key from any provider (Anthropic, OpenAI, Gemini, OpenRouter or OpenAI-compatible): tap API key in Ask. You can also attach photos, PDFs and text files to a question','Ask: an AI tutor that answers from your own notes first. Import notes in Ask, Your notes. Tap Explain after any answer','Proof Lab in MATH 135, plus proof questions mixed into practice','Upcoming tests: add quiz and exam dates in Settings to get a countdown and focused prep','Diagrams in 14 lessons, and more question types across 11 topics','New CHEM topic: Bond Strength, plus questions on the uncertainty principle, lattice energy and real gases','Search in Courses, a Flag button on questions, and a daily calendar reminder','Bigger touch targets and clearer text on phones'];
+function whatsNew(){modal(`<div class="box-h"><h2 class="t-title">What's new</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div><ul class="newlist">${WHATS_NEW.map(t=>`<li>${tex(t)}</li>`).join('')}</ul><button class="btn btn-primary btn-block" data-act="close">Got it</button>`)}
 
 function askModal(k,q,picked,autoQ){TUT.ctx={k,q,picked};TUT.msgs=[];TUT.atts=[];modal(`<div class="box-h"><h2 class="t-title">Ask</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>${viewAsk().replace('<div class="ask"><div class="ask-h">','<div class="ask inmodal"><div class="ask-h" hidden>')}`,true);showRoute();if(autoQ)setTimeout(()=>askSend(autoQ),50);else setTimeout(()=>{const t=$('#askin');if(t)t.focus()},60)}
 function settings(confirmReset){const goals=[30,60,100,150];
@@ -5675,6 +6404,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   case'ch':chModal(id);break;case'chgo':chStart({s:Math.floor(Math.random()*2**31),c:b.dataset.c,w:id,v:APP_VER});break;case'chplay':try{chStart(b64d(id))}catch(e){toast('That challenge couldn’t be opened')}break;case'chshare':chShare(b64d(id));break;case'diag':diagModal();break;case'syncsave':syncSave();break;
   case'doc':docModal(id);break;case'doctool':docTool(b.dataset.d,id);break;case'docredo':DOC_FORCE=true;docTool(b.dataset.d,id);break;case'docplay':docPlay(id);break;case'docshare':docShare(id);break;case'docask':docAsk(id);break;case'rec':recModal();break;case'recgo':recToggle();break;case'recsave':recSave();break;case'recclear':REC.text='';recModal();break;
   case'fc':fcStart(id);break;case'fcshow':if(FC){FC.shown=true;fcRender()}break;case'fcrate':fcRate(+id);break;case'balancer':balancerModal();break;case'mic':micToggle();break;case'speak':{const m=TUT.msgs[+id];if(m&&m.content)speakText(m.content);break}case'mockgo':startMock(id,b.dataset.c||S.course,b.dataset.e);break;case'mockfinish':modal(`<div class="box-h"><h2 class="t-title">Finish the exam now?</h2></div><p style="margin:0;color:var(--ink-2)">${RD&&RD.mock?RD.base-RD.log.length:0} questions are unanswered and will count as wrong.</p><div class="stack" style="flex-direction:row;gap:8px"><button class="btn btn-ghost" data-act="close">Keep going</button><button class="btn btn-primary" data-act="mockdone">Finish and see report</button></div>`);break;case'mockdone':closeModal(true);endRound();break;case'conf':{if(!RD||!RD.lastQ)break;lpConf(RD.lastQ.nk,id,RD.lastOk);b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}case'errtag':{if(!RD||!RD.lastQ)break;lpErr(RD.lastQ.nk,id);b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}case'topic':topicSheet(id);break;case'plango':closeModal(true);planGo(id,b.dataset.t);break;case'cview':S.cview=id;save();go('courses');break;case'dmin':{const o=[20,30,45,60,90,120];S.dailyMin=o[(o.indexOf(S.dailyMin||45)+1)%o.length];save();if($('#modal').classList.contains('show'))settings();else go('today');toast(`Plan set to ${S.dailyMin} min a day`,'check');break}case'backups':backupsModal();break;case'bkrestore':bkRestore(id);break;case'bknow':lpBackup(true).then(()=>{toast('Backed up','check');backupsModal()});break;case'tmode':TUT.tmode=id;go('ask');break;case'askalt':askAlt();break;case'askmode':if(TUT.mode==='grade')gradeRead();TUT.mode=id;go('ask');break;case'gcourse':gradeRead();gradeState().course=id;go('ask');break;case'gradesend':gradeSend();break;case'gradenew':{const g=gradeState();g.res=null;g.q='';g.outOf='';go('ask');break}case'gradeask':gradeAsk();break;case'aikeysave':aiKeySave();break;case'aikeydel':aiKeyDel();break;case'aitest':aiTest();break;case'keyshow':keyShow(b);break;case'keypaste':keyPaste();break;case'attdel':attDel(id);break;case'attnote':attNote(id);break;case'flags':flags();break;case'flagcopy':xCopy();break;case'flagclear':S.flags=[];save();flags();break;case'whatsnew':whatsNew();break;case'excourse':exFormRead();EXF.course=id;EXF.worlds=[];exams();break;case'exadd':exAdd();break;case'exdel':S.exams=(S.exams||[]).filter(e=>e.id!==id);save();exams();break;case'xshare':navigator.share({title:'Margin progress',text:encState()}).then(()=>{S.lastBackup=Date.now();save();toast('Progress code shared','check')}).catch(()=>{});break;case'xcheck':{try{XFER=decState($('#xin').value);transfer('confirm')}catch(e){transfer('in',e.message.includes('Margin')||e.message.includes('code')?e.message:'That code couldn’t be read. Copy the whole thing and try again.')}break}case'ximport':{const keep=S.muted;S=merge(XFER);S.v4seen=true;XFER=null;save();applyAppearance();closeModal(true);go('today');toast('Progress imported','check');break}case'reset2':{const keep=S.muted;S=DEF();S.muted=keep;S.v4seen=true;save();closeModal(true);go('today');break}
+  case'lhstart':{const t=$('#lhgoal');lhStart(t?t.value:'');break}case'lhprobe':lhProbe(b.dataset.k);break;case'lhnext':lhNext();break;case'lhteach':lhTeach();break;case'lhcheck':lhCheck(+id);break;case'lhgo':lhContinue(id);break;case'lhend':lhEnd();break;case'lhnew':lhNew();break;
   case'welcome':S.v4seen=true;save();closeModal(true);break;
   }});
 document.addEventListener('keydown',e=>{const mOpen=$('#modal').classList.contains('show');

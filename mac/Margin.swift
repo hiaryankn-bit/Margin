@@ -70,9 +70,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     func loadApp() {
-        let url = d.bool(forKey: "offline") ? OFFLINE_URL : SYNC_URL
-        web.load(URLRequest(url: url))
-        window.title = d.bool(forKey: "offline") ? "Margin (this Mac only)" : "Margin"
+        // The GitHub Pages build is the default, so every fix published there reaches the app
+        // without switching anything. The claude.ai copy is only loaded when chosen in View.
+        let synced = d.bool(forKey: "synced")
+        web.load(URLRequest(url: synced ? SYNC_URL : OFFLINE_URL))
+        window.title = synced ? "Margin (synced)" : "Margin"
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { !locked }
@@ -112,7 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         sub("View", [
             item("Reload", #selector(reload), "r"),
             item("Use Synced Version (Claude account)", #selector(useSynced)),
-            item("Use This-Mac-Only Version", #selector(useOffline)),
+            item("Use GitHub Pages Build (default)", #selector(useOffline)),
             .separator(),
             item("Actual Size", #selector(zoomReset), "0"),
             item("Zoom In", #selector(zoomIn), "="),
@@ -127,8 +129,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     @objc func reload() { web.reload() }
-    @objc func useSynced() { d.set(false, forKey: "offline"); loadApp() }
-    @objc func useOffline() { d.set(true, forKey: "offline"); loadApp() }
+    @objc func useSynced() { d.set(true, forKey: "synced"); loadApp() }
+    @objc func useOffline() { d.set(false, forKey: "synced"); loadApp() }
     @objc func zoomReset() { web.pageZoom = 1 }
     @objc func zoomIn() { web.pageZoom = min(2, web.pageZoom + 0.1) }
     @objc func zoomOut() { web.pageZoom = max(0.6, web.pageZoom - 0.1) }

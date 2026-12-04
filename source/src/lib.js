@@ -116,10 +116,19 @@ function wsShare(){const w=wsState();const o={l:w.lines.filter(s=>s&&s.trim())};
 function hashOpen(){const h=location.hash;if(h.startsWith('#ch=')){chOpen(h);history.replaceState(null,'',location.pathname)}else if(h.startsWith('#ws=')){try{const o=b64d(h.slice(4));if(Array.isArray(o.l)){wsState();S.ws.lines=o.l.map(String).slice(0,60);save();WS.tab='steps';wsOpen('steps');toast('Opened shared working','check')}}catch(e){}history.replaceState(null,'',location.pathname)}}
 
 // ---------- Error log (reliability) ----------
-const ERRLOG=[];addEventListener('error',e=>{ERRLOG.push({t:Date.now(),m:String(e.message||e.error||'').slice(0,200),s:(e.filename||'').split('/').pop()+':'+(e.lineno||'')});if(ERRLOG.length>30)ERRLOG.shift()});
-addEventListener('unhandledrejection',e=>{ERRLOG.push({t:Date.now(),m:'Promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,200)});if(ERRLOG.length>30)ERRLOG.shift()});
-function diagModal(){modal(`<div class="box-h"><h2 class="t-title">Diagnostics</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div><p style="margin:0;color:var(--ink-2)">Version ${APP_VER}. ${navigator.onLine?'Online':'Offline'}. ${'serviceWorker' in navigator&&navigator.serviceWorker.controller?'Works offline: yes':'Offline copy: not installed yet (open once while online)'}.</p>
- ${ERRLOG.length?`<div class="group" style="margin-top:12px">${ERRLOG.slice().reverse().map(x=>`<div class="row"><span class="main-t"><span class="t" style="white-space:normal;font-weight:400">${esc(x.m)}</span><span class="s">${new Date(x.t).toLocaleTimeString()} ${esc(x.s||'')}</span></span></div>`).join('')}</div>`:'<p class="t-sub">No errors this session.</p>'}`)}
+// Stored on the device (oldest dropped first) with the app version and the round
+// in progress, so a failure on a phone can still be read back days later.
+const ERRKEY='margin_errlog_v1',ERRMAX=20;
+function errLoad(){try{const a=JSON.parse(localStorage.getItem(ERRKEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object').slice(-ERRMAX):[]}catch(e){return[]}}
+function logErr(where,e){try{const a=errLoad(),msg=String((e&&(e.message||(e.reason&&e.reason.message)))||e||'').slice(0,200);
+  a.push({t:Date.now(),w:String(where||'').slice(0,40),m:msg,v:typeof APP_VER==='string'?APP_VER:'',c:RD?`${RD.type||''} ${RD.id||''} q${(RD.i||0)+1}/${RD.base||0}`:''});
+  while(a.length>ERRMAX)a.shift();localStorage.setItem(ERRKEY,JSON.stringify(a))}catch(_){}}
+function errClear(){try{localStorage.removeItem(ERRKEY)}catch(e){}diagModal()}
+addEventListener('error',e=>logErr('error',{message:`${String(e.message||e.error||'')} (${(e.filename||'').split('/').pop()}:${e.lineno||''})`}));
+addEventListener('unhandledrejection',e=>logErr('promise',e.reason));
+function diagModal(){const LG=errLoad();modal(`<div class="box-h"><h2 class="t-title">Diagnostics</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div><p style="margin:0;color:var(--ink-2)">Version ${APP_VER}. ${navigator.onLine?'Online':'Offline'}. ${'serviceWorker' in navigator&&navigator.serviceWorker.controller?'Works offline: yes':'Offline copy: not installed yet (open once while online)'}.</p>
+ <p class="t-sub">Errors are saved on this device, newest first, with the version that threw, so a problem can be looked at later.</p>
+ ${LG.length?`<div class="group" style="margin-top:12px">${LG.slice().reverse().map(x=>`<div class="row"><span class="main-t"><span class="t" style="white-space:normal;font-weight:400">${esc(x.m)}</span><span class="s">${new Date(x.t).toLocaleString()}${x.v?` · version ${esc(x.v)}`:''}${x.w?` · ${esc(x.w)}`:''}${x.c?` · ${esc(x.c)}`:''}</span></span></div>`).join('')}</div><button class="btn btn-ghost btn-block" data-act="errclear" style="margin-top:12px">Clear the log</button>`:'<p class="t-sub">No errors saved on this device.</p>'}`)}
 
 // ---------- Tools hub (Courses) ----------
 function toolsHtml(C){const lastM=(S.mocks||[]).filter(m=>m.c===C.id).slice(-1)[0];const row=(act,id,icn,t,sub)=>`<button class="row" data-act="${act}"${id!=null?` data-id="${id}"`:''}><span class="mark">${ic(icn,18)}</span><span class="main-t"><span class="t">${t}</span><span class="s">${sub}</span></span><span class="end">${ic('chev',16)}</span></button>`;

@@ -14,15 +14,15 @@ const PRE=()=>PREREQ_||(PREREQ_=(()=>{const P={};const add=(c,m)=>{for(const k i
  add('m135',{neg:['truth'],impl:['truth','neg'],div:['impl'],quant:['neg','div'],method:['impl'],err:['div','method'],prooflab:['method','err'],
   rec:['div'],ind:['rec','impl'],setlogic:['setops','quant'],divalg:['div'],gcd:['divalg'],eea:['gcd'],gcdprops:['eea','div'],ufc:['gcdprops'],
   lde:['eea'],cong:['divalg'],lct:['cong','lde'],warm:['cong'],inv:['warm','eea'],mat:['inv'],sys:['mat'],flt:['cong'],poly:['flt'],trap:['flt'],
-  crt2:['lct'],crt3:['crt2'],crtd:['crt2','inv'],split:['crt2'],rsa:['flt','inv','crt2'],rsac:['rsa'],cpolar:['cstd'],dm:['cpolar'],roots:['dm'],cpoly:['roots','cstd']});
+  crt2:['lct'],crt3:['crt2'],crtd:['crt2','inv'],split:['crt2'],rsa:['flt','inv','crt2'],rsac:['rsa'],cpolar:['cstd'],dm:['cpolar'],roots:['dm'],cpoly:['roots','cstd'],thm:['div','gcdprops','cong']});
  add('m137',{tri:['abs'],seqlim:['rec'],epsN:['seqlim','abs'],sup:['seqlim'],geo:['seqlim'],series:['geo'],limalg:['seqlim'],limtrig:['limalg'],liminf:['limalg'],
   onesided:['limalg'],seqchar:['seqlim','limalg'],contk:['onesided'],disc:['onesided'],ivt:['contk'],bisect:['ivt'],evt:['ivt'],defn:['limalg'],rules:['defn'],
   trig:['rules','limtrig'],ift:['rules'],implicit:['rules'],lin:['rules'],linerr:['lin'],newton:['lin'],related:['implicit'],crit:['rules'],absext:['crit','evt'],
-  mvtc:['rules','contk'],mvtb:['mvtc'],lhop:['rules','limalg'],taylor:['rules'],rem:['taylor','mvtb'],bigO:['taylor']});
+  mvtc:['rules','contk'],mvtb:['mvtc'],lhop:['rules','limalg'],epsd:['limalg','abs'],taylor:['rules'],rem:['taylor','mvtb'],bigO:['taylor']});
  add('chem',{limiting:['mole','balance'],precip:['balance'],green:['limiting'],bohr:['light'],debroglie:['light'],qn:['bohr'],nodes:['qn'],config:['qn'],trend:['config'],
-  vsepr:['formal'],formal:['config'],bond:['formal'],hybrid:['vsepr'],mo:['config'],vbmo:['hybrid','mo'],gas:['mole'],kmt:['gas'],imf:['vsepr']});
+  vsepr:['formal'],formal:['config'],bond:['formal'],hybrid:['vsepr'],mo:['config'],vbmo:['hybrid','mo'],gas:['mole'],kmt:['gas'],imf:['vsepr'],empf:['mole'],soln:['mole','limiting']});
  add('phys',{kin:['units'],graph:['kin'],proj:['kin','vec'],rel:['vec'],circ:['vec','kin'],newton:['vec'],incline:['newton'],atwood:['newton'],bank:['circ','incline'],
-  work:['newton','vec'],energy:['work'],mom:['newton','energy'],rot:['energy','newton'],rotb:['rot']});
+  work:['newton','vec'],energy:['work'],mom:['newton','energy'],rot:['energy','newton'],rotb:['rot'],roll:['rot','energy'],angmom:['rot','mom'],equil:['rot','newton']});
  for(const k in P)P[k]=P[k].filter(x=>REG[x]);return P})());
 const dependents=k=>Object.keys(PRE()).filter(x=>PRE()[x].includes(k));
 

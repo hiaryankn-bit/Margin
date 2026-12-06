@@ -270,7 +270,7 @@ function gradeView(){const g=gradeState();const hist=(S.graded||[]).slice(0,6);
   <div class="ask-tools">${IN_CLAUDE?'':`<button class="btn btn-secondary btn-sm" data-act="aisettings" id="keybtn">${keyBtnHtml()}</button>`}</div>
   <div id="aiwarn">${!IN_CLAUDE&&!aiCfg()?noKeyHtml():''}</div>
   <div class="gform">
-   <div class="lbl">Course</div><div class="seg gseg" role="group" aria-label="Course">${COURSES.map(c=>`<button class="${g.course===c.id?'on':''}" data-act="gcourse" data-id="${c.id}" aria-pressed="${g.course===c.id}">${c.name}</button>`).join('')}</div>
+   <div class="lbl">Course</div><div class="seg gseg" role="group" aria-label="Course">${readyCourses().map(c=>`<button class="${g.course===c.id?'on':''}" data-act="gcourse" data-id="${c.id}" aria-pressed="${g.course===c.id}">${c.name}</button>`).join('')}</div>
    <label class="lbl" for="gq">The question <span class="optl">optional, or include it in the photo</span></label><textarea id="gq" rows="3" placeholder="e.g. Prove that if a | b and a | c then a | (2b − 3c).">${esc(g.q)}</textarea>
    <div class="grow"><label class="lbl" for="gout">Out of <span class="optl">optional</span></label><input id="gout" class="textin" inputmode="numeric" placeholder="e.g. 5" value="${esc(g.outOf)}" style="max-width:110px"></div>
    <label class="gchk"><input type="checkbox" id="ggraded"${g.graded?' checked':''}><span>This is for a graded assignment <span class="optl">(hints only, no full solution)</span></span></label>

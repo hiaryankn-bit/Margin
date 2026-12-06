@@ -23,6 +23,8 @@ const PRE=()=>PREREQ_||(PREREQ_=(()=>{const P={};const add=(c,m)=>{for(const k i
   vsepr:['formal'],formal:['config'],bond:['formal'],hybrid:['vsepr'],mo:['config'],vbmo:['hybrid','mo'],gas:['mole'],kmt:['gas'],imf:['vsepr'],empf:['mole'],soln:['mole','limiting']});
  add('phys',{kin:['units'],graph:['kin'],proj:['kin','vec'],rel:['vec'],circ:['vec','kin'],newton:['vec'],incline:['newton'],atwood:['newton'],bank:['circ','incline'],
   work:['newton','vec'],energy:['work'],mom:['newton','energy'],rot:['energy','newton'],rotb:['rot'],roll:['rot','energy'],angmom:['rot','mom'],equil:['rot','newton']});
+ add('chlab',{cucalc:['cuseq','sig'],titcalc:['glass','sig'],titth:['tech'],chrcalc:['titcalc'],chrth:['titth'],accalc:['sig'],acpur:['tech'],emcalc:['sig']});
+ add('phlab',{stats:['unc'],tprime:['stats'],prop:['unc'],linfit:['prop'],nonlin:['linfit'],expts:['linfit','tprime']});
  for(const k in P)P[k]=P[k].filter(x=>REG[x]);return P})());
 const dependents=k=>Object.keys(PRE()).filter(x=>PRE()[x].includes(k));
 

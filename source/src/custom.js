@@ -19,13 +19,13 @@ const PROGRAMS=[
  {id:'math',name:'Mathematics',fac:'Mathematics',terms:[['1A',['MATH 135','MATH 137','CS 135','PHYS 121']],['1B',['MATH 136','MATH 138','CS 136']]]},
  {id:'phys',name:'Physics',fac:'Science',terms:[['1A',['CHEM 120','PHYS 121','MATH 127']],['1B',['CHEM 123','PHYS 122','PHYS 124','MATH 128']]]},
 ];
-const CATALOG={'MATH 135':{t:'Algebra for Honours Mathematics',b:'m135'},'MATH 137':{t:'Calculus 1 for Honours Mathematics',b:'m137'},'CHEM 120':{t:'Physical and Chemical Properties of Matter',b:'chem'},'PHYS 121':{t:'Mechanics',b:'phys'},
+const CATALOG={'MATH 135':{t:'Algebra for Honours Mathematics',b:'m135'},'MATH 137':{t:'Calculus 1 for Honours Mathematics',b:'m137'},'CHEM 120':{t:'Physical and Chemical Properties of Matter',b:'chem'},'PHYS 121':{t:'Mechanics',b:'phys'},'CHEM 120L':{t:'Chemistry Lab',b:'chlab'},'PHYS 121L':{t:'Physics Lab',b:'phlab'},
  'MATH 136':{t:'Linear Algebra 1 for Honours Mathematics'},'MATH 138':{t:'Calculus 2 for Honours Mathematics'},'PHYS 122':{t:'Waves, Electricity and Magnetism'},'PHYS 124':{t:'Modern Physics'},'CHEM 123':{t:'Chemical Reactions, Equilibria and Kinetics'},
  'CS 114':{t:'Principles of Computing for Science'},'CS 135':{t:'Designing Functional Programs'},'CS 136':{t:'Elementary Algorithm Design and Data Abstraction'},'CS 137':{t:'Programming Principles'},'CS 138':{t:'Introduction to Data Abstraction and Implementation'},
  'ECE 103':{t:'Discrete Mathematics'},'ECE 105':{t:'Classical Mechanics'},'ECE 106':{t:'Physics of Electrical Engineering 2'},'ECE 124':{t:'Digital Circuits and Systems'},'ECE 140':{t:'Linear Circuits'},'ECE 150':{t:'Fundamentals of Programming'},
  'MATH 115':{t:'Linear Algebra for Engineering'},'MATH 116':{t:'Calculus 1 for Engineering'},'MATH 117':{t:'Calculus 1 for Engineering'},'MATH 118':{t:'Calculus 2 for Engineering'},'MATH 119':{t:'Calculus 2 for Engineering'},'CHE 102':{t:'Chemistry for Engineers'},
  'PHYS 115':{t:'Mechanics'},'GENE 123':{t:'Electrical Engineering for Mechanical Engineers'},'ME 115':{t:'Structure and Properties of Materials'},'MATH 127':{t:'Calculus 1 for the Sciences'},'MATH 128':{t:'Calculus 2 for the Sciences'}};
-const BUILTIN_IDS=['m135','m137','chem','phys'];
+const BUILTIN_IDS=['m135','m137','chem','phys','chlab','phlab'];
 const CC_COLORS=['#0F8A6E','#C2410C','#7C3AED','#0369A1','#B45309','#BE185D','#4D7C0F','#0E7490'];
 const CC={ctl:null,run:null,log:[]};
 const ccRegistered=new Set();

@@ -8,6 +8,8 @@ const EXFMT={
   m135:{n:4,nota:null,notaRate:0,tf:true},
   m137:{n:4,nota:'None of the above.',notaRate:.12,tf:true},
   chem:{n:5,nota:'None of the above',notaRate:.1,tf:false,closest:true,selAll:'Select all that apply.'},
+  chlab:{n:5,nota:null,notaRate:0,tf:false,closest:true},
+  phlab:{n:5,nota:null,notaRate:0,tf:false},
   phys:{n:5,nota:'None of the above is correct.',notaRate:.12,tf:false,selAll:'Choose all correct answers.'}
 };
 const isTF=q=>q&&q.options&&q.options.length===2&&q.options[0].key==='T';

@@ -727,6 +727,16 @@ details.ga{border:1px solid var(--line);border-radius:12px;padding:10px 12px}det
 .ln-ask{display:flex;gap:8px;margin-top:14px}.ln-ask .textin{flex:1}.ln-qa{margin-top:12px;font-size:var(--fs-sm);line-height:1.55}.ln-qa .me{font-weight:500;margin:0 0 4px}
 .ln-props{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px;font-size:var(--fs-sm)}.ln-props small{color:var(--muted)}.ln-props .why{display:block;font-style:italic;margin-top:2px}
 
+/* ===== Finals plan ===== */
+.finals .frow{align-items:flex-start}
+.finals .frow .main-t{min-width:0}
+.fbtns,.fform{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fform .textin{width:auto;flex:1 1 130px;min-width:0;height:36px;padding:0 10px}
+.fday{margin:0 0 14px}
+.fday-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px}
+.fday.now .fday-h .t-sec{color:var(--accent,var(--ink))}
+.fdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;margin:0 4px 0 2px;align-self:center}
+.fdone .t{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
 /* ===== Typography roles ===== */
 .row .t,.kf-t{font-size:var(--fs-body)}
 .t-label,.nav .cnt,.chip,.btn-sm,.seg button{letter-spacing:.005em}
@@ -16748,6 +16758,576 @@ const PHYSLAB = {
 };
 COURSES.push(PHYSLAB);
 
+// ================= More variety for topics that repeated too often =================
+// Every question here is written fresh and generated from parameters, so a topic rarely repeats.
+
+// ---------- MATH 135: negating quantified statements ----------
+const NX_SETS = ['ℕ', 'ℤ', 'ℚ', 'ℝ'];
+const NX_PRED = [
+  { p: k => `x &lt; y + ${k}`, n: k => `x ≥ y + ${k}` },
+  { p: k => `x + y = ${k}`, n: k => `x + y ≠ ${k}` },
+  { p: k => `xy &gt; ${k}`, n: k => `xy ≤ ${k}` },
+  { p: k => `y² = x + ${k}`, n: k => `y² ≠ x + ${k}` },
+  { p: k => `x ≤ ${k}y`, n: k => `x &gt; ${k}y` },
+  { p: k => `|x − y| ≥ ${k}`, n: k => `|x − y| &lt; ${k}` }
+];
+const NX_FLIP = q => (q === '∀' ? '∃' : '∀');
+function gNegQX() {
+  const P = pick(NX_PRED),
+    k = R(2, 9),
+    A = pick(NX_SETS),
+    B = pick(NX_SETS);
+  const q1 = pick(['∀', '∃']),
+    q2 = pick(['∀', '∃']);
+  const st = (a, b, pr) => `${a}x ∈ ${A}, ${b}y ∈ ${B}, ${pr}`;
+  const right = st(NX_FLIP(q1), NX_FLIP(q2), P.n(k));
+  const wrong = [
+    st(NX_FLIP(q1), NX_FLIP(q2), P.p(k)),
+    st(q1, q2, P.n(k)),
+    st(NX_FLIP(q1), q2, P.n(k)),
+    `${NX_FLIP(q1)}x ∉ ${A}, ${NX_FLIP(q2)}y ∉ ${B}, ${P.p(k)}`
+  ];
+  if (q1 !== q2) wrong.push(`${NX_FLIP(q2)}y ∈ ${B}, ${NX_FLIP(q1)}x ∈ ${A}, ${P.n(k)}`);
+  return mc(
+    `Which statement is the negation of<div class="mx">${st(q1, q2, P.p(k))}</div>`,
+    right,
+    shuffle(wrong),
+    [
+      'To negate, move “not” from left to right: each ∀ becomes ∃, each ∃ becomes ∀, and the inner condition is negated.',
+      `The order of the quantifiers stays the same, and so do the sets: “x ∈ ${A}” is part of the quantifier, not part of the claim.`,
+      `So the negation is <b>${right}</b>.`
+    ],
+    'Flip every quantifier, keep their order and sets, then negate the condition at the end.'
+  );
+}
+const NX_UN = [
+  ['x is even', 'x is odd'],
+  ['x is prime', 'x is not prime'],
+  ['x² &gt; K', 'x² ≤ K'],
+  ['x ≥ K', 'x &lt; K'],
+  ['K ∣ x', 'K ∤ x'],
+  ['x ≡ 1 (mod K)', 'x ≢ 1 (mod K)']
+];
+function gNegImpX() {
+  const k = R(2, 9);
+  const [a, b] = shuffle(NX_UN).slice(0, 2);
+  const f = s => s.replace(/K/g, k);
+  const S = pick(['ℕ', 'ℤ']);
+  const P = f(a[0]),
+    nP = f(a[1]),
+    Q = f(b[0]),
+    nQ = f(b[1]);
+  const right = `∃x ∈ ${S}, ${P} and ${nQ}`;
+  return mc(
+    `Which statement is the negation of<div class="mx">∀x ∈ ${S}, if ${P}, then ${Q}</div>`,
+    right,
+    [
+      `∃x ∈ ${S}, if ${P}, then ${nQ}`,
+      `∀x ∈ ${S}, if ${nP}, then ${nQ}`,
+      `∃x ∈ ${S}, ${nP} and ${Q}`,
+      `∀x ∈ ${S}, ${P} and ${nQ}`,
+      `∃x ∈ ${S}, ${nP} or ${nQ}`
+    ],
+    [
+      '“For all x, if P then Q” fails exactly when some x makes P true and Q false.',
+      'The negation of an implication is never another implication: ¬(P ⇒ Q) ≡ P ∧ ¬Q.',
+      `So the negation is <b>${right}</b>.`
+    ],
+    'An implication is false only when the hypothesis is true and the conclusion is false.'
+  );
+}
+
+// ---------- MATH 135: truth of quantified statements ----------
+const isSq = k => k > 0 && Number.isInteger(Math.sqrt(k));
+function gQuantX() {
+  const v = R(0, 7);
+  if (v === 0) {
+    const S = pick(NX_SETS),
+      k = pick([-9, -4, -1, 2, 3, 5, 7, 4, 9, 16, 25, 12]);
+    const t = k > 0 && (S === 'ℝ' || isSq(k));
+    return tf(
+      `∃x ∈ ${S}, x² = ${minus(k)}`,
+      t,
+      k < 0
+        ? `Squares are never negative, so no x works.`
+        : t
+          ? `x = ${S === 'ℝ' && !isSq(k) ? `√${k}` : Math.sqrt(k)} is in ${S} and works.`
+          : `The only solutions are ±√${k}, which are irrational, so none lies in ${S}.`
+    );
+  }
+  if (v === 1) {
+    const S = pick(['ℕ', 'ℤ', 'ℝ']),
+      k = R(-5, 9);
+    const t = S !== 'ℕ';
+    return tf(
+      `∀x ∈ ${S}, ∃y ∈ ${S}, x + y = ${minus(k)}`,
+      t,
+      t
+        ? `Given x, take y = ${minus(k)} − x, which is in ${S}. Here y may depend on x.`
+        : `Take x = ${Math.max(k, 1)}. Then y = ${minus(k)} − x ≤ 0, which is not in ℕ = {1, 2, 3, …}.`
+    );
+  }
+  if (v === 2) {
+    const S = pick(NX_SETS),
+      k = R(2, 7);
+    const t = S === 'ℚ' || S === 'ℝ';
+    return tf(
+      `∀x ∈ ${S}, ∃y ∈ ${S}, ${k}y = x`,
+      t,
+      t ? `Given x, y = x/${k} is in ${S}.` : `Take x = 1: then y = 1/${k}, which is not in ${S}.`
+    );
+  }
+  if (v === 3) {
+    const S = pick(['ℕ', 'ℤ', 'ℝ']),
+      add = Math.random() < 0.5;
+    const t = add ? S !== 'ℕ' : true;
+    return tf(
+      `∃y ∈ ${S}, ∀x ∈ ${S}, ${add ? 'x + y = x' : 'xy = x'}`,
+      t,
+      add
+        ? t
+          ? 'y = 0 works for every x, and 0 is in the set.'
+          : 'Only y = 0 works, and 0 is not in ℕ = {1, 2, 3, …}.'
+        : 'y = 1 works for every x. One y has to work for all x, and it does.'
+    );
+  }
+  if (v === 4) {
+    const S = pick(NX_SETS);
+    const t = S === 'ℕ' || S === 'ℤ';
+    return tf(
+      `∀x ∈ ${S}, x² ≥ x`,
+      t,
+      t
+        ? 'For an integer x, either x ≤ 0 (then x² ≥ 0 ≥ x) or x ≥ 1 (then x² = x·x ≥ x).'
+        : 'Counterexample: x = 1/2 gives x² = 1/4 &lt; 1/2.'
+    );
+  }
+  if (v === 5) {
+    const k = R(2, 9),
+      m = R(10, 99) * pick([1, -1]);
+    const t = m % k === 0;
+    return tf(
+      `∃x ∈ ℤ, ${k}x = ${minus(m)}`,
+      t,
+      t
+        ? `x = ${minus(m / k)} works, because ${k} ∣ ${minus(m)}.`
+        : `${k} ∤ ${minus(m)}, so ${minus(m)}/${k} is not an integer.`
+    );
+  }
+  if (v === 6) {
+    const md = R(3, 8),
+      r = R(1, md - 1);
+    const sq = [...new Set(Array.from({ length: md }, (_, i) => (i * i) % md))].sort((a, b) => a - b);
+    const t = sq.includes(r);
+    return tf(
+      `∃n ∈ ℕ, n² ≡ ${r} (mod ${md})`,
+      t,
+      `Squares mod ${md} only depend on n mod ${md}. Checking n ≡ 0, …, ${md - 1} gives n² ≡ ${sq.join(', ')}. ${t ? `${r} is on the list.` : `${r} never appears.`}`
+    );
+  }
+  const S = pick(['ℕ', 'ℤ', 'ℝ']),
+    a = Math.random() < 0.5;
+  const t = a ? S !== 'ℕ' : S === 'ℕ';
+  return tf(
+    a ? `∀x ∈ ${S}, ∃y ∈ ${S}, y &lt; x` : `∃x ∈ ${S}, ∀y ∈ ${S}, x ≤ y`,
+    t,
+    a
+      ? t
+        ? 'Given x, y = x − 1 is smaller and in the set.'
+        : 'x = 1 fails: no natural number is less than 1.'
+      : t
+        ? 'x = 1 is at most every natural number.'
+        : `${S} has no smallest element: for any x, y = x − 1 is smaller.`
+  );
+}
+
+// ---------- MATH 135: RSA concepts with small numbers ----------
+const RSA_P = [3, 5, 7, 11, 13, 17, 19, 23];
+function rsaPQ() {
+  const [p, q] = shuffle(RSA_P).slice(0, 2);
+  return { p, q, n: p * q, f: (p - 1) * (q - 1) };
+}
+function gRsaX() {
+  const v = R(0, 4),
+    { p, q, n, f } = rsaPQ();
+  if (v === 0) {
+    const ok = [],
+      bad = [];
+    for (let e = 2; e < f; e++) (gcd(e, f) === 1 ? ok : bad).push(e);
+    const e = pick(ok);
+    return mc(
+      `In RSA with p = ${p} and q = ${q}, which of these could be the public exponent e?`,
+      String(e),
+      shuffle(bad).slice(0, 4).map(String),
+      [
+        `φ(n) = (p − 1)(q − 1) = ${p - 1} × ${q - 1} = ${f}.`,
+        `e must satisfy 1 &lt; e &lt; φ(n) and gcd(e, ${f}) = 1, so that e has an inverse d mod ${f}.`,
+        `gcd(${e}, ${f}) = 1, and each other option shares a factor with ${f}.`
+      ],
+      'e needs an inverse modulo φ(n).'
+    );
+  }
+  if (v === 1) {
+    let e;
+    do e = R(3, f - 1);
+    while (gcd(e, f) !== 1);
+    const d = inv(e, f);
+    const ok = [`(e, n) = (${e}, ${n})`];
+    return mc(
+      `Alice picks p = ${p}, q = ${q}, e = ${e}, and computes d = ${d}. What does she publish?`,
+      ok[0],
+      [`(d, n) = (${d}, ${n})`, `(e, φ(n)) = (${e}, ${f})`, `(p, q) = (${p}, ${q})`, `(e, d) = (${e}, ${d})`],
+      [
+        'The public key is (e, n). Anyone can use it to encrypt.',
+        `d, p, q and φ(n) = ${f} stay secret: knowing any of them lets someone find d and decrypt.`
+      ],
+      'Which numbers does someone need to encrypt, but can’t be used to decrypt?'
+    );
+  }
+  if (v === 2) {
+    const big = n + R(0, 40);
+    const small = shuffle(Array.from({ length: n - 2 }, (_, i) => i + 2)).slice(0, 4);
+    return mc(
+      `Bob’s public key is (e, n) with n = ${n}. Which of these <b>can’t</b> be sent as a message M?`,
+      String(big),
+      small.map(String),
+      [
+        `Messages must satisfy 0 ≤ M &lt; n = ${n}: decryption returns M mod n, so a larger M can’t be recovered.`,
+        `${big} ≥ ${n}, so it would come back as ${big % n}.`
+      ],
+      'Decryption gives back a remainder mod n.'
+    );
+  }
+  if (v === 3) {
+    return nq(`An attacker learns n = ${n} and φ(n) = ${f}. Since n − φ(n) + 1 = p + q, what is p + q?`, p + q, {
+      int: true,
+      wrong: [n - f, n + f, n - f - 1],
+      steps: [
+        'φ(n) = (p − 1)(q − 1) = pq − p − q + 1 = n − (p + q) + 1.',
+        `So p + q = n − φ(n) + 1 = ${n} − ${f} + 1 = ${p + q}.`,
+        'With p + q and pq both known, p and q are the roots of t² − (p + q)t + n = 0. That’s why φ(n) must stay secret.'
+      ],
+      hint: 'Expand (p − 1)(q − 1).'
+    });
+  }
+  let e;
+  do e = R(3, f - 1);
+  while (gcd(e, f) !== 1);
+  const d = inv(e, f);
+  return nq(
+    `In RSA with p = ${p}, q = ${q} and e = ${e}, what is the private exponent d (with 0 &lt; d &lt; φ(n))?`,
+    d,
+    {
+      int: true,
+      wrong: [inv(e, n) || d + 2, f - d, d + 1, d - 1].filter(x => x > 0),
+      steps: [
+        `φ(n) = ${p - 1} × ${q - 1} = ${f}.`,
+        `d is the inverse of e mod φ(n): ${e}d ≡ 1 (mod ${f}).`,
+        `Check: ${e} × ${d} = ${e * d} = ${Math.floor((e * d) / f)} × ${f} + 1.`
+      ],
+      hint: 'Solve ed ≡ 1 (mod φ(n)) with the Extended Euclidean Algorithm.'
+    }
+  );
+}
+
+// ---------- MATH 137: absolute values and the triangle inequality ----------
+const xm = (a, v = 'x') => (a === 0 ? v : a > 0 ? `${v} − ${a}` : `${v} + ${-a}`);
+function gTriX() {
+  const v = R(0, 4);
+  if (v === 0) {
+    const a = R(-9, 9),
+      r = R(1, 6);
+    return mc(
+      `Which set equals {x ∈ ℝ : |x ${a < 0 ? '+' : '−'} ${Math.abs(a)}| &lt; ${r}}?`,
+      `(${minus(a - r)}, ${minus(a + r)})`,
+      [
+        `(${minus(-a - r)}, ${minus(-a + r)})`,
+        `[${minus(a - r)}, ${minus(a + r)}]`,
+        `(${minus(a - r)}, ${minus(a + r)}]`,
+        `(${minus(r - a)}, ${minus(r + a)})`
+      ],
+      [
+        `|x − a| &lt; r ⇔ a − r &lt; x &lt; a + r. Here a = ${minus(a)} and r = ${r}.`,
+        'The inequality is strict, so the endpoints are not included.'
+      ],
+      '|x − a| is the distance from x to a.'
+    );
+  }
+  if (v === 1) {
+    const k = R(2, 5),
+      b = R(-9, 9),
+      r = R(1, 9);
+    const lo = (b - r) / k,
+      hi = (b + r) / k;
+    const fm = x => minus(Number.isInteger(x) ? String(x) : frac2(b - (x === lo ? r : -r), k));
+    return mc(
+      `Solve |${k}x ${b < 0 ? '+' : '−'} ${Math.abs(b)}| ≤ ${r}.`,
+      `${fm(lo)} ≤ x ≤ ${fm(hi)}`,
+      [
+        `${minus(String(b - r))} ≤ x ≤ ${minus(String(b + r))}`,
+        `${fm(lo)} &lt; x &lt; ${fm(hi)}`,
+        `x ≤ ${fm(lo)} or x ≥ ${fm(hi)}`,
+        `${frac2(-b - r, k)} ≤ x ≤ ${frac2(-b + r, k)}`
+      ],
+      [
+        `−${r} ≤ ${xm(b, k + 'x')} ≤ ${r}.`,
+        `${b >= 0 ? `Add ${b}` : `Subtract ${-b}`}: ${minus(b - r)} ≤ ${k}x ≤ ${minus(b + r)}. Divide by ${k}.`
+      ],
+      'Unpack |u| ≤ r as −r ≤ u ≤ r.'
+    );
+  }
+  if (v === 2) {
+    const a = R(-6, 6),
+      b = R(-6, 6),
+      s = R(1, 3);
+    const M = s + Math.abs(a + b);
+    const opts = [M, Math.abs(a + b), Math.abs(a + b) + 2 * s, s + Math.abs(a) + Math.abs(b), Math.abs(M - 2 * s)];
+    return mc(
+      `Suppose |x ${a < 0 ? '+' : '−'} ${Math.abs(a)}| &lt; ${s}. What is the <b>smallest</b> M with |x ${b < 0 ? '−' : '+'} ${Math.abs(b)}| &lt; M for every such x?`,
+      String(M),
+      [...new Set(opts.slice(1).map(String))].filter(x => x !== String(M)),
+      [
+        `|${xm(-b)}| = |(${xm(a)}) + (${minus(a + b)})| ≤ |${xm(a)}| + ${Math.abs(a + b)} &lt; ${s} + ${Math.abs(a + b)} = ${M}.`,
+        `It can’t be smaller: x can get as close as we like to ${minus(a + (a + b >= 0 ? s : -s))}, where |${xm(-b)}| approaches ${M}.`,
+        'This is the bounding step in an ε–δ proof.'
+      ],
+      'Add and subtract the centre, then use the triangle inequality.'
+    );
+  }
+  if (v === 3) {
+    const a = R(-5, 5),
+      b = a + R(-4, 4),
+      r = R(1, 3),
+      s = Math.max(1, Math.abs(a - b) + r + R(-1, 1));
+    const t = Math.abs(a - b) + r <= s;
+    return tf(
+      `For all x ∈ ℝ, if |${xm(a)}| &lt; ${r}, then |${xm(b)}| &lt; ${s}.`,
+      t,
+      t
+        ? `|${xm(b)}| ≤ |${xm(a)}| + |${minus(a)} − (${minus(b)})| &lt; ${r} + ${Math.abs(a - b)} ≤ ${s}.`
+        : `x close to ${minus(a + (a >= b ? r : -r))} satisfies the hypothesis, but |${xm(b)}| is then close to ${Math.abs(a - b) + r} ≥ ${s}.`
+    );
+  }
+  const k = R(2, 9),
+    c = R(-9, 9),
+    a = R(-5, 5);
+  return mc(
+    `To prove lim<sub>x→${minus(a)}</sub> (${k}x ${c < 0 ? '−' : '+'} ${Math.abs(c)}) = ${minus(k * a + c)} from the definition, which δ works for every ε &gt; 0?`,
+    `δ = ε/${k}`,
+    [`δ = ${k}ε`, 'δ = ε', `δ = ${k}/ε`, `δ = ε − ${k}`],
+    [
+      `|(${k}x ${c < 0 ? '−' : '+'} ${Math.abs(c)}) − (${minus(k * a + c)})| = ${k}|${xm(a)}|.`,
+      `If |${xm(a)}| &lt; ε/${k}, this is &lt; ${k} × ε/${k} = ε.`,
+      `δ = ε − ${k} is negative for small ε, and ${k}ε, ε and ${k}/ε are too big when ε is small.`
+    ],
+    'Rewrite |f(x) − L| in terms of |x − a|.'
+  );
+}
+const frac2 = (n, d) => {
+  const g = gcd(n, d) || 1;
+  let a = n / g,
+    b = d / g;
+  if (b < 0) ((a = -a), (b = -b));
+  return minus(b === 1 ? String(a) : `${a}/${b}`);
+};
+
+// ---------- PHYS 121: units, conversions, significant figures ----------
+const UCONV = [
+  ['g/cm³', 'kg/m³', 1000, '1 m = 100 cm, so 1 cm³ = 10<sup>−6</sup> m³, and 1 g = 10<sup>−3</sup> kg'],
+  ['cm³', 'm³', 1e-6, '1 cm = 10<sup>−2</sup> m, so 1 cm³ = (10<sup>−2</sup>)³ m³'],
+  ['mm²', 'm²', 1e-6, '1 mm = 10<sup>−3</sup> m, so 1 mm² = (10<sup>−3</sup>)² m²'],
+  ['L', 'm³', 1e-3, '1 L = 1000 cm³ = 10<sup>−3</sup> m³'],
+  ['m/s', 'km/h', 3.6, '1 m/s = 3600 m/h = 3.6 km/h'],
+  ['rev/min', 'rad/s', (2 * Math.PI) / 60, '1 rev = 2π rad and 1 min = 60 s'],
+  ['μs', 's', 1e-6, 'μ means 10<sup>−6</sup>'],
+  ['kN/cm²', 'Pa', 1e7, '1 kN = 10³ N and 1 cm² = 10<sup>−4</sup> m², so 1 kN/cm² = 10⁷ N/m²']
+];
+const UDIM = [
+  ['F = kx', 'k', 'kg/s²', ['kg·m/s²', 'kg/s', 'N·m']],
+  ['F = bv (linear drag)', 'b', 'kg/s', ['kg·m/s', 'kg/m', 'N·s²/m']],
+  ['F = cv² (quadratic drag)', 'c', 'kg/m', ['kg/s', 'kg·m/s²', 'kg·s/m']],
+  ['τ = Iα', 'I', 'kg·m²', ['kg·m/s²', 'kg·m²/s²', 'N·m']],
+  ['F = Gm₁m₂/r²', 'G', 'm³/(kg·s²)', ['N·m/kg', 'kg·m/s²', 'm²/(kg·s)']],
+  ['p = mv', 'p', 'kg·m/s', ['kg·m/s²', 'N/s', 'kg·m²/s']],
+  ['P = Fv', 'P', 'kg·m²/s³', ['kg·m/s²', 'kg·m²/s²', 'N/s']],
+  ['L = Iω', 'L', 'kg·m²/s', ['kg·m²/s²', 'kg·m/s', 'N·m']]
+];
+function gUnitsX() {
+  const v = R(0, 3);
+  if (v === 0) {
+    const [a, b, f, why] = pick(UCONV);
+    const x = R(12, 980) / 10;
+    return nq(`Convert ${x} ${a} to ${b}.`, x * f, {
+      s: 3,
+      unit: b,
+      wrong: [x / f, x * f * 10, (x * f) / 10, x * f * 100],
+      steps: [`${why}.`, `${x} ${a} × ${sig(f, 3)} = ${sig(x * f, 3)} ${b}.`],
+      hint: 'Multiply by conversion factors equal to 1, so the old units cancel.'
+    });
+  }
+  if (v === 1) {
+    const [eq, sym, u, w] = pick(UDIM);
+    return mc(
+      `In ${eq}, what are the SI units of ${sym}?`,
+      u,
+      w,
+      ['Write every other quantity in base units (N = kg·m/s²), then solve for the unknown’s units.', `${sym}: ${u}.`],
+      'Both sides of an equation must have the same units.'
+    );
+  }
+  if (v === 2) {
+    const sa = R(2, 4),
+      sb = R(2, 4);
+    const a = Number((R(11, 99) / 10).toPrecision(sa)),
+      b = Number((R(101, 999) / 100).toPrecision(sb));
+    const as = a.toPrecision(sa),
+      bs = b.toPrecision(sb);
+    const div = Math.random() < 0.5;
+    const val = div ? a / b : a * b,
+      s = Math.min(sa, sb);
+    const opts = [
+      sig(val, s),
+      sig(val, Math.max(sa, sb) + 1),
+      sig(val, Math.max(1, s - 1)),
+      sig(val, Math.max(sa, sb))
+    ];
+    return mc(
+      `${as} ${div ? '÷' : '×'} ${bs} should be reported as…`,
+      opts[0],
+      [...new Set(opts.slice(1))].filter(x => x !== opts[0]),
+      [
+        `${as} has ${sa} significant figures and ${bs} has ${sb}.`,
+        `In ${div ? 'division' : 'multiplication'} the answer keeps the smaller number, ${s}: ${opts[0]}.`
+      ],
+      'Multiplying or dividing: keep the fewest significant figures.'
+    );
+  }
+  const ax = R(1, 9) * pick([1, -1]),
+    ay = R(1, 9) * pick([1, -1]);
+  let th = (Math.atan2(ay, ax) * 180) / Math.PI;
+  if (th < 0) th += 360;
+  const ref = (Math.atan(Math.abs(ay / ax)) * 180) / Math.PI;
+  return nq(
+    `A vector has components (${minus(ax)}, ${minus(ay)}). What angle does it make, counterclockwise, with the +x axis?`,
+    th,
+    {
+      s: 3,
+      unit: '°',
+      wrong: [ref, 180 - ref, 360 - th, th + 90].filter(x => Math.abs(x - th) > 1),
+      steps: [
+        `tan⁻¹(|${ay}|/|${ax}|) = ${sig(ref, 3)}° is only the angle to the nearest x axis.`,
+        `The vector is in quadrant ${ax > 0 ? (ay > 0 ? 'I' : 'IV') : ay > 0 ? 'II' : 'III'}, so the angle from +x is ${sig(th, 3)}°.`
+      ],
+      hint: 'Sketch it first: the calculator’s tan⁻¹ only gives −90° to 90°.'
+    }
+  );
+}
+
+// ---------- PHYS 121L: linearising models from the experiments ----------
+const LINM = [
+  {
+    m: 'T = 2π√(L/g) (pendulum)',
+    plot: 'T² against L',
+    slope: '4π²/g',
+    wrong: ['T against L', 'T against L²', 'log T against L']
+  },
+  {
+    m: 'T = 2π√(m/k) (mass on a spring)',
+    plot: 'T² against m',
+    slope: '4π²/k',
+    wrong: ['T against m', 'T against √k', 'T² against 1/m']
+  },
+  {
+    m: 'y = ½gt² (dropped from rest)',
+    plot: 'y against t²',
+    slope: 'g/2',
+    wrong: ['y against t', '√y against t²', 'y² against t']
+  },
+  {
+    m: 'v² = 2gh (dropped from rest)',
+    plot: 'v² against h',
+    slope: '2g',
+    wrong: ['v against h', 'v against h²', 'v² against √h']
+  },
+  {
+    m: 'y = Ax<sup>n</sup>, with n unknown',
+    plot: 'ln y against ln x',
+    slope: 'n',
+    wrong: ['y against xⁿ', 'ln y against x', 'y against ln x']
+  }
+];
+function gLinX() {
+  const v = R(0, 2);
+  if (v === 0) {
+    const M = pick(LINM);
+    return mc(
+      `The model is ${M.m}. What should you plot to get a straight line?`,
+      M.plot,
+      M.wrong,
+      [
+        `Rearrange so one side is a variable times a constant: the plot ${M.plot} is a line through the origin${M.slope === 'n' ? ' (with intercept ln A)' : ''}, with slope ${M.slope}.`
+      ],
+      'Make the model look like y = mx + b.'
+    );
+  }
+  if (v === 1) {
+    const g = R(965, 990) / 100;
+    const kind = pick(['pend', 'fall', 'v2']);
+    const slope = kind === 'pend' ? (4 * Math.PI ** 2) / g : kind === 'fall' ? g / 2 : 2 * g;
+    const sl = Number(slope.toPrecision(4));
+    const gv = kind === 'pend' ? (4 * Math.PI ** 2) / sl : kind === 'fall' ? 2 * sl : sl / 2;
+    const plot =
+      kind === 'pend'
+        ? 'T² (s²) against L (m)'
+        : kind === 'fall'
+          ? 'y (m) against t² (s²)'
+          : 'v² (m²/s²) against h (m)';
+    const unit = kind === 'pend' ? 's²/m' : kind === 'fall' ? 'm/s²' : 'm/s²';
+    return nq(`A best-fit line of ${plot} has slope ${sl} ${unit}. What value of g does it give?`, gv, {
+      s: 3,
+      unit: 'm/s²',
+      wrong: [sl, kind === 'pend' ? sl / (4 * Math.PI ** 2) : sl / 2, kind === 'fall' ? sl : sl * 2, gv / 2].filter(
+        x => Math.abs(x - gv) > 0.05
+      ),
+      steps: [
+        kind === 'pend'
+          ? 'T² = (4π²/g) L, so slope = 4π²/g and g = 4π²/slope.'
+          : kind === 'fall'
+            ? 'y = (g/2) t², so slope = g/2 and g = 2 × slope.'
+            : 'v² = 2g h, so slope = 2g and g = slope/2.',
+        `g = ${sig(gv, 3)} m/s².`
+      ],
+      hint: 'Write the model in the form of the plot, then match the slope.'
+    });
+  }
+  const g = R(960, 995) / 100,
+    sl = Number(((4 * Math.PI ** 2) / g).toPrecision(4)),
+    dsl = Number(((sl * R(5, 30)) / 1000).toPrecision(2));
+  const gv = (4 * Math.PI ** 2) / sl,
+    dg = (gv * dsl) / sl;
+  return nq(
+    `A pendulum fit of T² against L gives slope ${sl} ± ${dsl} s²/m. With g = 4π²/slope, what is the uncertainty in g?`,
+    dg,
+    {
+      s: 2,
+      unit: 'm/s²',
+      wrong: [dsl, 4 * Math.PI ** 2 * dsl, dg * 2, dg / 2],
+      steps: [
+        'For g = c/m, the relative uncertainties are equal: δg/g = δm/m.',
+        `g = ${sig(gv, 4)} m/s², δg = ${sig(gv, 4)} × ${dsl}/${sl} = ${sig(dg, 2)} m/s².`
+      ],
+      hint: 'Dividing by a quantity: relative uncertainties carry over.'
+    }
+  );
+}
+
+xAdd('m135', 'neg', 0.6, gNegQX, gNegImpX);
+xAdd('m135', 'quant', 0.6, gQuantX);
+xAdd('m135', 'rsac', 0.6, gRsaX);
+xAdd('m137', 'tri', 0.6, gTriX);
+xAdd('phys', 'units', 0.6, gUnitsX);
+xAdd('phlab', 'expts', 0.55, gLinX);
+
 // ---------- Exam formats: match each course's real tests ----------
 // From Aryan's Fall 2026 papers:
 //  MATH 135: T/F (no justification), MC with 4 options, proofs.
@@ -23961,6 +24541,63 @@ const MOCK = {
     '10 of the hardest formats: multi-part, select-all and typed answers. Timed at 25 minutes.'
   ]
 };
+// Real final formats, from the course papers. "real" = the app can match it exactly (all multiple choice).
+const FINALS = {
+  chem: {
+    n: 60,
+    mins: 150,
+    real: true,
+    about: '60 multiple-choice questions in 2.5 hours, the same as the real final. Choose the closest answer.'
+  },
+  chlab: {
+    n: 50,
+    mins: 120,
+    real: true,
+    about: '50 multiple-choice questions in 2 hours, the same as the real lab exam. No data sheet.'
+  },
+  phlab: {
+    n: 50,
+    mins: 120,
+    real: true,
+    even: true,
+    about: '50 multiple-choice questions in 2 hours, the same as the real lab exam, spread evenly over the lab skills.'
+  },
+  m135: {
+    n: 20,
+    mins: 60,
+    about:
+      'The real final is 150 minutes for 50 points: true/false, multiple choice and written proofs. This covers the true/false and multiple-choice part at about real pace. Practise proofs on paper too.'
+  },
+  m137: {
+    n: 24,
+    mins: 70,
+    about:
+      'The real final is 2.5 hours for 90 points: multiple choice, true/false and written solutions. This covers the multiple-choice, true/false and short-answer part at about real pace. Practise written solutions on paper too.'
+  },
+  phys: {
+    n: 20,
+    mins: 60,
+    about:
+      'Real PHYS 121 tests are multiple choice plus long-answer problems. This is the multiple-choice part, at about 3 minutes a question. Practise long-answer problems on paper too.'
+  }
+};
+const finalAbout = cid => (FINALS[cid] ? FINALS[cid].about : MOCK.final[1]);
+// Spread n questions over chapters: by topic count, or evenly. Returns topic keys.
+function spreadPick(cid, n, even) {
+  const ws = CREG[cid].worlds.filter(w => w.nodes.length);
+  const tot = ws.reduce((a, w) => a + w.nodes.length, 0);
+  let share = ws.map(w => (even ? n / ws.length : (n * w.nodes.length) / tot));
+  let cnt = share.map(Math.floor);
+  let left = n - cnt.reduce((a, b) => a + b, 0);
+  const ord = share.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+  for (let j = 0; left > 0; j++, left--) cnt[ord[j % ord.length][1]]++;
+  const out = [];
+  ws.forEach((w, i) => {
+    const ks = shuffle(w.nodes.map(x => x.key));
+    for (let j = 0; j < cnt[i]; j++) out.push(ks[j % ks.length]);
+  });
+  return out;
+}
 let MOCKT = null;
 function mockSpec(mode, cid, exId) {
   const C = CREG[cid];
@@ -23992,8 +24629,14 @@ function mockSpec(mode, cid, exId) {
       exId = ex.id;
     }
   } else if (mode === 'final') {
-    n = 25;
-    mins = 60;
+    const F = FINALS[cid];
+    n = F ? F.n : 25;
+    mins = F ? F.mins : 60;
+    const ex = exId ? (S.exams || []).find(e => e.id === exId) : null;
+    if (ex) {
+      title = `${ex.title}: simulation`;
+      exId = ex.id;
+    }
   } else if (mode === 'practice') {
     const tried = ns.filter(k => S.lp && S.lp[k] && S.lp[k].n);
     pool = tried.length >= 4 ? tried : ns;
@@ -24019,7 +24662,7 @@ function mockModal(cid) {
    .filter(([k]) => k !== 'friend')
    .map(
      ([k, [t, d]]) =>
-       `<button class="row" data-act="mockgo" data-id="${k}" data-c="${cid}"><span class="main-t"><span class="t">${t}</span><span class="s" style="white-space:normal">${k === 'mid' ? (up ? `15 questions from ${esc(up.title)}'s chapters. Timed.` : '15 questions from the first half of the course. Timed. Add a test under Coming up to target it.') : d}</span></span><span class="end">${ic('chev', 16)}</span></button>`
+       `<button class="row" data-act="mockgo" data-id="${k}" data-c="${cid}"><span class="main-t"><span class="t">${t}</span><span class="s" style="white-space:normal">${k === 'final' ? finalAbout(cid) : k === 'mid' ? (up ? `15 questions from ${esc(up.title)}'s chapters. Timed.` : '15 questions from the first half of the course. Timed. Add a test under Coming up to target it.') : d}</span></span><span class="end">${ic('chev', 16)}</span></button>`
    )
    .join('')}</div>`);
 }
@@ -24038,6 +24681,7 @@ function startMock(mode, cid, exId) {
     return q;
   };
   if (sp.mode === 'diag') queue = sp.pool.map(pickQ);
+  else if (sp.mode === 'final') queue = spreadPick(cid, sp.n, FINALS[cid] && FINALS[cid].even).map(pickQ);
   else {
     const ks = shuffle(sp.pool.slice());
     for (let i = 0; i < sp.n; i++) queue.push(pickQ(ks[i % ks.length]));
@@ -24075,6 +24719,105 @@ function startMock(mode, cid, exId) {
   if (RD.deadline) MOCKT = setInterval(mockTick, 1000);
   renderQ();
 }
+// A mock in progress survives a reload: the clock keeps running, like the real exam.
+const MOCKSAVE = 'margin_mock';
+function mockPersist() {
+  if (!RD || RD.type !== 'mock' || RD.done || RD.mock.mode === 'friend') return;
+  try {
+    localStorage.setItem(
+      MOCKSAVE,
+      JSON.stringify({
+        v: 1,
+        sp: RD.mock,
+        queue: RD.queue,
+        i: RD.i,
+        base: RD.base,
+        t0: RD.t0,
+        deadline: RD.deadline,
+        before: RD.before,
+        log: RD.log.map(x => ({ qi: RD.queue.indexOf(x.q), key: x.key, ok: x.ok, typed: x.typed, ms: x.ms })),
+        at: Date.now()
+      })
+    );
+  } catch (e) {}
+}
+function mockClear() {
+  try {
+    localStorage.removeItem(MOCKSAVE);
+  } catch (e) {}
+}
+function mockSaved() {
+  try {
+    const m = JSON.parse(localStorage.getItem(MOCKSAVE) || 'null');
+    if (!m || !Array.isArray(m.queue) || !m.sp || !CREG[m.sp.cid]) return null;
+    if (Date.now() - m.at > 12 * 36e5) {
+      mockClear();
+      return null;
+    }
+    return m;
+  } catch (e) {
+    return null;
+  }
+}
+function mockResumeHtml() {
+  const m = mockSaved();
+  if (!m) return '';
+  const left = m.deadline ? m.deadline - Date.now() : null;
+  const s =
+    left == null
+      ? 'Untimed'
+      : left <= 0
+        ? 'Time is up: open it to see your report'
+        : `${Math.ceil(left / 60e3)} min left. The clock kept running, like the real exam`;
+  return `<div class="sec"><div class="group"><button class="row" data-act="mockresume"><span class="mark">${ic('trophy', 18)}</span><span class="main-t"><span class="t">Resume ${esc(m.sp.title)}</span><span class="s">${m.log.length} of ${m.base} answered. ${s}.</span></span><span class="end">${ic('chev', 16)}</span></button><button class="row" data-act="mockdiscard"><span class="mark">${ic('x', 18)}</span><span class="main-t"><span class="t">Discard this exam</span></span></button></div></div>`;
+}
+function resumeMock() {
+  const m = mockSaved();
+  if (!m) return go('today');
+  closeModal(true);
+  stopSprint();
+  S.course = m.sp.cid;
+  RD = {
+    type: 'mock',
+    id: m.sp.mode,
+    queue: m.queue,
+    i: Math.min(m.i, m.queue.length),
+    base: m.base,
+    correct: 0,
+    combo: 0,
+    best: 0,
+    xp: 0,
+    retries: 0,
+    hearts: 0,
+    hp: 0,
+    hpMax: 0,
+    boss: false,
+    test: !m.sp.hints,
+    mock: m.sp,
+    log: m.log.filter(x => m.queue[x.qi]).map(x => ({ ...x, q: m.queue[x.qi] })),
+    freeHint: !!m.sp.hints,
+    shield: false,
+    touched: {},
+    t0: m.t0,
+    before: m.before || {},
+    deadline: m.deadline
+  };
+  clearInterval(MOCKT);
+  if (RD.deadline && Date.now() >= RD.deadline) return mockEnd();
+  if (RD.i >= RD.queue.length) return mockEnd();
+  if (RD.deadline) MOCKT = setInterval(mockTick, 1000);
+  renderQ();
+}
+// Start screen for exams of an hour or more
+function mockIntro(mode, cid, exId) {
+  const sp = mockSpec(mode, cid, exId);
+  const per = sp.mins ? Math.round((sp.mins * 60) / sp.n / 6) / 10 : 0;
+  modal(`<div class="box-h"><span class="mark">${ic('trophy', 18)}</span><div><div class="t-label">${CREG[cid].name}</div><h2 class="t-title">${esc(sp.title)}</h2></div><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
+   <p style="margin:0 0 12px;color:var(--ink-2);line-height:1.55">${mode === 'final' ? finalAbout(cid) : esc(MOCK[mode][1])}</p>
+   <div class="group" style="margin-bottom:12px"><div class="row"><span class="main-t"><span class="t">Questions</span></span><span class="end num">${sp.n}</span></div><div class="row"><span class="main-t"><span class="t">Time</span></span><span class="end num">${sp.mins ? fmtMin(sp.mins * 60e3) : 'Untimed'}</span></div>${per ? `<div class="row"><span class="main-t"><span class="t">Pace</span></span><span class="end num">${per} min a question</span></div>` : ''}</div>
+   <p class="help" style="margin:0 0 12px">No hints or answers until the end. If you leave the app, the clock keeps running and you can resume from Today.</p>
+   <div class="stack"><button class="btn btn-primary btn-block" data-act="mockgo" data-id="${mode}" data-c="${cid}"${sp.exId ? ` data-e="${sp.exId}"` : ''} data-ok="1">Start the clock</button><button class="btn btn-ghost btn-block" data-act="close">Not now</button></div>`);
+}
 function mockTick() {
   if (!RD || RD.type !== 'mock' || RD.done) {
     clearInterval(MOCKT);
@@ -24083,9 +24826,7 @@ function mockTick() {
   const left = RD.deadline - Date.now();
   const el = document.getElementById('mtimer');
   if (el) {
-    const m = Math.max(0, Math.floor(left / 60e3)),
-      s = Math.max(0, Math.floor((left % 60e3) / 1e3));
-    el.textContent = `${m}:${String(s).padStart(2, '0')}`;
+    el.textContent = clockFmt(left);
     el.classList.toggle('low', left < 5 * 60e3);
   }
   if (left <= 0) {
@@ -24094,14 +24835,22 @@ function mockTick() {
     endRound();
   }
 }
+function clockFmt(ms) {
+  const t = Math.max(0, Math.floor(ms / 1e3)),
+    h = Math.floor(t / 3600),
+    m = Math.floor((t % 3600) / 60),
+    s = t % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+}
 function mockTimerHtml() {
   if (!RD || RD.type !== 'mock') return '';
   if (!RD.deadline) return `<span class="mtimer">Untimed</span>`;
   const left = RD.deadline - Date.now();
-  return `<span class="mtimer num${left < 5 * 60e3 ? ' low' : ''}" id="mtimer" aria-label="Time left">${Math.max(0, Math.floor(left / 60e3))}:${String(Math.max(0, Math.floor((left % 60e3) / 1e3))).padStart(2, '0')}</span>`;
+  return `<span class="mtimer num${left < 5 * 60e3 ? ' low' : ''}" id="mtimer" aria-label="Time left">${clockFmt(left)}</span>`;
 }
 function mockEnd() {
   clearInterval(MOCKT);
+  mockClear();
   RD.done = true;
   const sp = RD.mock,
     log = RD.log,
@@ -33711,6 +34460,8 @@ function viewToday() {
     o += `<div class="sec" style="margin-top:16px"><button class="reward pulse" data-act="openpending"><span class="seal" style="--rc:var(--rc-${top})">${ic('seal', 20)}</span><span class="main-t"><span class="t" style="font-weight:500">${S.pendingChests.length === 1 ? 'A reward is waiting' : `${S.pendingChests.length} rewards are waiting`}</span><span class="s muted" style="display:block;font-size:13px">Next: ${RAR[top].n}. Open to add to your library.</span></span>${ic('chev')}</button></div>`;
   }
   const bb = (S.blitz[C.id] || {}).best || 0;
+  o += mockResumeHtml();
+  o += finalsCardHtml();
   o += planHtml();
   {
     const up = upcoming().filter(e => daysUntil(e.date) <= 30);
@@ -33757,7 +34508,6 @@ function weekBars() {
   const mx = Math.max(10, ...vals);
   return `<div class="week" role="img" aria-label="Questions answered over the last 7 days">${days.map((d, i) => `<div class="d"><span class="muted num" style="font-size:11px">${vals[i] || ''}</span><div class="col ${i === 6 ? 'today' : vals[i] ? 'on' : ''}" style="height:${Math.max(3, (vals[i] / mx) * 56)}px"></div><span class="lbl">${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span></div>`).join('')}</div>`;
 }
-
 
 // ================= COURSES =================
 function courseTabs(C, act = 'course') {
@@ -34412,6 +35162,7 @@ function renderQ() {
   RD.locked = false;
   RD.hinted = false;
   RD.qt0 = Date.now();
+  if (RD.mock) mockPersist();
   const n = REG[q.nk],
     C = n.course;
   const typed = !!(S.hard && q.num);
@@ -35002,7 +35753,6 @@ function endRound() {
   if (QUEUE.length) setTimeout(flushQueue, 700);
 }
 
-
 // ================= REWARDS =================
 function rollItem(rar) {
   const pr = {
@@ -35226,6 +35976,230 @@ function sEnd() {
   if (QUEUE.length) setTimeout(flushQueue, 700);
 }
 
+
+// ================= FINALS: one countdown plan for every exam =================
+// Dates the course pages give; the rest the student types in (the exam schedule needs a login).
+const KNOWN_FINALS = {
+  chlab: { date: '2026-12-16', time: '12:30', title: 'CHEM 120L lab exam' },
+  m135: { date: '2026-12-17', time: '16:00', title: 'MATH 135 final' }
+};
+const FIN_TITLE = { chlab: 'CHEM 120L lab exam', phlab: 'PHYS 121L lab exam' };
+const finTitle = cid => FIN_TITLE[cid] || `${CREG[cid].name} final`;
+const finMins = cid => (FINALS[cid] ? FINALS[cid].mins : 60);
+// Exam seasons at Waterloo: late Nov to Dec 23, late Mar to Apr 27, late Jul to Aug 16
+function finalsSeason(d = new Date()) {
+  const md = (d.getMonth() + 1) * 100 + d.getDate();
+  return (md >= 1125 && md <= 1223) || (md >= 328 && md <= 427) || (md >= 720 && md <= 816);
+}
+const finals = () => upcoming().filter(e => e.kind === 'final');
+const finOf = cid => finals().find(e => e.course === cid);
+const fmtTime = t => {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+};
+
+function finalsCardHtml() {
+  const fs = finals();
+  if (fs.length) {
+    const f = fs[0],
+      dl = daysUntil(f.date);
+    return `<div class="sec"><div class="group"><button class="row" data-act="finals"><span class="cd num"><b>${dl}</b><small>${dl === 1 ? 'day' : 'days'}</small></span><span class="main-t"><span class="t">Finals plan</span><span class="s">${fs.length} exam${fs.length > 1 ? 's' : ''}. Next: ${esc(f.title)}, ${dl === 0 ? 'today' : dl === 1 ? 'tomorrow' : exDate(f.date)}</span></span><span class="end">${ic('chev', 16)}</span></button></div></div>`;
+  }
+  if (!finalsSeason()) return '';
+  return `<div class="sec"><div class="group"><button class="row" data-act="finals"><span class="mark">${ic('clock', 18)}</span><span class="main-t"><span class="t">Set up your finals</span><span class="s">Add your exam dates and get a day-by-day plan to each one</span></span><span class="end">${ic('chev', 16)}</span></button></div></div>`;
+}
+
+// ---------- the schedule ----------
+// Ranks an exam's topics: least mastered first, untried before tried-and-fine.
+function finTopics(e) {
+  const ks = e.worlds.flatMap(w => (WREG[w] ? WREG[w].nodes.map(n => n.key) : []));
+  return ks
+    .map(k => {
+      const M = lpMastery(k),
+        R = recall(k);
+      const m = M.n ? M.pct * (R == null ? 1 : 0.6 + 0.4 * R) : 35;
+      return { k, sc: m };
+    })
+    .sort((a, b) => a.sc - b.sc)
+    .map(x => x.k);
+}
+function finPlan(budget) {
+  const fs = finals();
+  if (!fs.length) return [];
+  const t0 = todayNum();
+  const last = Math.max(...fs.map(e => dateNum(e.date)));
+  const days = [];
+  for (let n = t0; n <= last; n++) days.push({ n, blocks: [], used: 0 });
+  const at = n => days[n - t0];
+  // 1. Full simulations: the latest day at least two days before (else one day before, else today) with room
+  for (const e of fs) {
+    const ed = dateNum(e.date),
+      len = finMins(e.course) + 20;
+    const cands = [ed - 2, ed - 3, ed - 4, ed - 1, t0].filter(n => n >= t0 && n < ed);
+    const done = (S.mocks || []).some(m => m.c === e.course && m.mode === 'final' && Date.now() - m.at < 5 * 864e5);
+    if (done) continue;
+    const busy = n => fs.some(x => dateNum(x.date) === n);
+    const n =
+      cands.find(n => !busy(n) && at(n).used + len <= budget) ??
+      cands.find(n => at(n).used + len <= budget) ??
+      cands[0];
+    if (n == null) continue;
+    at(n).blocks.push({ kind: 'sim', e, min: len });
+    at(n).used += len;
+  }
+  // 2. The day of each exam: the exam itself, and a short warm-up if it's after noon
+  for (const e of fs) {
+    const D = at(dateNum(e.date));
+    if (e.time && e.time >= '12:00') {
+      D.blocks.push({ kind: 'warm', e, min: 20 });
+      D.used += 20;
+    }
+    D.blocks.push({ kind: 'exam', e, min: 0 });
+  }
+  // 3. Fill the rest of each day, weighted by how close and how unready each exam is
+  const queue = {};
+  for (const e of fs) queue[e.id] = { ks: finTopics(e), i: 0 };
+  for (const D of days) {
+    const live = fs.filter(e => dateNum(e.date) > D.n);
+    let left = Math.floor((budget - D.used) / 15) * 15;
+    if (!live.length || left < 30) continue;
+    const w = live.map(e => {
+      const r = readiness(e).pct;
+      return (1.15 - r / 100) / Math.pow(dateNum(e.date) - D.n, 0.8);
+    });
+    const tot = w.reduce((a, b) => a + b, 0);
+    let alloc = live.map((e, i) => ({ e, min: Math.floor((left * w[i]) / tot / 15) * 15 }));
+    alloc = alloc.filter(a => a.min >= 30);
+    if (!alloc.length) alloc = [{ e: live[w.indexOf(Math.max(...w))], min: left }];
+    const spare = left - alloc.reduce((a, b) => a + b.min, 0);
+    alloc.sort((a, b) => b.min - a.min)[0].min += Math.floor(spare / 15) * 15;
+    for (const a of alloc) {
+      let m = a.min;
+      if (dateNum(a.e.date) - D.n === 1 && m >= 30) {
+        D.blocks.push({ kind: 'weak', e: a.e, min: 30 });
+        m -= 30;
+      }
+      const Q = queue[a.e.id];
+      let lastB = null;
+      while (m >= 30 && Q.ks.length) {
+        lastB = { kind: 'topic', e: a.e, k: Q.ks[Q.i++ % Q.ks.length], min: 30 };
+        D.blocks.push(lastB);
+        m -= 30;
+      }
+      if (lastB && m > 0) {
+        lastB.min += m;
+        m = 0;
+      }
+      D.used += a.min - m;
+    }
+  }
+  return days;
+}
+
+function finBlockHtml(b, isToday) {
+  const c = `<span class="fdot" style="background:var(--c-${b.e.course},var(--ink-3))"></span>`;
+  const d = ensureDaily();
+  let t, s, act;
+  if (b.kind === 'exam') {
+    t = `${esc(b.e.title)}${b.e.time ? ` at ${fmtTime(b.e.time)}` : ''}`;
+    s = 'Exam day';
+  } else if (b.kind === 'sim') {
+    t = `Full simulation: ${esc(b.e.title)}`;
+    s = `${fmtMin(finMins(b.e.course) * 60e3)} under exam conditions, then 20 min on the report`;
+    act = `data-act="mockgo" data-id="final" data-c="${b.e.course}" data-e="${b.e.id}"`;
+  } else if (b.kind === 'weak') {
+    t = `Weakest topics drill: ${CREG[b.e.course].name}`;
+    s = '10 questions from your weakest topics and what they build on';
+    act = `data-act="mockgo" data-id="weak" data-c="${b.e.course}"`;
+  } else if (b.kind === 'warm') {
+    t = `Warm-up: ${CREG[b.e.course].name}`;
+    s = 'Flashcards and past mistakes. Nothing new today';
+    act = `data-act="fc" data-id="${b.e.course}"`;
+  } else {
+    const M = lpMastery(b.k);
+    t = REG[b.k].name;
+    s = `${CREG[b.e.course].name}, ${M.n ? `${Math.round(M.pct)}% mastery` : 'not started yet'}`;
+    act = `data-act="start" data-type="node" data-id="${b.k}"`;
+  }
+  const done =
+    isToday &&
+    ((b.kind === 'topic' && d.pd && d.pd[b.k]) ||
+      (b.kind === 'sim' &&
+        (S.mocks || []).some(m => m.c === b.e.course && m.mode === 'final' && m.at > Date.now() - 864e5)));
+  const inner = `${c}<span class="main-t"><span class="t">${t}</span><span class="s">${s}</span></span><span class="end">${b.min ? `<span class="num">${b.min} min</span>` : ''}${done ? ic('check', 16, 2.2) : act && isToday ? ic('chev', 16) : ''}</span>`;
+  return act && isToday
+    ? `<button class="row${done ? ' fdone' : ''}" ${act}>${inner}</button>`
+    : `<div class="row${done ? ' fdone' : ''}">${inner}</div>`;
+}
+
+function viewFinals() {
+  const cs = readyCourses();
+  const budget = S.finMin || 180;
+  let o = `<div class="qtop"><div class="qtop-in"><button class="icon-btn" data-act="home" aria-label="Close">${ic('x')}</button><span class="t-label" style="flex:1">Finals</span></div></div><article class="read finals">`;
+  o += `<h1 class="t-title">Finals plan</h1><p class="t-sub">A schedule from today to your last exam, built from your mastery estimates. It's rebuilt every time you open it, so it adjusts as you practise.</p>`;
+  // exams
+  o += `<section class="rs"><h2 class="rs-h"><span class="rs-n">Your exams</span></h2><div class="group">`;
+  for (const c of cs) {
+    const e = finOf(c.id);
+    if (e) {
+      const dl = daysUntil(e.date),
+        R = readiness(e);
+      o += `<div class="row frow"><span class="cd num"><b>${dl}</b><small>${dl === 1 ? 'day' : 'days'}</small></span><span class="main-t"><span class="t">${esc(e.title)}</span><span class="s">${exDate(e.date)}${e.time ? `, ${fmtTime(e.time)}` : ''}. ${R.tried ? `Ready: about ${R.pct}% (${R.conf === 'high' ? 'high' : R.conf === 'medium' ? 'medium' : 'low'} confidence, ${R.tried} of ${R.ks.length} topics tried)` : `No answers yet on its ${R.ks.length} topics, so no readiness estimate`}</span>
+       <span class="fbtns"><button class="btn btn-secondary btn-sm" data-act="mockgo" data-id="final" data-c="${c.id}" data-e="${e.id}">Simulate</button><button class="btn btn-ghost btn-sm" data-act="mockgo" data-id="weak" data-c="${c.id}">Weakest topics</button><button class="btn btn-ghost btn-sm" data-act="guide" data-id="${e.id}">Study guide</button></span></span><button class="icon-btn" data-act="findel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ic('x', 16)}</button></div>`;
+    } else {
+      const K = KNOWN_FINALS[c.id];
+      o += `<div class="row frow"><span class="mark">${ic('clock', 18)}</span><span class="main-t"><span class="t">${esc(finTitle(c.id))}</span><span class="s">${K ? `From your course page: ${exDate(K.date)}, ${fmtTime(K.time)}` : 'Date not set. It’s on the Final Examination Schedule in Quest'}</span>
+       <span class="fform"><input class="textin" type="date" id="fd-${c.id}" value="${K ? K.date : ''}" aria-label="${esc(finTitle(c.id))} date"><input class="textin" type="time" id="ft-${c.id}" value="${K ? K.time : ''}" aria-label="${esc(finTitle(c.id))} start time"><button class="btn btn-primary btn-sm" data-act="finadd" data-c="${c.id}">Add</button></span></span></div>`;
+    }
+  }
+  o += `</div><p class="xerr" id="finerr" role="alert"></p></section>`;
+  // plan
+  const days = finPlan(budget);
+  o += `<section class="rs"><h2 class="rs-h"><span class="rs-n">Day by day</span></h2>
+   <div class="seg" role="group" aria-label="Study time a day" style="margin-bottom:12px">${[90, 120, 180, 240].map(m => `<button data-act="finmin" data-id="${m}" aria-pressed="${budget === m}" class="${budget === m ? 'on' : ''}">${m / 60} h</button>`).join('')}</div>`;
+  if (!days.length) o += `<p class="t-sub">Add at least one exam date above to get a plan.</p>`;
+  const t0 = todayNum();
+  for (const D of days) {
+    if (!D.blocks.length) continue;
+    const dt = new Date();
+    dt.setDate(dt.getDate() + (D.n - t0));
+    const lab =
+      D.n === t0
+        ? 'Today'
+        : D.n === t0 + 1
+          ? 'Tomorrow'
+          : dt.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    const tot = D.blocks.reduce((a, b) => a + b.min, 0);
+    o += `<div class="fday${D.n === t0 ? ' now' : ''}"><div class="fday-h"><span class="t-sec">${lab}</span><span class="t-label num">${fmtMin(tot * 60e3)}</span></div><div class="group">${D.blocks.map(b => finBlockHtml(b, D.n === t0)).join('')}</div></div>`;
+  }
+  o += `<p class="help">How it's built: each exam gets one full simulation two days before when there's room, a weakest-topics drill the day before, and a short warm-up on the day if the exam is in the afternoon. The rest of each day is split between exams by how close they are and how ready you are, weakest topics first. Readiness is an estimate from your answers so far.</p></section></article>`;
+  return o;
+}
+function openFinals() {
+  focusView(viewFinals());
+}
+function finAdd(cid) {
+  const d = ($('#fd-' + cid) || {}).value || '',
+    t = ($('#ft-' + cid) || {}).value || '';
+  const err = !d ? 'Pick a date for that exam.' : daysUntil(d) < 0 ? 'That date has passed.' : '';
+  if (err) {
+    $('#finerr').textContent = err;
+    return;
+  }
+  S.exams = (S.exams || []).concat({
+    id: Date.now().toString(36),
+    course: cid,
+    title: finTitle(cid),
+    date: d,
+    time: t || '',
+    worlds: CREG[cid].worlds.filter(w => w.nodes.length).map(w => w.key),
+    kind: 'final'
+  });
+  save();
+  toast(`Added ${finTitle(cid)}`, 'check');
+  openFinals();
+}
 
 // ================= MODALS =================
 let lastFocus = null;
@@ -35545,8 +36519,11 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.06.4';
+const APP_VER = '2026.12.06.5';
 const WHATS_NEW = [
+  'Finals plan: add your exam dates (CHEM 120L and MATH 135 are filled in from your course pages) and get a day-by-day schedule to each exam, with a full simulation two days before, a weakest-topics drill the day before and a warm-up on the day. Open it from Today.',
+  'Full-length simulations in the real format: CHEM 120 is 60 questions in 2.5 hours, CHEM 120L and PHYS 121L are 50 in 2 hours, spread over every chapter. An exam in progress survives closing the app, and the clock keeps running.',
+  'More variety in negations, quantifiers, RSA, absolute values, units and lab graph analysis.',
   'Margin account: sign in under Settings with an email and password, and your progress syncs between your phone, Mac and the web through one database. Study offline on two devices and both sets of progress are kept, with nothing counted twice. Daily cloud backups you can restore from Settings',
   'New courses: CHEM 120L and PHYS 121L, built from your lab manuals, technique documents and exam overviews. CHEM 120L practises the five experiments, glassware, safety and significant digits, including the "pick the one statement that doesn\'t match" format from your lab exam. PHYS 121L covers uncertainty, t′, propagation, fits, residuals, linearizing and χ². Maths now displays properly everywhere: superscripts, subscripts, fractions and symbols, including LaTeX the tutor writes',
   "Questions and notes from your own LEARN courses: new exam-style questions in every course, modelled on your past tests, sample finals and quizzes (new numbers, new wording). New topics: Empirical & Molecular Formulas and Solutions & Titrations (CHEM), Rolling Motion, Angular Momentum and Static Equilibrium (PHYS), ε–δ Proofs (MATH 137) and Name That Theorem (MATH 135). Lessons have a new On your test page saying how the topic is asked and what's on your reference, data or formula sheet, and MATH 137 lessons list the mistakes from your instructors' common-errors notes",
@@ -35688,7 +36665,6 @@ function welcome() {
     .join('')}</div>
   <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="welcome">Start studying</button></div>`);
 }
-
 
 // ================= EVENTS =================
 const RC = { C: 'var(--faint)', R: '#3D7BD9', E: '#8E5BD0', L: 'var(--gold)' };
@@ -36342,8 +37318,35 @@ document.addEventListener('click', e => {
       if (m && m.content) speakText(m.content);
       break;
     }
-    case 'mockgo':
-      startMock(id, b.dataset.c || S.course, b.dataset.e);
+    case 'mockgo': {
+      const sp = mockSpec(id, b.dataset.c || S.course, b.dataset.e);
+      if (!b.dataset.ok && sp.mins >= 60) mockIntro(id, b.dataset.c || S.course, b.dataset.e);
+      else startMock(id, b.dataset.c || S.course, b.dataset.e);
+      break;
+    }
+    case 'finals':
+      openFinals();
+      break;
+    case 'finadd':
+      finAdd(b.dataset.c);
+      break;
+    case 'findel':
+      S.exams = (S.exams || []).filter(e => e.id !== id);
+      save();
+      openFinals();
+      break;
+    case 'finmin':
+      S.finMin = Number(id) || 180;
+      save();
+      openFinals();
+      break;
+    case 'mockresume':
+      resumeMock();
+      break;
+    case 'mockdiscard':
+      mockClear();
+      go('today');
+      toast('Exam discarded');
       break;
     case 'mockfinish':
       modal(
@@ -36631,7 +37634,6 @@ document.addEventListener('keydown', e => {
     if (o && !o.disabled) o.click();
   }
 });
-
 
 // ================= BOOT =================
 try {

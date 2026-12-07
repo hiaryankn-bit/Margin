@@ -1,5 +1,5 @@
 const fs=require('fs');global.localStorage={getItem(){return null},setItem(){},removeItem(){}};global.navigator={userAgent:'x',onLine:true};
-eval(fs.readFileSync(require('path').join(__dirname,'..','src','sbsync.js'),'utf8')+';global.sbMerge=sbMerge;global.merge3NoBase=merge3NoBase');
+eval(fs.readFileSync(require('path').join(__dirname,'..','src','sync','sbsync.js'),'utf8')+';global.sbMerge=sbMerge;global.merge3NoBase=merge3NoBase');
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}};
 const base={xp:100,stats:{ans:10,cor:8},srs:{a:{n:1,due:5}},mistakes:[{nk:'a',at:1,q:'x'}],hist:{'2026-12-06':{n:3}},updatedAt:10,course:'m135'};
 const A={...base,xp:120,stats:{ans:12,cor:9},srs:{...base.srs,b:{n:1,due:9}},mistakes:[...base.mistakes,{nk:'b',at:2,q:'y'}],hist:{'2026-12-06':{n:5}},updatedAt:20};

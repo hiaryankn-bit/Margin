@@ -1,7 +1,7 @@
 import re,time,os,json,shutil
 BASE=os.path.dirname(os.path.abspath(__file__))
 os.chdir(BASE)
-files=['core0','core1','texfix','q8','m135','m137','chem','phys','proofs','variety','physx','examx','labs','examfmt','figs','lx135','lx137','lxchem','lxphys','lxexam','lxlabs','tutor','engine','tools','mathx','ws','sci','lib','docs','reader','custom','starmap','learn','sbsync','app4']
+files=json.load(open('modules.json'))['modules']
 sh=open('shell4.html').read()
 V=time.strftime('%Y%m%d%H%M')
 G=[('Regular',400),('Medium',500),('SemiBold',600),('Bold',700)]
@@ -42,7 +42,7 @@ if('serviceWorker' in navigator&&(location.protocol==="https:"||location.hostnam
 (function(){const m=document.querySelector('meta[name=theme-color]');const set=()=>{const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(c)m.content=c};new MutationObserver(set).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});addEventListener('load',set)})();
 </script>
 </body>'''
-h=h.replace('/*BUNDLE*/','\n'.join(open(f'src/{f}.js').read() for f in files))
+h=h.replace('/*BUNDLE*/','\n'.join(open(f'src/{f}.js',encoding='utf-8').read() for f in files))
 i=h.rindex('</body>');h=h[:i]+sw_reg+h[i+7:]
 out=os.path.abspath(os.environ.get('OUT',os.path.join(BASE,'..')))
 open(f'{out}/index.html','w').write(h)

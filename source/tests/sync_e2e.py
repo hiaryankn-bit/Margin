@@ -1,9 +1,10 @@
 # Two devices, one account: sign up, adopt, live changes, offline on both, merge, no double counting, token refresh, backups.
 import asyncio,subprocess,time,json,urllib.request,sys
 from playwright.async_api import async_playwright
-APP='/home/claude/margin-app';MOCK='http://127.0.0.1:8899'
+import os,tempfile
+APP=os.environ.get('APP_DIR','/home/claude/margin-app');CHROME=os.environ.get('CHROME','/usr/bin/google-chrome');QA=os.environ.get('QA_DIR',tempfile.gettempdir());MOCK='http://127.0.0.1:8899'
 web=subprocess.Popen(['python3','-m','http.server','8814','-d',APP],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-mock=subprocess.Popen(['python3','/home/claude/rush/tests/mock_supabase.py','8899']);time.sleep(1.2)
+mock=subprocess.Popen(['python3',os.path.join(os.path.dirname(os.path.abspath(__file__)),'mock_supabase.py'),'8899']);time.sleep(1.2)
 ctl=lambda q='':json.loads(urllib.request.urlopen(MOCK+'/__ctl?'+q).read())
 FAIL=[]
 def check(c,msg):
@@ -18,7 +19,7 @@ async def device(b,name):
 async def sync(pg):await pg.evaluate("sbSync('quiet')");await pg.wait_for_timeout(300);await pg.evaluate("new Promise(r=>{const t=setInterval(()=>{if(!SB.busy){clearInterval(t);r()}},50)})")
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
         A=await device(b,'phone');B=await device(b,'mac')
         # Phone already has progress; it creates the account
         await A.evaluate("S.xp=340;S.stats.ans=50;S.srs['m135_div']={box:2,due:Date.now()+9e7,h:[[Date.now(),1]]};save()")
@@ -61,7 +62,7 @@ async def main():
         await A.evaluate("settings()");await A.wait_for_timeout(300)
         txt=await A.evaluate("document.body.innerText")
         check('Signed in as aryan@example.com' in txt,'Settings shows the account and status')
-        await A.screenshot(path='/home/claude/qa/sync_settings.png',full_page=True)
+        await A.screenshot(path=os.path.join(QA,'sync_settings.png'),full_page=True)
         check(not A.errs and not B.errs,'no page errors '+str(A.errs+B.errs))
         await b.close()
 asyncio.run(main());web.terminate();mock.terminate()

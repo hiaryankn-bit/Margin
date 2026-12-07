@@ -16,10 +16,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
-      - name: Test every question generator (about 38,000 questions)
-        run: cd source && node test.js src/m135.js src/m137.js src/chem.js src/phys.js src/proofs.js src/variety.js src/physx.js src/examfmt.js
+      - name: Test every question generator (about 47,000 questions)
+        run: cd source && node test.js
+      - name: Check no topic is too repetitive
+        run: cd source && node tests/variety_test.js
       - name: Test the workspace math (derivatives in radians and degrees, step checks)
         run: cd source && node test_mathx.js
+      - name: Test the sync merge rules
+        run: cd source && node tests/merge_test.js
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install the browser test driver
+        run: pip install playwright==1.* && echo "CHROME=$(which google-chrome || which chromium)" >> $GITHUB_ENV
+      - name: Build a test copy of the app
+        run: mkdir -p /tmp/app && cp -r fonts icons lib /tmp/app/ && OUT=/tmp/app python3 source/build_pwa.py
+      - name: Browser smoke test (every topic, lesson and screen)
+        run: APP_DIR=/tmp/app python3 source/tests/smoke_e2e.py
+      - name: Two-device sync test (offline on both, merge, no double counting)
+        run: APP_DIR=/tmp/app python3 source/tests/sync_e2e.py
       - name: Build the app
         run: python3 source/build_pwa.py
       - name: Check the built app parses

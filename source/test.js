@@ -1,6 +1,7 @@
 const fs=require('fs'),vm=require('vm');
-const files=process.argv.slice(2);
-const code=['src/core0.js','src/core1.js','src/q8.js',...files].map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\n;this.COURSES=COURSES;';
+const M=JSON.parse(fs.readFileSync(__dirname+'/modules.json','utf8'));
+const files=process.argv.length>2?process.argv.slice(2):M.generatorTests.map(f=>'src/'+f+'.js');
+const code=['src/core/core0.js','src/core/core1.js','src/questions/q8.js',...files].map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\n;this.COURSES=COURSES;';
 const ctx={console,Math,JSON};vm.createContext(ctx);vm.runInContext(code,ctx);
 const strip=s=>String(s).replace(/<[^>]+>/g,'');
 let errs=0,total=0;const EXPECT_N=files.some(f=>/examfmt/.test(f))?{chem:5,phys:5,m135:4,m137:4}:undefined;

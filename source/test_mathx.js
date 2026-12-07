@@ -2,10 +2,10 @@
 // Run from source/: node test_mathx.js
 const fs=require('fs'),vm=require('vm');
 const ctx={console,Math,JSON};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync('src/mathx.js','utf8')+'\n;this.T={mxLine,mxParse,mxEval,mxHtml,mxTex,mxCheck,mxDiff,setDeg:v=>{MX_DEG=v}};',ctx);
+vm.runInContext(fs.readFileSync('src/features/mathx.js','utf8')+'\n;this.T={mxLine,mxParse,mxEval,mxHtml,mxTex,mxCheck,mxDiff,setDeg:v=>{MX_DEG=v}};',ctx);
 const{mxLine,mxParse,mxEval,mxHtml,mxCheck,mxDiff,setDeg}=ctx.T;
 // mxPlain lives in ws.js with browser code around it; load just that function
-vm.runInContext(fs.readFileSync('src/ws.js','utf8').match(/function mxPlain[\s\S]*?\n(?=async function wsTex)/)[0]+';this.mxPlain=mxPlain;',ctx);
+vm.runInContext(fs.readFileSync('src/features/ws.js','utf8').match(/function mxPlain[\s\S]*?\n(?=async function wsTex)/)[0]+';this.mxPlain=mxPlain;',ctx);
 const txt=n=>mxHtml(n).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 let fails=0,total=0;const ok=(c,m)=>{total++;if(!c){fails++;console.log('FAIL',m)}};
 

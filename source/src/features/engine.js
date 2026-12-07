@@ -961,6 +961,63 @@ const MOCK = {
     '10 of the hardest formats: multi-part, select-all and typed answers. Timed at 25 minutes.'
   ]
 };
+// Real final formats, from the course papers. "real" = the app can match it exactly (all multiple choice).
+const FINALS = {
+  chem: {
+    n: 60,
+    mins: 150,
+    real: true,
+    about: '60 multiple-choice questions in 2.5 hours, the same as the real final. Choose the closest answer.'
+  },
+  chlab: {
+    n: 50,
+    mins: 120,
+    real: true,
+    about: '50 multiple-choice questions in 2 hours, the same as the real lab exam. No data sheet.'
+  },
+  phlab: {
+    n: 50,
+    mins: 120,
+    real: true,
+    even: true,
+    about: '50 multiple-choice questions in 2 hours, the same as the real lab exam, spread evenly over the lab skills.'
+  },
+  m135: {
+    n: 20,
+    mins: 60,
+    about:
+      'The real final is 150 minutes for 50 points: true/false, multiple choice and written proofs. This covers the true/false and multiple-choice part at about real pace. Practise proofs on paper too.'
+  },
+  m137: {
+    n: 24,
+    mins: 70,
+    about:
+      'The real final is 2.5 hours for 90 points: multiple choice, true/false and written solutions. This covers the multiple-choice, true/false and short-answer part at about real pace. Practise written solutions on paper too.'
+  },
+  phys: {
+    n: 20,
+    mins: 60,
+    about:
+      'Real PHYS 121 tests are multiple choice plus long-answer problems. This is the multiple-choice part, at about 3 minutes a question. Practise long-answer problems on paper too.'
+  }
+};
+const finalAbout = cid => (FINALS[cid] ? FINALS[cid].about : MOCK.final[1]);
+// Spread n questions over chapters: by topic count, or evenly. Returns topic keys.
+function spreadPick(cid, n, even) {
+  const ws = CREG[cid].worlds.filter(w => w.nodes.length);
+  const tot = ws.reduce((a, w) => a + w.nodes.length, 0);
+  let share = ws.map(w => (even ? n / ws.length : (n * w.nodes.length) / tot));
+  let cnt = share.map(Math.floor);
+  let left = n - cnt.reduce((a, b) => a + b, 0);
+  const ord = share.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+  for (let j = 0; left > 0; j++, left--) cnt[ord[j % ord.length][1]]++;
+  const out = [];
+  ws.forEach((w, i) => {
+    const ks = shuffle(w.nodes.map(x => x.key));
+    for (let j = 0; j < cnt[i]; j++) out.push(ks[j % ks.length]);
+  });
+  return out;
+}
 let MOCKT = null;
 function mockSpec(mode, cid, exId) {
   const C = CREG[cid];
@@ -992,8 +1049,14 @@ function mockSpec(mode, cid, exId) {
       exId = ex.id;
     }
   } else if (mode === 'final') {
-    n = 25;
-    mins = 60;
+    const F = FINALS[cid];
+    n = F ? F.n : 25;
+    mins = F ? F.mins : 60;
+    const ex = exId ? (S.exams || []).find(e => e.id === exId) : null;
+    if (ex) {
+      title = `${ex.title}: simulation`;
+      exId = ex.id;
+    }
   } else if (mode === 'practice') {
     const tried = ns.filter(k => S.lp && S.lp[k] && S.lp[k].n);
     pool = tried.length >= 4 ? tried : ns;
@@ -1019,7 +1082,7 @@ function mockModal(cid) {
    .filter(([k]) => k !== 'friend')
    .map(
      ([k, [t, d]]) =>
-       `<button class="row" data-act="mockgo" data-id="${k}" data-c="${cid}"><span class="main-t"><span class="t">${t}</span><span class="s" style="white-space:normal">${k === 'mid' ? (up ? `15 questions from ${esc(up.title)}'s chapters. Timed.` : '15 questions from the first half of the course. Timed. Add a test under Coming up to target it.') : d}</span></span><span class="end">${ic('chev', 16)}</span></button>`
+       `<button class="row" data-act="mockgo" data-id="${k}" data-c="${cid}"><span class="main-t"><span class="t">${t}</span><span class="s" style="white-space:normal">${k === 'final' ? finalAbout(cid) : k === 'mid' ? (up ? `15 questions from ${esc(up.title)}'s chapters. Timed.` : '15 questions from the first half of the course. Timed. Add a test under Coming up to target it.') : d}</span></span><span class="end">${ic('chev', 16)}</span></button>`
    )
    .join('')}</div>`);
 }
@@ -1038,6 +1101,7 @@ function startMock(mode, cid, exId) {
     return q;
   };
   if (sp.mode === 'diag') queue = sp.pool.map(pickQ);
+  else if (sp.mode === 'final') queue = spreadPick(cid, sp.n, FINALS[cid] && FINALS[cid].even).map(pickQ);
   else {
     const ks = shuffle(sp.pool.slice());
     for (let i = 0; i < sp.n; i++) queue.push(pickQ(ks[i % ks.length]));
@@ -1075,6 +1139,105 @@ function startMock(mode, cid, exId) {
   if (RD.deadline) MOCKT = setInterval(mockTick, 1000);
   renderQ();
 }
+// A mock in progress survives a reload: the clock keeps running, like the real exam.
+const MOCKSAVE = 'margin_mock';
+function mockPersist() {
+  if (!RD || RD.type !== 'mock' || RD.done || RD.mock.mode === 'friend') return;
+  try {
+    localStorage.setItem(
+      MOCKSAVE,
+      JSON.stringify({
+        v: 1,
+        sp: RD.mock,
+        queue: RD.queue,
+        i: RD.i,
+        base: RD.base,
+        t0: RD.t0,
+        deadline: RD.deadline,
+        before: RD.before,
+        log: RD.log.map(x => ({ qi: RD.queue.indexOf(x.q), key: x.key, ok: x.ok, typed: x.typed, ms: x.ms })),
+        at: Date.now()
+      })
+    );
+  } catch (e) {}
+}
+function mockClear() {
+  try {
+    localStorage.removeItem(MOCKSAVE);
+  } catch (e) {}
+}
+function mockSaved() {
+  try {
+    const m = JSON.parse(localStorage.getItem(MOCKSAVE) || 'null');
+    if (!m || !Array.isArray(m.queue) || !m.sp || !CREG[m.sp.cid]) return null;
+    if (Date.now() - m.at > 12 * 36e5) {
+      mockClear();
+      return null;
+    }
+    return m;
+  } catch (e) {
+    return null;
+  }
+}
+function mockResumeHtml() {
+  const m = mockSaved();
+  if (!m) return '';
+  const left = m.deadline ? m.deadline - Date.now() : null;
+  const s =
+    left == null
+      ? 'Untimed'
+      : left <= 0
+        ? 'Time is up: open it to see your report'
+        : `${Math.ceil(left / 60e3)} min left. The clock kept running, like the real exam`;
+  return `<div class="sec"><div class="group"><button class="row" data-act="mockresume"><span class="mark">${ic('trophy', 18)}</span><span class="main-t"><span class="t">Resume ${esc(m.sp.title)}</span><span class="s">${m.log.length} of ${m.base} answered. ${s}.</span></span><span class="end">${ic('chev', 16)}</span></button><button class="row" data-act="mockdiscard"><span class="mark">${ic('x', 18)}</span><span class="main-t"><span class="t">Discard this exam</span></span></button></div></div>`;
+}
+function resumeMock() {
+  const m = mockSaved();
+  if (!m) return go('today');
+  closeModal(true);
+  stopSprint();
+  S.course = m.sp.cid;
+  RD = {
+    type: 'mock',
+    id: m.sp.mode,
+    queue: m.queue,
+    i: Math.min(m.i, m.queue.length),
+    base: m.base,
+    correct: 0,
+    combo: 0,
+    best: 0,
+    xp: 0,
+    retries: 0,
+    hearts: 0,
+    hp: 0,
+    hpMax: 0,
+    boss: false,
+    test: !m.sp.hints,
+    mock: m.sp,
+    log: m.log.filter(x => m.queue[x.qi]).map(x => ({ ...x, q: m.queue[x.qi] })),
+    freeHint: !!m.sp.hints,
+    shield: false,
+    touched: {},
+    t0: m.t0,
+    before: m.before || {},
+    deadline: m.deadline
+  };
+  clearInterval(MOCKT);
+  if (RD.deadline && Date.now() >= RD.deadline) return mockEnd();
+  if (RD.i >= RD.queue.length) return mockEnd();
+  if (RD.deadline) MOCKT = setInterval(mockTick, 1000);
+  renderQ();
+}
+// Start screen for exams of an hour or more
+function mockIntro(mode, cid, exId) {
+  const sp = mockSpec(mode, cid, exId);
+  const per = sp.mins ? Math.round((sp.mins * 60) / sp.n / 6) / 10 : 0;
+  modal(`<div class="box-h"><span class="mark">${ic('trophy', 18)}</span><div><div class="t-label">${CREG[cid].name}</div><h2 class="t-title">${esc(sp.title)}</h2></div><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
+   <p style="margin:0 0 12px;color:var(--ink-2);line-height:1.55">${mode === 'final' ? finalAbout(cid) : esc(MOCK[mode][1])}</p>
+   <div class="group" style="margin-bottom:12px"><div class="row"><span class="main-t"><span class="t">Questions</span></span><span class="end num">${sp.n}</span></div><div class="row"><span class="main-t"><span class="t">Time</span></span><span class="end num">${sp.mins ? fmtMin(sp.mins * 60e3) : 'Untimed'}</span></div>${per ? `<div class="row"><span class="main-t"><span class="t">Pace</span></span><span class="end num">${per} min a question</span></div>` : ''}</div>
+   <p class="help" style="margin:0 0 12px">No hints or answers until the end. If you leave the app, the clock keeps running and you can resume from Today.</p>
+   <div class="stack"><button class="btn btn-primary btn-block" data-act="mockgo" data-id="${mode}" data-c="${cid}"${sp.exId ? ` data-e="${sp.exId}"` : ''} data-ok="1">Start the clock</button><button class="btn btn-ghost btn-block" data-act="close">Not now</button></div>`);
+}
 function mockTick() {
   if (!RD || RD.type !== 'mock' || RD.done) {
     clearInterval(MOCKT);
@@ -1083,9 +1246,7 @@ function mockTick() {
   const left = RD.deadline - Date.now();
   const el = document.getElementById('mtimer');
   if (el) {
-    const m = Math.max(0, Math.floor(left / 60e3)),
-      s = Math.max(0, Math.floor((left % 60e3) / 1e3));
-    el.textContent = `${m}:${String(s).padStart(2, '0')}`;
+    el.textContent = clockFmt(left);
     el.classList.toggle('low', left < 5 * 60e3);
   }
   if (left <= 0) {
@@ -1094,14 +1255,22 @@ function mockTick() {
     endRound();
   }
 }
+function clockFmt(ms) {
+  const t = Math.max(0, Math.floor(ms / 1e3)),
+    h = Math.floor(t / 3600),
+    m = Math.floor((t % 3600) / 60),
+    s = t % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+}
 function mockTimerHtml() {
   if (!RD || RD.type !== 'mock') return '';
   if (!RD.deadline) return `<span class="mtimer">Untimed</span>`;
   const left = RD.deadline - Date.now();
-  return `<span class="mtimer num${left < 5 * 60e3 ? ' low' : ''}" id="mtimer" aria-label="Time left">${Math.max(0, Math.floor(left / 60e3))}:${String(Math.max(0, Math.floor((left % 60e3) / 1e3))).padStart(2, '0')}</span>`;
+  return `<span class="mtimer num${left < 5 * 60e3 ? ' low' : ''}" id="mtimer" aria-label="Time left">${clockFmt(left)}</span>`;
 }
 function mockEnd() {
   clearInterval(MOCKT);
+  mockClear();
   RD.done = true;
   const sp = RD.mock,
     log = RD.log,

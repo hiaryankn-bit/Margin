@@ -650,8 +650,35 @@ document.addEventListener('click', e => {
       if (m && m.content) speakText(m.content);
       break;
     }
-    case 'mockgo':
-      startMock(id, b.dataset.c || S.course, b.dataset.e);
+    case 'mockgo': {
+      const sp = mockSpec(id, b.dataset.c || S.course, b.dataset.e);
+      if (!b.dataset.ok && sp.mins >= 60) mockIntro(id, b.dataset.c || S.course, b.dataset.e);
+      else startMock(id, b.dataset.c || S.course, b.dataset.e);
+      break;
+    }
+    case 'finals':
+      openFinals();
+      break;
+    case 'finadd':
+      finAdd(b.dataset.c);
+      break;
+    case 'findel':
+      S.exams = (S.exams || []).filter(e => e.id !== id);
+      save();
+      openFinals();
+      break;
+    case 'finmin':
+      S.finMin = Number(id) || 180;
+      save();
+      openFinals();
+      break;
+    case 'mockresume':
+      resumeMock();
+      break;
+    case 'mockdiscard':
+      mockClear();
+      go('today');
+      toast('Exam discarded');
       break;
     case 'mockfinish':
       modal(
@@ -939,4 +966,3 @@ document.addEventListener('keydown', e => {
     if (o && !o.disabled) o.click();
   }
 });
-

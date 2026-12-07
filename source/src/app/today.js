@@ -31,6 +31,8 @@ function viewToday() {
     o += `<div class="sec" style="margin-top:16px"><button class="reward pulse" data-act="openpending"><span class="seal" style="--rc:var(--rc-${top})">${ic('seal', 20)}</span><span class="main-t"><span class="t" style="font-weight:500">${S.pendingChests.length === 1 ? 'A reward is waiting' : `${S.pendingChests.length} rewards are waiting`}</span><span class="s muted" style="display:block;font-size:13px">Next: ${RAR[top].n}. Open to add to your library.</span></span>${ic('chev')}</button></div>`;
   }
   const bb = (S.blitz[C.id] || {}).best || 0;
+  o += mockResumeHtml();
+  o += finalsCardHtml();
   o += planHtml();
   {
     const up = upcoming().filter(e => daysUntil(e.date) <= 30);
@@ -77,4 +79,3 @@ function weekBars() {
   const mx = Math.max(10, ...vals);
   return `<div class="week" role="img" aria-label="Questions answered over the last 7 days">${days.map((d, i) => `<div class="d"><span class="muted num" style="font-size:11px">${vals[i] || ''}</span><div class="col ${i === 6 ? 'today' : vals[i] ? 'on' : ''}" style="height:${Math.max(3, (vals[i] / mx) * 56)}px"></div><span class="lbl">${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span></div>`).join('')}</div>`;
 }
-

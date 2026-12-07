@@ -14,6 +14,7 @@
   "questions/physx",
   "questions/examx",
   "courses/labs",
+  "questions/varietyx",
   "questions/examfmt",
   "lessons/figs",
   "lessons/lx135",
@@ -48,6 +49,7 @@
   "app/rounds",
   "app/rewards",
   "app/sprint",
+  "app/finals",
   "app/modals",
   "app/events",
   "app/boot"
@@ -62,6 +64,7 @@
   "questions/physx",
   "questions/examx",
   "courses/labs",
+  "questions/varietyx",
   "questions/examfmt"
  ]
 }

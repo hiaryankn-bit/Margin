@@ -157,6 +157,7 @@ function renderQ() {
   RD.locked = false;
   RD.hinted = false;
   RD.qt0 = Date.now();
+  if (RD.mock) mockPersist();
   const n = REG[q.nk],
     C = n.course;
   const typed = !!(S.hard && q.num);
@@ -746,4 +747,3 @@ function endRound() {
   }, 120);
   if (QUEUE.length) setTimeout(flushQueue, 700);
 }
-

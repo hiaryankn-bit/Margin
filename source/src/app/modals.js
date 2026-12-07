@@ -316,8 +316,11 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.06.4';
+const APP_VER = '2026.12.06.5';
 const WHATS_NEW = [
+  'Finals plan: add your exam dates (CHEM 120L and MATH 135 are filled in from your course pages) and get a day-by-day schedule to each exam, with a full simulation two days before, a weakest-topics drill the day before and a warm-up on the day. Open it from Today.',
+  'Full-length simulations in the real format: CHEM 120 is 60 questions in 2.5 hours, CHEM 120L and PHYS 121L are 50 in 2 hours, spread over every chapter. An exam in progress survives closing the app, and the clock keeps running.',
+  'More variety in negations, quantifiers, RSA, absolute values, units and lab graph analysis.',
   'Margin account: sign in under Settings with an email and password, and your progress syncs between your phone, Mac and the web through one database. Study offline on two devices and both sets of progress are kept, with nothing counted twice. Daily cloud backups you can restore from Settings',
   'New courses: CHEM 120L and PHYS 121L, built from your lab manuals, technique documents and exam overviews. CHEM 120L practises the five experiments, glassware, safety and significant digits, including the "pick the one statement that doesn\'t match" format from your lab exam. PHYS 121L covers uncertainty, t′, propagation, fits, residuals, linearizing and χ². Maths now displays properly everywhere: superscripts, subscripts, fractions and symbols, including LaTeX the tutor writes',
   "Questions and notes from your own LEARN courses: new exam-style questions in every course, modelled on your past tests, sample finals and quizzes (new numbers, new wording). New topics: Empirical & Molecular Formulas and Solutions & Titrations (CHEM), Rolling Motion, Angular Momentum and Static Equilibrium (PHYS), ε–δ Proofs (MATH 137) and Name That Theorem (MATH 135). Lessons have a new On your test page saying how the topic is asked and what's on your reference, data or formula sheet, and MATH 137 lessons list the mistakes from your instructors' common-errors notes",
@@ -459,4 +462,3 @@ function welcome() {
     .join('')}</div>
   <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="welcome">Start studying</button></div>`);
 }
-

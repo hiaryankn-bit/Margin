@@ -397,7 +397,16 @@ const dimStr = d => {
   return (top.join('·') || '1') + (bot.length ? '/' + (bot.length > 1 ? '(' + bot.join('·') + ')' : bot[0]) : '');
 };
 function uConvert(q) {
+  // "1 m in" with nothing after it is an unfinished conversion, not metres times inches.
+  // "5 in" on its own (a number, then in) is still five inches.
   const mm = q.match(/^(.*\S)\s+(?:in|to|->|→)\s+(\S.*)$/);
+  const dg =
+    !mm && (q.match(/^(.*\S)\s*(->|→)$/) || q.match(/^(.*\S)\s+(to)$/) || q.match(/^(.*[^\d.\s])\s+(in)$/));
+  if (dg)
+    throw new Error(
+      `Nothing after “${dg[2]}”: add the unit to convert to, like “72 km/h ${dg[2]} m/s”.` +
+        (dg[2] === 'in' ? ` To multiply by inches, write “${dg[1]} * 1 in”.` : '')
+    );
   const sp = mm ? [mm[1], mm[2]] : [q];
   // temperature special case: a single temperature value
   const tm = sp[0].match(/^\s*(-?\d+\.?\d*)\s*(°?[CFK]|degC|degF)\s*$/);

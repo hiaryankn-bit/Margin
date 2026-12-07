@@ -36,4 +36,14 @@ ok(chk(true,'d/dx sin x','pi/180 cos x')==='ok','DEG: π/180 cos x follows d/dx 
 ok(chk(true,'d/dx cos x','-pi/180 sin x')==='ok','DEG: −π/180 sin x follows d/dx cos x');
 ok(chk(true,'d/dx tan x','pi/180 sec(x)^2')==='ok','DEG: π/180 sec² x follows d/dx tan x');
 setDeg(false);
+
+// absolute value bars: nested, side by side, and unbalanced
+const env={x:-2,y:5,a:-1,b:2,c:-3};
+for(const[s,want]of[['|x|',2],['|2|x||',4],['|2 * |x||',4],['|a|b|c|',6],['||x|-1|',1],['|x-|y||',7],['| |x| - |y| |',3],['-|x-3|+|x|',-3],['2|x|',4],['sin|x|',Math.sin(2)],['|x|^2',4],['|2|x||+|3|',7],['|(|x|)|',2],['\\left|x\\right|',2],['\\left|2\\left|x\\right|\\right|',4]]){
+ let got;try{got=mxEval(mxParse(s),env)}catch(e){got='ERR '+e.message}
+ ok(Math.abs(got-want)<1e-12,`abs ${s}: got ${got}, want ${want}`);
+ // the plain text the workspace writes back must read the same way
+ if(typeof got==='number'){const pl=ctx.mxPlain(mxParse(s));let back;try{back=mxEval(mxParse(pl),env)}catch(e){back='ERR '+e.message}ok(Math.abs(back-want)<1e-12,`abs round trip ${s} -> ${pl}: ${back}`)}}
+for(const s of['|x','x|','|2|x|','||x|'])ok((()=>{try{mxParse(s);return false}catch(e){return /isn’t closed/.test(e.message)}})(),`abs ${s}: want an unclosed-bar error`);
+{const L=mxLine('d/dx |2|x||');ok(L.E&&Math.abs(mxEval(L.E,{x:-1.5})+2)<1e-9,'d/dx |2|x|| at x=-1.5 is -2')}
 console.log('mathx checked',total,'errors',fails);if(fails)process.exit(1);

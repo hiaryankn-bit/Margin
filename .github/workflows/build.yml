@@ -22,6 +22,8 @@ jobs:
         run: cd source && node tests/variety_test.js
       - name: Test the workspace math (derivatives in radians and degrees, step checks)
         run: cd source && node test_mathx.js
+      - name: Test the units tool (conversions, dimension checks, unfinished conversions)
+        run: cd source && node tests/units_test.js
       - name: Test the sync merge rules
         run: cd source && node tests/merge_test.js
       - uses: actions/setup-python@v5

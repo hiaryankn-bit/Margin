@@ -165,17 +165,53 @@ function mxTok(s) {
   return t;
 }
 
+// Each | gets a role before parsing. A bar opens when nothing before it can end a term (the start, an
+// operator, an opening bracket or bar, a function name). After a term it could close or open: |2|x|| is
+// |2·|x||, while |a|b|c| is |a|·b·|c|. Closing is tried first, and the first reading that parses wins.
 function mxParse(src) {
   const T = mxTok(mxPre(src));
-  let p = 0,
-    absD = 0;
+  const bars = [];
+  T.forEach((k, i) => k.t === '|' && bars.push(i));
+  if (!bars.length) return mxParseT(T);
+  const mustOpen = i => {
+    const q = T[i - 1];
+    return !q || ['+', '-', '*', '/', '^', '(', ',', 'f'].includes(q.t) || (q.t === '|' && q.open);
+  };
+  let firstErr = null,
+    tries = 0;
+  const pick = (j, d) => {
+    if (d > bars.length - j || tries >= 64) return null;
+    if (j === bars.length) {
+      tries++;
+      try {
+        return { e: mxParseT(T) };
+      } catch (err) {
+        firstErr = firstErr || err;
+        return null;
+      }
+    }
+    const k = T[bars[j]];
+    for (const o of mustOpen(bars[j]) || d === 0 ? [true] : [false, true]) {
+      k.open = o;
+      const r = pick(j + 1, d + (o ? 1 : -1));
+      if (r) return r;
+    }
+    return null;
+  };
+  const r = pick(0, 0);
+  if (r) return r.e;
+  throw firstErr || new Error('An absolute value bar | isn’t closed');
+}
+
+function mxParseT(T) {
+  let p = 0;
   const pk = () => T[p],
     eat = t => {
       if (!T[p] || T[p].t !== t) throw new Error(t === ')' ? 'A bracket isn’t closed' : `Expected “${t}”`);
       return T[p++];
     };
   const startsPrimary = k =>
-    k && (k.t === 'n' || k.t === 'v' || k.t === 'c' || k.t === 'f' || k.t === '(' || (k.t === '|' && absD === 0));
+    k && (k.t === 'n' || k.t === 'v' || k.t === 'c' || k.t === 'f' || k.t === '(' || (k.t === '|' && k.open));
   function expr() {
     let a = term();
     while (pk() && (pk().t === '+' || pk().t === '-')) {
@@ -236,11 +272,10 @@ function mxParse(src) {
       eat(')');
       return { k: 'p', a: e };
     }
-    if (k.t === '|') {
-      absD++;
+    if (k.t === '|' && k.open) {
       const e = expr();
-      absD--;
-      eat('|');
+      if (!T[p] || T[p].t !== '|' || T[p].open) throw new Error('An absolute value bar | isn’t closed');
+      p++;
       return { k: 'f', f: 'abs', a: e };
     }
     if (k.t === 'f') {

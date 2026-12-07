@@ -316,8 +316,9 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.07.1';
+const APP_VER = '2026.12.07.2';
 const WHATS_NEW = [
+  'Workspace reads nested absolute values: |2|x|| is |2·|x||, and an unclosed bar says so. In the units tool, “1 m in” with nothing after it asks for the unit to convert to instead of multiplying by inches.',
   'PDFs open in more places: if the PDF reader can’t load next to the app (some installed copies), Margin loads it from the web app or a CDN instead.',
   'Big files in Ask: instead of sending only the first 30,000 characters, the tutor searches the whole file and gets the passages that match your question, labelled by page.',
   'Written questions in the MATH 135, MATH 137 and PHYS 121 final simulations: after the multiple choice, answer proofs and long problems on paper under the same clock, photograph each answer, and the tutor marks it with the course rubric. The report shows written marks and a combined estimate.',

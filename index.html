@@ -32888,6 +32888,7 @@ const rewardText = r =>
 const PASS_MAX = 40,
   SRS_INT = [0, 1, 2, 4, 7, 14, 30];
 
+
 // ================= STATE =================
 const LS = 'studyrush_v2',
   LS1 = 'modrush_q8_v1';
@@ -33224,6 +33225,7 @@ function startCloudWatch() {
   setInterval(cloudPull, 60e3);
 }
 
+
 // ================= HELPERS =================
 const dayStr = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -33418,6 +33420,7 @@ function flushQueue() {
   if (f) f();
 }
 
+
 // ================= APPEARANCE / FX =================
 function applyAppearance() {
   const r = document.documentElement;
@@ -33575,6 +33578,7 @@ function emblem(size, pct, opt = {}) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Your emblem, ${STAGES[stg][1].toLowerCase()}">${inkDefs()}${pct != null ? `<circle class="ring-bg" cx="${c}" cy="${c}" r="${rr}" fill="none" stroke-width="3"/><circle class="ring-fg" cx="${c}" cy="${c}" r="${rr}" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - Math.min(1, pct))}" transform="rotate(-90 ${c} ${c})"/>` : ''}<path class="curve ${opt.draw ? 'draw' : ''}" style="--len:${cv.len}" d="${cv.d}" stroke="${ink.c}" stroke-width="${opt.sw || 1.25}"/></svg>`;
 }
 
+
 // ================= SHELL / ROUTER =================
 const VIEW = { name: 'today', main: true };
 const NAV = [
@@ -33647,6 +33651,7 @@ const fmtMin = ms => {
   if (ms > 0 && m < 1) return '&lt;1 min';
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
+
 
 // ================= TODAY =================
 function viewToday() {
@@ -33727,6 +33732,7 @@ function weekBars() {
   const mx = Math.max(10, ...vals);
   return `<div class="week" role="img" aria-label="Questions answered over the last 7 days">${days.map((d, i) => `<div class="d"><span class="muted num" style="font-size:11px">${vals[i] || ''}</span><div class="col ${i === 6 ? 'today' : vals[i] ? 'on' : ''}" style="height:${Math.max(3, (vals[i] / mx) * 56)}px"></div><span class="lbl">${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span></div>`).join('')}</div>`;
 }
+
 
 // ================= COURSES =================
 function courseTabs(C, act = 'course') {
@@ -33814,6 +33820,7 @@ function openNode(k) {
    <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="practise" data-id="${k}">Practise (6 questions)</button><button class="btn btn-secondary btn-block" data-act="${S.lessonSeen[k] ? 'lesson' : 'start'}" data-id="${k}">${ic('book', 17)} ${S.lessonSeen[k] ? 'Read the lesson' : 'Read the lesson first, then practise'}</button>${n.custom ? `<button class="btn btn-ghost btn-block" data-act="ccmore" data-id="${k}">Write more questions for this topic</button><p class="help" style="margin:0;text-align:center">${n._t && n._t._ai ? 'Drafted by the tutor from the course name.' : 'Made from your materials.'} Every answer was checked twice.</p>` : ''}</div>`);
 }
 
+
 // ================= STATS =================
 function viewStats() {
   const tot = S.stats.ans,
@@ -33858,6 +33865,7 @@ function viewStats() {
   o += `<div class="sec"><div class="sec-h"><h2 class="t-sec">Records</h2></div><div class="group">${[['Longest run of correct answers', S.stats.bestCombo], ['Rounds completed', S.stats.rounds], ['Perfect rounds', S.stats.perfects], ['Tests and exams passed', S.stats.bossWins], ['Past mistakes corrected', S.stats.fixed], ...(bestRows.length ? bestRows : [['Best sprint', 'None yet']])].map(([a, b]) => `<div class="row" style="min-height:48px"><span class="main-t"><span class="t" style="font-weight:400">${a}</span></span><span class="end num" style="color:var(--ink)">${b}</span></div>`).join('')}</div></div>`;
   return o;
 }
+
 
 // ================= LIBRARY =================
 let LIBTAB = 'ach';
@@ -33936,6 +33944,7 @@ function levelModal() {
     true
   );
 }
+
 
 // ================= LESSON =================
 let LSN = null;
@@ -34217,6 +34226,7 @@ function reviewSheet(wk) {
      })
      .join('')}</article>`);
 }
+
 
 // ================= ROUNDS =================
 let RD = null;
@@ -34967,6 +34977,7 @@ function endRound() {
   if (QUEUE.length) setTimeout(flushQueue, 700);
 }
 
+
 // ================= REWARDS =================
 function rollItem(rar) {
   const pr = {
@@ -35048,6 +35059,7 @@ function levelUp(lv, from, rewards) {
    <div class="group" style="text-align:left;margin-top:16px">${rewards.map(r => `<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">${r.txt}</span></span>${ic('check', 16, 2)}</div>`).join('')}<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">5 gems level bonus</span></span>${ic('check', 16, 2)}</div></div>
    <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="close">Continue</button></div></div>`);
 }
+
 
 // ================= SPRINT =================
 let BZ = null;
@@ -35188,6 +35200,7 @@ function sEnd() {
   }
   if (QUEUE.length) setTimeout(flushQueue, 700);
 }
+
 
 // ================= MODALS =================
 let lastFocus = null;
@@ -35650,6 +35663,7 @@ function welcome() {
     .join('')}</div>
   <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="welcome">Start studying</button></div>`);
 }
+
 
 // ================= EVENTS =================
 const RC = { C: 'var(--faint)', R: '#3D7BD9', E: '#8E5BD0', L: 'var(--gold)' };
@@ -36593,6 +36607,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
+
 // ================= BOOT =================
 try {
   navigator.storage && navigator.storage.persist && navigator.storage.persist();
@@ -36614,6 +36629,7 @@ setTimeout(() => {
 docCacheLoad();
 setTimeout(hashOpen, 400);
 addEventListener('hashchange', hashOpen);
+
 
 </script>
 <script>

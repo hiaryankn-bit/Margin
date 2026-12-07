@@ -200,24 +200,20 @@ function ccClean(d) {
   const ext = d.ext && BUILTIN_IDS.includes(d.ext) ? d.ext : null;
   const id = ext ? 'x_' + ext : /^c_[a-z0-9]{1,16}$/.test(d.id) ? d.id : null;
   if (!id) return null;
-  const worlds = (Array.isArray(d.worlds) ? d.worlds : [])
-    .slice(0, 12)
-    .map((w, wi) => ({
-      id: /^[a-z0-9]{1,12}$/.test(w && w.id) ? w.id : 'w' + wi,
-      name: ccTxt(w && w.name, 60) || `Chapter ${wi + 1}`,
-      topics: (Array.isArray(w && w.topics) ? w.topics : [])
-        .slice(0, 10)
-        .map((t, ti) => ({
-          id: /^[a-z0-9]{1,12}$/.test(t && t.id) ? t.id : 't' + ti,
-          name: ccTxt(t && t.name, 48) || `Topic ${ti + 1}`,
-          sum: ccTxt(t && t.sum, 220),
-          kw: (Array.isArray(t && t.kw) ? t.kw : []).slice(0, 8).map(k => ccTxt(k, 40)),
-          st: ['todo', 'done', 'err'].includes(t && t.st) ? t.st : 'todo',
-          err: ccTxt(t && t.err, 160),
-          lesson: ccLessonClean(t && t.lesson),
-          qs: ccQsClean(t && t.qs)
-        }))
-    }));
+  const worlds = (Array.isArray(d.worlds) ? d.worlds : []).slice(0, 12).map((w, wi) => ({
+    id: /^[a-z0-9]{1,12}$/.test(w && w.id) ? w.id : 'w' + wi,
+    name: ccTxt(w && w.name, 60) || `Chapter ${wi + 1}`,
+    topics: (Array.isArray(w && w.topics) ? w.topics : []).slice(0, 10).map((t, ti) => ({
+      id: /^[a-z0-9]{1,12}$/.test(t && t.id) ? t.id : 't' + ti,
+      name: ccTxt(t && t.name, 48) || `Topic ${ti + 1}`,
+      sum: ccTxt(t && t.sum, 220),
+      kw: (Array.isArray(t && t.kw) ? t.kw : []).slice(0, 8).map(k => ccTxt(k, 40)),
+      st: ['todo', 'done', 'err'].includes(t && t.st) ? t.st : 'todo',
+      err: ccTxt(t && t.err, 160),
+      lesson: ccLessonClean(t && t.lesson),
+      qs: ccQsClean(t && t.qs)
+    }))
+  }));
   return {
     id,
     ext,
@@ -723,18 +719,16 @@ async function ccStart(cid, mode) {
         .map((c, i) => ({
           id: 'w' + i,
           name: ccTxt(c && c.name, 60) || `Chapter ${i + 1}`,
-          topics: (Array.isArray(c && c.topics) ? c.topics : [])
-            .slice(0, 6)
-            .map((t, k) => ({
-              id: 't' + k,
-              name: ccTxt(t && t.name, 48) || `Topic ${k + 1}`,
-              sum: ccTxt(t && t.summary, 220),
-              kw: (Array.isArray(t && t.keywords) ? t.keywords : []).slice(0, 8).map(x => ccTxt(x, 40)),
-              st: 'todo',
-              err: '',
-              lesson: null,
-              qs: []
-            }))
+          topics: (Array.isArray(c && c.topics) ? c.topics : []).slice(0, 6).map((t, k) => ({
+            id: 't' + k,
+            name: ccTxt(t && t.name, 48) || `Topic ${k + 1}`,
+            sum: ccTxt(t && t.summary, 220),
+            kw: (Array.isArray(t && t.keywords) ? t.keywords : []).slice(0, 8).map(x => ccTxt(x, 40)),
+            st: 'todo',
+            err: '',
+            lesson: null,
+            qs: []
+          }))
         }))
         .filter(w => w.topics.length);
       cc[key] = d = ccClean(d);
@@ -892,6 +886,9 @@ document.addEventListener('change', e => {
     e.target.value = '';
     const cid = (document.querySelector('[data-act="ccgo"]') || {}).dataset?.id;
     if (cid) ccUpload(cid, fs);
+  } else if (e.target.id === 'wprog') {
+    const h = $('#wprogh');
+    if (h) h.innerHTML = welcomeCourses(e.target.value).html;
   } else if (e.target.id === 'ccprog') {
     S.program = e.target.value;
     save();

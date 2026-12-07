@@ -12,7 +12,7 @@ function viewToday() {
   const myM = S.mistakes.filter(m => REG[m.nk] && REG[m.nk].course.id === C.id);
   const goal = S.goal;
   const acc = h.q ? Math.round((h.c / h.q) * 100) : null;
-  let o = `<div class="hello"><div><h1 class="t-title">${greet()}, ${esc(S.name)}</h1><p class="t-sub">${fmtDate(new Date())}</p></div><button class="icon-btn mob-only" data-act="settings" aria-label="Settings">${ic('settings', 22)}</button></div>`;
+  let o = `<div class="hello"><div><h1 class="t-title">${greet()}${S.name ? `, ${esc(S.name)}` : ''}</h1><p class="t-sub">${fmtDate(new Date())}</p></div><button class="icon-btn mob-only" data-act="settings" aria-label="Settings">${ic('settings', 22)}</button></div>`;
   if (S.lastDay && S.lastDay !== dayStr() && stk > 0)
     o += `<div style="margin-top:16px" class="badge gold">${ic('flame', 14)} Study today to keep your ${stk}-day streak</div>`;
   o += `<section class="hero" aria-label="Today"><button class="emblem" data-act="level" aria-label="Level ${L.n}, ${Math.min(100, Math.round((d.xp / goal) * 100))}% of today's goal">${emblem(168, d.xp / goal, { draw: true })}</button>

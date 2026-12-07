@@ -877,9 +877,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'welcome':
-      S.v4seen = true;
-      save();
-      closeModal(true);
+      welcomeDone();
       break;
     default:
       if (

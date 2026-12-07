@@ -24,9 +24,11 @@ function shell() {
 function go(name) {
   if (name !== 'courses' && CREG[S.course] && !allNodes(S.course).length) {
     const r = myCourses().find(c => allNodes(c.id).length);
-    S.course = r ? r.id : 'm135';
+    // Only empty courses so far (a program with no built-in ones): start where they get built
+    if (r) S.course = r.id;
+    else if (name === 'today' || name === 'stats') name = 'courses';
   }
-  if (!CREG[S.course]) S.course = 'm135';
+  if (!CREG[S.course]) S.course = myCourseIds().find(id => CREG[id]) || 'm135';
   clearInterval(MOCKT);
   LSN = null;
   VIEW.name = name;
@@ -70,4 +72,3 @@ const fmtMin = ms => {
   if (ms > 0 && m < 1) return '&lt;1 min';
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
-

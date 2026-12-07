@@ -1,5 +1,5 @@
 // ================= FINALS: one countdown plan for every exam =================
-// Dates the course pages give; the rest the student types in (the exam schedule needs a login).
+// Fall 2026 dates the course pages give (check Quest: sections can differ); the rest the student types in (the exam schedule needs a login).
 const KNOWN_FINALS = {
   chlab: { date: '2026-12-16', time: '12:30', title: 'CHEM 120L lab exam' },
   m135: { date: '2026-12-17', time: '16:00', title: 'MATH 135 final' }
@@ -170,7 +170,7 @@ function viewFinals() {
        <span class="fbtns"><button class="btn btn-secondary btn-sm" data-act="mockgo" data-id="final" data-c="${c.id}" data-e="${e.id}">Simulate</button><button class="btn btn-ghost btn-sm" data-act="mockgo" data-id="weak" data-c="${c.id}">Weakest topics</button><button class="btn btn-ghost btn-sm" data-act="guide" data-id="${e.id}">Study guide</button></span></span><button class="icon-btn" data-act="findel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ic('x', 16)}</button></div>`;
     } else {
       const K = KNOWN_FINALS[c.id];
-      o += `<div class="row frow"><span class="mark">${ic('clock', 18)}</span><span class="main-t"><span class="t">${esc(finTitle(c.id))}</span><span class="s">${K ? `From your course page: ${exDate(K.date)}, ${fmtTime(K.time)}` : 'Date not set. It’s on the Final Examination Schedule in Quest'}</span>
+      o += `<div class="row frow"><span class="mark">${ic('clock', 18)}</span><span class="main-t"><span class="t">${esc(finTitle(c.id))}</span><span class="s">${K ? `From the Fall 2026 course page: ${exDate(K.date)}, ${fmtTime(K.time)}. Check yours in Quest` : 'Date not set. It’s on the Final Examination Schedule in Quest'}</span>
        <span class="fform"><input class="textin" type="date" id="fd-${c.id}" value="${K ? K.date : ''}" aria-label="${esc(finTitle(c.id))} date"><input class="textin" type="time" id="ft-${c.id}" value="${K ? K.time : ''}" aria-label="${esc(finTitle(c.id))} start time"><button class="btn btn-primary btn-sm" data-act="finadd" data-c="${c.id}">Add</button></span></span></div>`;
     }
   }

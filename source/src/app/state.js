@@ -44,7 +44,7 @@ const DEF = () => ({
   own: { graphite: 1, paper: 1 },
   ink: 'graphite',
   appearance: 'paper',
-  name: 'Aryan',
+  name: '',
   goal: 60,
   passLv: 1,
   pendingChests: [],

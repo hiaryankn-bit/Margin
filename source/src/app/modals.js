@@ -316,8 +316,9 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.07.2';
+const APP_VER = '2026.12.07.3';
 const WHATS_NEW = [
+  'New users set their own name and program on first launch, and start with that program’s first-term courses. Change both any time in Settings.',
   'Workspace reads nested absolute values: |2|x|| is |2·|x||, and an unclosed bar says so. In the units tool, “1 m in” with nothing after it asks for the unit to convert to instead of multiplying by inches.',
   'PDFs open in more places: if the PDF reader can’t load next to the app (some installed copies), Margin loads it from the web app or a CDN instead.',
   'Big files in Ask: instead of sending only the first 30,000 characters, the tutor searches the whole file and gets the passages that match your question, labelled by page.',
@@ -446,23 +447,51 @@ function settings(confirmReset) {
     });
 }
 function welcome() {
-  modal(`<div style="display:flex;justify-content:center;margin:4px 0 12px">${emblem(120, null, { draw: true })}</div><h2 class="t-title" style="text-align:center">A calmer way to practise</h2>
-  <p style="text-align:center;color:var(--ink-2);line-height:1.6;margin:10px 0 0">${S.xp || Object.keys(S.stars || {}).length ? 'Your four courses, your history and your collection are all still here.' : 'Your four courses are ready. Already studying in the Claude version? Settings, Move progress brings it here.'} The emblem above is yours: it\'s drawn in the ink you choose and grows more intricate as you level up.</p>
-  <div class="group" style="margin-top:20px">${[
-    ['today', 'Today', "Your daily goal, what to study next and what's due"],
-    ['stats', 'Statistics', 'Activity, accuracy and mastery over time'],
-    [
-      'focus',
-      'Focus mode',
-      matchMedia('(pointer:coarse)').matches
-        ? 'Tap the focus button in a round to hide everything but the question'
-        : 'Press F in a round to hide everything but the question'
-    ]
-  ]
-    .map(
-      ([i, t, d]) =>
-        `<div class="row"><span class="mark">${ic(i, 18)}</span><span class="main-t"><span class="t">${t}</span><span class="s">${d}</span></span></div>`
-    )
-    .join('')}</div>
-  <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="welcome">Start studying</button></div>`);
+  const back = S.xp || Object.keys(S.stars || {}).length;
+  modal(`<div style="display:flex;justify-content:center;margin:4px 0 12px">${emblem(96, null, { draw: true })}</div><h2 class="t-title" style="text-align:center">Welcome to Margin</h2>
+  <p style="text-align:center;color:var(--ink-2);line-height:1.6;margin:8px 0 16px">${back ? 'Your progress is all still here. ' : ''}Tell Margin who you are and what you’re taking. You can change both later in Settings.</p>
+  <label class="field" style="display:block"><span class="lbl">Your first name</span><input class="textin" id="wname" maxlength="40" autocomplete="given-name" value="${esc(S.name || '')}" placeholder="What should Margin call you?" style="margin-top:6px"></label>
+  <label class="field" style="display:block"><span class="lbl">Program</span><select class="textin" id="wprog" style="margin-top:6px"><option value="">Skip for now</option>${PROGRAMS.map(p => `<option value="${p.id}"${p.id === S.program ? ' selected' : ''}>${esc(p.name)} (${esc(p.fac)})</option>`).join('')}<option value="other"${S.program === 'other' ? ' selected' : ''}>Something else</option></select></label>
+  <div id="wprogh" class="help" style="margin:-4px 0 14px">${welcomeCourses(S.program).html}</div>
+  <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="welcome">Start studying</button><button class="btn btn-ghost btn-block" data-act="sbacct">I already use Margin: sign in to sync</button></div>`);
+}
+// Courses a program starts with: its first term, plus the labs that go with built-in CHEM 120 / PHYS 121
+function welcomeCourses(pid) {
+  const prog = PROGRAMS.find(p => p.id === pid);
+  if (!prog)
+    return {
+      codes: null,
+      html:
+        pid === 'other'
+          ? 'You’ll start with the built-in courses. Add your own from Settings, Program and courses.'
+          : 'Without a program you start with the built-in courses: MATH 135, MATH 137, CHEM 120, PHYS 121 and their labs.'
+    };
+  const codes = prog.terms[0][1].slice();
+  if (codes.includes('CHEM 120')) codes.push('CHEM 120L');
+  if (codes.includes('PHYS 121')) codes.push('PHYS 121L');
+  const tag = c => (CATALOG[c] && CATALOG[c].b ? `<b>${esc(c)}</b>` : esc(c));
+  const built = codes.filter(c => CATALOG[c] && CATALOG[c].b).length;
+  return {
+    codes,
+    html: `Adds your ${esc(prog.terms[0][0])} courses: ${codes.map(tag).join(', ')}. ${built ? `Bold ones have lessons and questions ready.` : ''} ${built < codes.length ? 'The others start empty: build them from your notes with the course builder.' : ''} Remove any you don’t take in Settings.`
+  };
+}
+function welcomeDone() {
+  const nm = ($('#wname') || {}).value || '';
+  S.name = nm.replace(/[<>]/g, '').trim().slice(0, 40);
+  const pid = ($('#wprog') || {}).value || '';
+  S.program = pid;
+  const { codes } = welcomeCourses(pid);
+  if (codes) {
+    const ids = codes.map(c => ccAddCourse(c, CATALOG[c] && CATALOG[c].t, pid)).filter(Boolean);
+    if (ids.length) {
+      S.myCourses = [...new Set(ids)];
+      const ready = S.myCourses.find(id => CREG[id] && allNodes(id).length);
+      S.course = ready || S.myCourses[0];
+    }
+  }
+  S.v4seen = true;
+  save();
+  closeModal(true);
+  go('today');
 }

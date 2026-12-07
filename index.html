@@ -22409,7 +22409,10 @@ async function pdfPages(file, onProg) {
   try {
     lib = await rdLib();
   } catch (e) {
-    throw new Error('PDFs can\u2019t be read in this copy of Margin. Use a .txt or .md file, or a photo of the page.');
+    console.warn('pdf.js failed to load', e.why || e);
+    throw new Error(
+      `PDFs can\u2019t be read in this copy of Margin (${String(e.message || e).slice(0, 80)}). Open Margin at hiaryankn-bit.github.io/Margin, or use a .txt file or a photo of the page.`
+    );
   }
   const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
   const pages = [];
@@ -29678,12 +29681,51 @@ function rdState(id) {
   }
   return (S.reader[id] = { page: 1, hl: [] });
 }
+// pdf.js ships next to the page, but some copies (an installed app, a saved file) can't load it from there.
+// Try, in order: next to the page, the same files as an in-memory module, the published web app, then a CDN.
+const PDFJS_V = '4.10.38';
+const PDFJS_SRC = [
+  () => new URL('lib/', document.baseURI || location.href).href,
+  () => 'blob',
+  () => 'https://hiaryankn-bit.github.io/Margin/lib/',
+  () => `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_V}/`
+];
+const inTime = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timed out')), ms))]);
 async function rdLib() {
   if (RDR.lib) return RDR.lib;
-  const lib = await import(new URL('lib/pdf.min.mjs', location.href).href);
-  lib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.mjs', location.href).href;
-  RDR.lib = lib;
-  return lib;
+  if (RDR.libP) return RDR.libP;
+  RDR.libP = rdLibLoad().finally(() => (RDR.libP = null));
+  return RDR.libP;
+}
+async function rdLibLoad() {
+  const why = [];
+  for (const src of PDFJS_SRC) {
+    try {
+      let base = src(),
+        lib;
+      if (base === 'blob') {
+        base = new URL('lib/', document.baseURI || location.href).href;
+        const get = async f => {
+          const r = await fetch(base + f);
+          if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
+          return URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }));
+        };
+        lib = await inTime(import(await inTime(get('pdf.min.mjs'), 8000)), 8000);
+        lib.GlobalWorkerOptions.workerSrc = await inTime(get('pdf.worker.min.mjs'), 8000);
+      } else {
+        lib = await inTime(import(base + 'pdf.min.mjs'), 8000);
+        lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+      }
+      if (typeof lib.getDocument !== 'function') throw new Error('not pdf.js');
+      RDR.lib = lib;
+      return lib;
+    } catch (e) {
+      why.push(String((e && e.message) || e).slice(0, 120));
+    }
+  }
+  const err = new Error(why[0] || 'pdf.js unavailable');
+  err.why = why;
+  throw err;
 }
 const isPdf = f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
 
@@ -36979,8 +37021,9 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.06.7';
+const APP_VER = '2026.12.07.1';
 const WHATS_NEW = [
+  'PDFs open in more places: if the PDF reader can’t load next to the app (some installed copies), Margin loads it from the web app or a CDN instead.',
   'Big files in Ask: instead of sending only the first 30,000 characters, the tutor searches the whole file and gets the passages that match your question, labelled by page.',
   'Written questions in the MATH 135, MATH 137 and PHYS 121 final simulations: after the multiple choice, answer proofs and long problems on paper under the same clock, photograph each answer, and the tutor marks it with the course rubric. The report shows written marks and a combined estimate.',
   'Finals plan: add your exam dates (CHEM 120L and MATH 135 are filled in from your course pages) and get a day-by-day schedule to each exam, with a full simulation two days before, a weakest-topics drill the day before and a warm-up on the day. Open it from Today.',

@@ -59,7 +59,7 @@ function viewToday() {
       if (!Q) return '';
       const v = Math.min(Q.get(d), Q.goal),
         done = d.claimed[k];
-      return `<div class="row"><span class="mark" style="${done ? 'background:var(--good-soft);color:var(--good)' : ''}">${done ? ic('check', 18, 2) : `<span class="num" style="font-family:Geist;font-size:13px">${v}/${Q.goal}</span>`}</span><span class="main-t"><span class="t">${Q.t}</span><span class="bar" style="margin-top:8px;max-width:260px"><i style="width:${(v / Q.goal) * 100}%"></i></span></span><span class="end">${ic('gem', 14)}<span class="num">5</span></span></div>`;
+      return `<div class="row"><span class="mark" style="${done ? 'background:var(--good-soft);color:var(--good)' : ''}">${done ? ic('check', 18, 2) : `<span class="num" style="font-family:var(--font-sans);font-size:13px">${v}/${Q.goal}</span>`}</span><span class="main-t"><span class="t">${Q.t}</span><span class="bar" style="margin-top:8px;max-width:260px"><i style="width:${(v / Q.goal) * 100}%"></i></span></span><span class="end">${ic('gem', 14)}<span class="num">5</span></span></div>`;
     })
     .join('')}</div>
    <p class="t-label" style="margin:10px 2px 0">${d.bonus ? 'All goals complete for today.' : 'Complete all three for an Epic reward.'}</p></div>`;

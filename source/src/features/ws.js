@@ -254,7 +254,7 @@ async function wsTex() {
     toast('LaTeX copied', 'check');
   } catch (e) {
     modal(
-      `<div class="box-h"><h2 class="t-title">LaTeX</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div><textarea class="textin" style="height:160px;font-family:ui-monospace,Menlo,monospace" readonly>${esc(t)}</textarea>`
+      `<div class="box-h"><h2 class="t-title">LaTeX</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div><textarea class="textin" style="height:160px;font-family:var(--font-mono)" readonly>${esc(t)}</textarea>`
     );
   }
 }

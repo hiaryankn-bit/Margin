@@ -4,12 +4,8 @@ os.chdir(BASE)
 files=json.load(open('modules.json'))['modules']
 sh=open('shell4.html').read()
 V=time.strftime('%Y%m%d%H%M')
-G=[('Regular',400),('Medium',500),('SemiBold',600),('Bold',700)]
-LAT='U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
-GRK='U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF'
-ff=''.join(f"@font-face{{font-family:'Geist';font-style:normal;font-weight:{w};font-display:swap;src:url(fonts/Geist-{n}.woff2) format('woff2')}}\n" for n,w in G)
-for sub,rng,vs in [('latin',LAT,[(400,'normal'),(400,'italic'),(500,'normal'),(500,'italic'),(600,'normal')]),('greek',GRK,[(400,'normal'),(500,'normal')])]:
-    for w,st in vs: ff+=f"@font-face{{font-family:'STIX Two Text';font-style:{st};font-weight:{w};font-display:swap;src:url(fonts/stix-two-text-{sub}-{w}-{st}.woff2) format('woff2');unicode-range:{rng}}}\n"
+from fonts import font_css,preload_tags
+ff=font_css()
 head='''<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +16,8 @@ head='''<meta name="viewport" content="width=device-width, initial-scale=1, view
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<title>Margin</title>'''
+<title>Margin</title>
+'''+preload_tags()
 h=sh
 h=h.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',head,1)
 h=re.sub(r'<title>[^<]*</title>\n?','',h.replace(head,'@@HEAD@@'),count=1).replace('@@HEAD@@',head)

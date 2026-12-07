@@ -411,7 +411,8 @@ const TX_TRIG = /\\[A-Za-z(\[]|\$[^$]|[A-Za-z0-9)\]}′'αβγθπωμλσφ]\^[
 function texText(t) {
   if (!TX_TRIG.test(t)) return null;
   // Delimiters: keep money like "$20 and $30" untouched
-  const mm = a => a.replace(/(^|[\w)}\]\s])-(?=[\s\w(\\{])/g, '$1−').replace(/([A-Za-z)])'/g, '$1′');
+  const mm = a => '\u0002' + mm0(a) + '\u0003';
+  const mm0 = a => a.replace(/(^|[\w)}\]\s])-(?=[\s\w(\\{])/g, '$1−').replace(/([A-Za-z)])'/g, '$1′');
   let s = t
     .replace(/\$\$([\s\S]+?)\$\$/g, (m, a) => mm(a))
     .replace(/\\\[([\s\S]+?)\\\]/g, (m, a) => mm(a))
@@ -428,7 +429,7 @@ function texText(t) {
     .replace(/([A-Za-z)}])_([A-Za-z])(?=[A-Za-z])/g, '$1\u0000$2')
     .replace(/([A-Za-z)}])_(\d+)(?=[A-Za-z])/g, '$1\u0000$2');
   const h = txParse(s, { i: 0 })
-    .replace(/\u0000/g, '_')
+    .replace(/\u0000/g, '_').replace(/\u0002/g, '<span class="tx">').replace(/\u0003/g, '</span>')
     .replace(/\u0001/g, '^');
   return h === txEsc(t) ? null : h;
 }

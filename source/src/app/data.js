@@ -30,6 +30,13 @@ for (const c of COURSES) {
 }
 const allNodes = cid => CREG[cid].worlds.flatMap(w => w.nodes);
 const MARKS = {
+  m137_epsd: 'δ',
+  m135_thm: '∴',
+  chem_empf: 'CₓHᵧ',
+  chem_soln: 'cV',
+  phys_roll: 'ωR',
+  phys_angmom: 'L⃗',
+  phys_equil: 'Στ',
   chlab_safety: '🥽',
   chlab_glass: 'TD',
   chlab_sig: 's.f.',

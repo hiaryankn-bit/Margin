@@ -986,19 +986,19 @@ const FINALS = {
     n: 20,
     mins: 60,
     about:
-      'The real final is 150 minutes for 50 points: true/false, multiple choice and written proofs. This covers the true/false and multiple-choice part at about real pace. Practise proofs on paper too.'
+      'Like the real final: 150 minutes in total. True/false and multiple choice first, then 4 written proofs on paper. At the end you photograph each answer and the tutor marks it with the MATH 135 rubric.'
   },
   m137: {
     n: 24,
     mins: 70,
     about:
-      'The real final is 2.5 hours for 90 points: multiple choice, true/false and written solutions. This covers the multiple-choice, true/false and short-answer part at about real pace. Practise written solutions on paper too.'
+      'Like the real final: 2.5 hours in total. Multiple choice, true/false and short answers first, then 4 written solutions on paper. At the end you photograph each answer and the tutor marks it with the MATH 137 rubric.'
   },
   phys: {
     n: 20,
     mins: 60,
     about:
-      'Real PHYS 121 tests are multiple choice plus long-answer problems. This is the multiple-choice part, at about 3 minutes a question. Practise long-answer problems on paper too.'
+      'Like PHYS 121 tests: multiple choice, then 2 long-answer problems on paper, 2 hours in total. The final’s exact length isn’t on LEARN, so this is an estimate. At the end you photograph each answer and the tutor marks it with the PHYS 121 rubric.'
   }
 };
 const finalAbout = cid => (FINALS[cid] ? FINALS[cid].about : MOCK.final[1]);
@@ -1052,6 +1052,8 @@ function mockSpec(mode, cid, exId) {
     const F = FINALS[cid];
     n = F ? F.n : 25;
     mins = F ? F.mins : 60;
+    var wq = typeof pickWritten === 'function' ? pickWritten(cid) : null;
+    if (wq) mins += WSPEC[cid].mins;
     const ex = exId ? (S.exams || []).find(e => e.id === exId) : null;
     if (ex) {
       title = `${ex.title}: simulation`;
@@ -1070,7 +1072,7 @@ function mockSpec(mode, cid, exId) {
     n = 10;
     mins = 25;
   }
-  return { mode, cid, pool, n, mins, title, exId, hints: mode === 'practice' };
+  return { mode, cid, pool, n, mins, title, exId, hints: mode === 'practice', wq: wq || null };
 }
 function mockModal(cid) {
   cid = cid || S.course;
@@ -1154,6 +1156,7 @@ function mockPersist() {
         base: RD.base,
         t0: RD.t0,
         deadline: RD.deadline,
+        wstage: RD.wstage || null,
         before: RD.before,
         log: RD.log.map(x => ({ qi: RD.queue.indexOf(x.q), key: x.key, ok: x.ok, typed: x.typed, ms: x.ms })),
         at: Date.now()
@@ -1220,22 +1223,23 @@ function resumeMock() {
     touched: {},
     t0: m.t0,
     before: m.before || {},
-    deadline: m.deadline
+    deadline: m.deadline,
+    wstage: m.wstage || undefined
   };
   clearInterval(MOCKT);
   if (RD.deadline && Date.now() >= RD.deadline) return mockEnd();
-  if (RD.i >= RD.queue.length) return mockEnd();
   if (RD.deadline) MOCKT = setInterval(mockTick, 1000);
+  if (RD.i >= RD.queue.length) return mockEnd();
   renderQ();
 }
 // Start screen for exams of an hour or more
 function mockIntro(mode, cid, exId) {
   const sp = mockSpec(mode, cid, exId);
-  const per = sp.mins ? Math.round((sp.mins * 60) / sp.n / 6) / 10 : 0;
+  const per = sp.mins && !sp.wq ? Math.round((sp.mins * 60) / sp.n / 6) / 10 : 0;
   modal(`<div class="box-h"><span class="mark">${ic('trophy', 18)}</span><div><div class="t-label">${CREG[cid].name}</div><h2 class="t-title">${esc(sp.title)}</h2></div><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
    <p style="margin:0 0 12px;color:var(--ink-2);line-height:1.55">${mode === 'final' ? finalAbout(cid) : esc(MOCK[mode][1])}</p>
-   <div class="group" style="margin-bottom:12px"><div class="row"><span class="main-t"><span class="t">Questions</span></span><span class="end num">${sp.n}</span></div><div class="row"><span class="main-t"><span class="t">Time</span></span><span class="end num">${sp.mins ? fmtMin(sp.mins * 60e3) : 'Untimed'}</span></div>${per ? `<div class="row"><span class="main-t"><span class="t">Pace</span></span><span class="end num">${per} min a question</span></div>` : ''}</div>
-   <p class="help" style="margin:0 0 12px">No hints or answers until the end. If you leave the app, the clock keeps running and you can resume from Today.</p>
+   <div class="group" style="margin-bottom:12px"><div class="row"><span class="main-t"><span class="t">${sp.wq ? 'Multiple choice and true/false' : 'Questions'}</span></span><span class="end num">${sp.n}</span></div>${sp.wq ? `<div class="row"><span class="main-t"><span class="t">Written, on paper</span></span><span class="end num">${sp.wq.length}</span></div>` : ''}<div class="row"><span class="main-t"><span class="t">Time</span></span><span class="end num">${sp.mins ? fmtMin(sp.mins * 60e3) : 'Untimed'}</span></div>${per ? `<div class="row"><span class="main-t"><span class="t">Pace</span></span><span class="end num">${per} min a question</span></div>` : ''}</div>
+   ${sp.wq ? '<p class="help" style="margin:0 0 8px">Have paper, a pen and your phone camera ready.</p>' : ''}<p class="help" style="margin:0 0 12px">No hints or answers until the end. If you leave the app, the clock keeps running and you can resume from Today.</p>
    <div class="stack"><button class="btn btn-primary btn-block" data-act="mockgo" data-id="${mode}" data-c="${cid}"${sp.exId ? ` data-e="${sp.exId}"` : ''} data-ok="1">Start the clock</button><button class="btn btn-ghost btn-block" data-act="close">Not now</button></div>`);
 }
 function mockTick() {
@@ -1269,6 +1273,7 @@ function mockTimerHtml() {
   return `<span class="mtimer num${left < 5 * 60e3 ? ' low' : ''}" id="mtimer" aria-label="Time left">${clockFmt(left)}</span>`;
 }
 function mockEnd() {
+  if (RD.mock.wq && !RD.wdone && writtenStage()) return;
   clearInterval(MOCKT);
   mockClear();
   RD.done = true;
@@ -1332,6 +1337,7 @@ function mockEnd() {
       : opt(q, q.answer);
   let o = `<div class="qtop"><div class="qtop-in"><button class="icon-btn" data-act="home" aria-label="Close">${ic('x')}</button><span class="t-label" style="flex:1">${esc(sp.title)} report</span></div></div><article class="read mrep">
   <div class="result-h"><h1 class="t-title">${pct >= 80 ? 'Strong result' : pct >= 60 ? 'Solid, with gaps' : 'Plenty to work on'}</h1><p class="t-sub">${CREG[sp.cid].name} · ${MOCK[sp.mode][0]} · ${fmtMin(ms)}${sp.mins ? ` of ${sp.mins} min` : ''}</p><div class="score num">${c}<small> / ${n}</small></div><p class="t-sub">${pct}%${unans ? ` · ${unans} unanswered` : ''}</p></div>
+  ${writtenReportHtml(pct)}
   <section class="rs"><h2 class="rs-h"><span class="rs-n">By topic</span></h2><div class="ttab">${tops.map(t => `<button class="tr" data-act="topic" data-id="${t.k}"><span class="tn">${REG[t.k].name}</span><span class="num">${t.c}/${t.n}</span><span class="num">${Math.round(t.ms / t.n / 1000)} s</span><span class="num">${mastery(t.k)}%</span></button>`).join('')}</div><p class="t-sub" style="font-size:12px">Right · average time · mastery now (an estimate, updated with this exam).</p></section>
   <section class="rs"><h2 class="rs-h"><span class="rs-n">Time</span></h2><p>You averaged <b>${avg} s</b> per question${per ? `; the pace for this exam is about <b>${per} s</b>` : ''}. ${per && avg > per * 1.15 ? 'You were behind pace: practise the slow topics below until they feel routine.' : per ? 'Your pace was fine.' : ''}</p>${slow.length ? `<ul class="gl">${slow.map(x => `<li>${Math.round(x.ms / 1000)} s on ${REG[x.q.nk].name}${x.ok ? '' : ' (and missed)'}</li>`).join('')}</ul>` : ''}</section>
   <section class="rs"><h2 class="rs-h"><span class="rs-n">What to work on</span></h2>${

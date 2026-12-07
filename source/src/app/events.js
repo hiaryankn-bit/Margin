@@ -672,6 +672,22 @@ document.addEventListener('click', e => {
       save();
       openFinals();
       break;
+    case 'wdone':
+      RD.wstage = 'photo';
+      writtenStage();
+      break;
+    case 'wskip':
+      RD.wdone = true;
+      mockEnd();
+      break;
+    case 'wmark':
+      b.disabled = true;
+      wMark();
+      break;
+    case 'wrm':
+      (RD.wimgs[id] || []).splice(Number(b.dataset.j), 1);
+      focusView(writtenHtml());
+      break;
     case 'mockresume':
       resumeMock();
       break;

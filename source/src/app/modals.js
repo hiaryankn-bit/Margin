@@ -316,8 +316,9 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.06.5';
+const APP_VER = '2026.12.06.6';
 const WHATS_NEW = [
+  'Written questions in the MATH 135, MATH 137 and PHYS 121 final simulations: after the multiple choice, answer proofs and long problems on paper under the same clock, photograph each answer, and the tutor marks it with the course rubric. The report shows written marks and a combined estimate.',
   'Finals plan: add your exam dates (CHEM 120L and MATH 135 are filled in from your course pages) and get a day-by-day schedule to each exam, with a full simulation two days before, a weakest-topics drill the day before and a warm-up on the day. Open it from Today.',
   'Full-length simulations in the real format: CHEM 120 is 60 questions in 2.5 hours, CHEM 120L and PHYS 121L are 50 in 2 hours, spread over every chapter. An exam in progress survives closing the app, and the clock keeps running.',
   'More variety in negations, quantifiers, RSA, absolute values, units and lab graph analysis.',

@@ -35,6 +35,7 @@
   "features/custom",
   "features/starmap",
   "features/learn",
+  "features/written",
   "sync/sbsync",
   "app/data",
   "app/state",

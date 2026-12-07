@@ -122,12 +122,51 @@ function rdState(id) {
   }
   return (S.reader[id] = { page: 1, hl: [] });
 }
+// pdf.js ships next to the page, but some copies (an installed app, a saved file) can't load it from there.
+// Try, in order: next to the page, the same files as an in-memory module, the published web app, then a CDN.
+const PDFJS_V = '4.10.38';
+const PDFJS_SRC = [
+  () => new URL('lib/', document.baseURI || location.href).href,
+  () => 'blob',
+  () => 'https://hiaryankn-bit.github.io/Margin/lib/',
+  () => `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_V}/`
+];
+const inTime = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timed out')), ms))]);
 async function rdLib() {
   if (RDR.lib) return RDR.lib;
-  const lib = await import(new URL('lib/pdf.min.mjs', location.href).href);
-  lib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.mjs', location.href).href;
-  RDR.lib = lib;
-  return lib;
+  if (RDR.libP) return RDR.libP;
+  RDR.libP = rdLibLoad().finally(() => (RDR.libP = null));
+  return RDR.libP;
+}
+async function rdLibLoad() {
+  const why = [];
+  for (const src of PDFJS_SRC) {
+    try {
+      let base = src(),
+        lib;
+      if (base === 'blob') {
+        base = new URL('lib/', document.baseURI || location.href).href;
+        const get = async f => {
+          const r = await fetch(base + f);
+          if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
+          return URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }));
+        };
+        lib = await inTime(import(await inTime(get('pdf.min.mjs'), 8000)), 8000);
+        lib.GlobalWorkerOptions.workerSrc = await inTime(get('pdf.worker.min.mjs'), 8000);
+      } else {
+        lib = await inTime(import(base + 'pdf.min.mjs'), 8000);
+        lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+      }
+      if (typeof lib.getDocument !== 'function') throw new Error('not pdf.js');
+      RDR.lib = lib;
+      return lib;
+    } catch (e) {
+      why.push(String((e && e.message) || e).slice(0, 120));
+    }
+  }
+  const err = new Error(why[0] || 'pdf.js unavailable');
+  err.why = why;
+  throw err;
 }
 const isPdf = f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
 

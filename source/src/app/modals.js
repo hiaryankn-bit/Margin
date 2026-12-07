@@ -316,8 +316,9 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.06.7';
+const APP_VER = '2026.12.07.1';
 const WHATS_NEW = [
+  'PDFs open in more places: if the PDF reader can’t load next to the app (some installed copies), Margin loads it from the web app or a CDN instead.',
   'Big files in Ask: instead of sending only the first 30,000 characters, the tutor searches the whole file and gets the passages that match your question, labelled by page.',
   'Written questions in the MATH 135, MATH 137 and PHYS 121 final simulations: after the multiple choice, answer proofs and long problems on paper under the same clock, photograph each answer, and the tutor marks it with the course rubric. The report shows written marks and a combined estimate.',
   'Finals plan: add your exam dates (CHEM 120L and MATH 135 are filled in from your course pages) and get a day-by-day schedule to each exam, with a full simulation two days before, a weakest-topics drill the day before and a warm-up on the day. Open it from Today.',

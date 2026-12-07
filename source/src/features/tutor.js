@@ -222,7 +222,10 @@ async function pdfPages(file, onProg) {
   try {
     lib = await rdLib();
   } catch (e) {
-    throw new Error('PDFs can\u2019t be read in this copy of Margin. Use a .txt or .md file, or a photo of the page.');
+    console.warn('pdf.js failed to load', e.why || e);
+    throw new Error(
+      `PDFs can\u2019t be read in this copy of Margin (${String(e.message || e).slice(0, 80)}). Open Margin at hiaryankn-bit.github.io/Margin, or use a .txt file or a photo of the page.`
+    );
   }
   const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
   const pages = [];

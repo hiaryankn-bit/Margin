@@ -636,12 +636,53 @@ async function prepDoc(f, a) {
         : 'This file is empty.'
     );
   a.cut = txt.length > TXT_CAP;
+  a.full = txt;
   a.text = txt.slice(0, TXT_CAP);
   a.total = txt.length;
   a.pages = pages.length;
   a.info =
     (a.kind === 'pdf' ? `PDF · ${pages.length} page${pages.length > 1 ? 's' : ''}` : 'Text file') +
-    (a.cut ? ` · only the first ${nf(TXT_CAP)} of ${nf(txt.length)} characters are sent` : '');
+    (a.cut ? ' · large file: the whole thing is searched, and the parts that match your question are sent' : '');
+}
+// A file too big to send whole: search all of it and send the passages that match the question,
+// plus the opening (title, contents), in page order and labelled by page.
+function docPick(a, q, budget) {
+  const full = a.full || a.text || '';
+  if (full.length <= budget) return { t: full, part: false };
+  if (!a.ix) {
+    const ch = [];
+    const parts = full.split(/\[page (\d+)\]\n?/);
+    if (parts.length > 1) {
+      for (let i = 1; i < parts.length; i += 2)
+        for (const c of chunkText(parts[i + 1] || '')) ch.push({ title: `page ${parts[i]}`, text: c });
+    } else chunkText(full).forEach(c => ch.push({ title: '', text: c }));
+    ch.forEach((c, i) => (c.i = i));
+    a.ix = mkIndex(ch);
+  }
+  const C = a.ix.chunks;
+  const picked = new Set();
+  let used = 0;
+  const take = c => {
+    if (!c || picked.has(c)) return;
+    const L = c.text.length + 16;
+    if (used + L > budget) return;
+    picked.add(c);
+    used += L;
+  };
+  C.slice(0, 2).forEach(take);
+  search(a.ix, q, 80).forEach(take);
+  // Few matches (a broad question like "summarise this"): spread the rest evenly over the file
+  if (used < budget * 0.6) {
+    const step = Math.max(1, Math.floor(C.length / Math.max(1, Math.floor((budget - used) / 1200))));
+    for (let i = 0; i < C.length && used < budget * 0.95; i += step) take(C[i]);
+  }
+  const out = [...picked].sort((x, y) => x.i - y.i);
+  return {
+    t: out.map(c => (c.title ? `[${c.title}] ` : '') + c.text).join('\n\n'),
+    part: true,
+    n: out.length,
+    of: C.length
+  };
 }
 function addFiles(files) {
   for (const f of files) {
@@ -918,10 +959,9 @@ async function askSend(text, show) {
   let room = TXT_TOTAL;
   const fileBlock = docs
     .map(a => {
-      const t = a.text.slice(0, Math.max(0, room));
-      room -= t.length;
-      const cut = a.cut || t.length < a.text.length;
-      return `ATTACHED FILE: ${a.name}${cut ? ` (only the first ${nf(t.length)} of ${nf(a.total)} characters)` : ''}\n${t}`;
+      const P = docPick(a, q, Math.max(0, Math.floor(room / Math.max(1, docs.length))));
+      room -= P.t.length;
+      return `ATTACHED FILE: ${a.name}${P.part ? ` (${nf(a.total)} characters, ${a.pages || 1} page${a.pages > 1 ? 's' : ''}; it was searched and these ${P.n} passages best match the question, in page order. Say so if the answer might be in a part that isn't shown.)` : ''}\n${P.t}`;
     })
     .join('\n\n');
   const content =
@@ -1336,7 +1376,7 @@ async function gradeSend() {
         ...search(lessonIndex(), qText, 3).filter(h => !h.k || h.k.startsWith(g.course + '_'))
       ]
     : [];
-  const fileBlock = docs.map(a => `ATTACHED FILE: ${a.name}\n${a.text.slice(0, 20000)}`).join('\n\n');
+  const fileBlock = docs.map(a => `ATTACHED FILE: ${a.name}\n${docPick(a, qText || a.name, 20000).t}`).join('\n\n');
   const content = `${hits.length ? `COURSE MATERIAL\n${ctxBlock(hits)}\n\n` : ''}QUESTION: ${qText || '(shown in the photo)'}\nOUT OF: ${g.outOf || '(choose a sensible total)'}\n${imgs.length ? `(${imgs.length} photo${imgs.length > 1 ? 's' : ''} of the student's work attached.)` : ''}${fileBlock ? '\n\n' + fileBlock : ''}\n\nMark this work now, in the required format.`;
   const messages = [
     { role: 'user', content, imgs: imgs.map(a => ({ mime: a.mime, b64: a.b64 })), blobs: imgs.map(a => a.blob) }

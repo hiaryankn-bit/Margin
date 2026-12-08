@@ -17,12 +17,15 @@ function sig(x, s = 3) {
   const a = Math.abs(x),
     e = Math.floor(Math.log10(a));
   if (e >= 5 || e <= -4) {
-    const m = x / 10 ** e;
-    let ms = m.toPrecision(s);
+    let ex = e,
+      ms = (x / 10 ** ex).toPrecision(s);
+    // The mantissa can round up to 10 (e.g. 9.9996×10⁻⁵ → "10.0"): move to the next power of ten
+    // instead of nudging x, which could recurse until the stack overflowed.
     if (Math.abs(parseFloat(ms)) >= 10) {
-      return sig(x * 1.0000001, s);
+      ex += 1;
+      ms = (x / 10 ** ex).toPrecision(s);
     }
-    return `${minus(ms)}×10<sup>${minus(e)}</sup>`;
+    return `${minus(ms)}×10<sup>${minus(ex)}</sup>`;
   }
   let t = x.toPrecision(s);
   if (t.includes('e')) t = Number(t).toString();

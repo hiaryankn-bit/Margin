@@ -2734,8 +2734,10 @@
         ['density', 'g/cm³'],
         ['focal length', 'cm']
       ]);
+      // Keep the two values at least 0.3 apart so t′ is never 0 (all distractors would collapse to 0).
+      const off = rr(3, 30, 1) * (R(0, 1) ? 1 : -1);
       const a = rr(50, 200, 1) / 10,
-        b = round(a + rr(-30, 30, 1) / 10, 1),
+        b = round(a + off / 10, 1),
         da = rr(1, 8, 1) / 10,
         db = rr(1, 8, 1) / 10;
       const t = Math.abs(a - b) / Math.sqrt(da * da + db * db);

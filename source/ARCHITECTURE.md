@@ -10,12 +10,14 @@ anything defined in an earlier file at load time, and anything at all inside fun
 | --- | --- | --- |
 | `src/core/` | Shared helpers (`R`, `pick`, `mc`, `nq`, `sig`, fractions), and `texfix.js`, which renders LaTeX and caret notation everywhere | Architecture |
 | `src/courses/` | One file per built-in course: topics, chapters and their question generators (`m135`, `m137`, `chem`, `phys`, `labs`) | Learning science |
-| `src/questions/` | Extra question templates and formatting (`q8`, `proofs`, `variety`, `physx`, `examx`), and `examfmt.js`, which makes every course match its real test format. `examfmt` must load after every generator | Learning science |
+| `src/questions/` | Extra question templates and formatting (`q8`, `proofs`, `variety`, `physx`, `examx`), and `examfmt.js`, which makes every course match its real test format. `examfmt` must load after every generator. Per-course extras live in `xtra_<course>.js` and `xtra_phys2.js`: extra generators, loaded before `examfmt` | Learning science |
 | `src/lessons/` | Full lessons (`LX`), diagrams, "On your test" notes and traps | Learning science |
-| `src/features/` | Tutor, mastery engine, tools, workspace maths, science tools, library, documents, PDF reader, course builder, star map, Learn mode | AI systems / Interface |
+| `src/features/` | Tutor, mastery engine, tools, workspace maths, science tools, library, documents, PDF reader, course builder, star map, Learn mode. Per course: `wx_<course>.js` (written problems), `wn_<course>.js` ("On your test" notes). `wpractice.js` is written practice mode | AI systems / Interface |
 | `src/sync/` | Account sync (Supabase): three-way merge, compare-and-swap writes, backups | Infrastructure |
 | `src/app/` | The app shell: state and saving, router, screens (Today, Courses, Stats, Library), lessons, practice rounds, rewards, modals, the event dispatcher, boot | Interface |
 | `tests/` | Browser and unit tests (see below) | QA |
+
+**Extending a course.** Each squad adds topics in its own per-course files, through the extension hooks (`xAdd` for question generators, `WBANK.push` for written problems, `LXA` for lessons), rather than editing shared files such as `courses/*.js`, `written.js` or `examfmt.js`. That keeps squads out of each other's way and lets each file have one owner.
 
 The two build scripts read `modules.json`:
 - `python3 build_pwa.py` builds the installable app (GitHub Pages, phone, Mac app) into the repo root, or into `$OUT`.
@@ -33,6 +35,9 @@ The two build scripts read `modules.json`:
 | --- | --- |
 | `node test.js` | Every question generator, about 47,000 questions: answer present, no duplicate options, no NaN/undefined, option counts match each course's test format |
 | `node tests/variety_test.js` | No topic gives fewer than 5 different questions in 60 draws (raise `MIN` as topics improve) |
+| `node tests/answers_test.js` | Independent answer checks per course (`tests/answers/*.js`): each check recomputes the right answer from the question itself and compares it with the option the generator marked correct |
+| `node tests/written_test.js` | Written problems are well-formed (marks, reference answers, rubric) and each course meets its minimum count |
+| `node tests/aikey_test.js` | The AI key never leaves the device: only `tutor.js` touches it, and the real sync, backup and progress-code functions never put it in a request, backup or `S` |
 | `node test_mathx.js` | Workspace maths: derivatives (radians and degrees) and step checks |
 | `node tests/merge_test.js` | Sync merge rules |
 | `python3 tests/smoke_e2e.py` | Real browser: every topic plays a question right and wrong, every lesson page opens, every screen renders, no page errors |

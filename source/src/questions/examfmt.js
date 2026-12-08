@@ -91,6 +91,7 @@ function tfToMC(q, gen, F, sib) {
     steps,
     'Check each statement against the definitions; only one fits.'
   );
+  out.stmt = true; // statements: padOpts must not perturb numbers in them (that can make a second true one)
   return out;
 }
 function perturb(html, k) {
@@ -107,10 +108,13 @@ function perturb(html, k) {
   return html.slice(0, m.index) + t + html.slice(m.index + m[0].length);
 }
 function padOpts(q, F) {
-  if (!q.options || q.sel || isTF(q) || q.options.length <= 2) return q;
+  if (!q.options || q.sel || isTF(q) || (q.options.length <= 2 && !q._spreadFrom)) return q;
   const have = new Set(q.options.map(o => o.html));
   const right = (q.options.find(o => o.key === q.answer) || {}).html || '';
-  for (let k = 0; q.options.length < F.n - (F.nota ? 1 : 0) && k < 16; k++) {
+  // Perturbing a number only makes a safe distractor for a plain numeric answer: in a statement or a configuration
+  // it can produce another right answer (e.g. "(3, 1, 1, +½) is allowed" → "(6, 1, 1, +½) is allowed").
+  const safe = !q.stmt || !F.nota;
+  for (let k = 0; safe && q.options.length < F.n - (F.nota ? 1 : 0) && k < 16; k++) {
     const p = perturb(right, k);
     if (p && !have.has(p)) {
       have.add(p);
@@ -120,11 +124,90 @@ function padOpts(q, F) {
   if (F.nota && q.options.length < F.n && !have.has(F.nota)) q.options.push({ key: 'nota', html: F.nota });
   return q;
 }
-function notaSwap(q, F) {
+// Value of an option that is a single number (with optional ×10^n and unit), or NaN. Used by notaSwap.
+function exOptNum(html) {
+  const t = String(html)
+    .replace(/<sup>(.*?)<\/sup>/g, '^$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&minus;|−/g, '-')
+    .replace(/&nbsp;/g, ' ')
+    .trim();
+  const m = t.match(/^(-?\d+(?:\.\d+)?)(?:\s*[×x]\s*10\^?\(?(-?\d+)\)?)?(?![\d.,(\[])/);
+  if (!m) return NaN;
+  const rest = t.slice(m[0].length);
+  if (/\d/.test(rest.replace(/\^-?\d+/g, ''))) return NaN; // a second number: not a plain value
+  return +m[1] * (m[2] ? Math.pow(10, +m[2]) : 1);
+}
+const exNorm = h =>
+  String(h)
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+// "Which has the highest / longest / most …": the best listed option stays right, so never swap in NOTA.
+const EX_SUPER =
+  /\b(highest|lowest|longest|shortest|largest|smallest|greatest|least|most|fewest|strongest|weakest|fastest|slowest|biggest|best|maximum|minimum|higher|lower|larger|smaller|greater|stronger|weaker|faster|slower|more|less|fewer)\b|\brank\b|\border\b|\bincreasing\b|\bdecreasing\b/i;
+// Science courses: a distractor within 5 % of the right value (same unit) is a near-duplicate a student can't tell
+// apart from the answer (e.g. 13.0 vs 13.16 m/s, 0.999 vs 1.00 mol), so drop it; padOpts refills from far values.
+// Labs compare measured with accepted values on purpose (101 % vs 99.0 %), so there only options that show the same
+// value (within 0.5 % or the last digit shown) are dropped. Skipped for counting answers and for prompts about
+// rounding, reporting or significant figures, where close values are the point.
+const EX_SCI = { chem: 0.05, phys: 0.05, chlab: 0.005, phlab: 0.005 };
+const EX_PREC =
+  /signific|sig\.? ?fig|\bround|decimal place|precision|precise|scientific notation|uncertaint|±|digits|\breport|\brecord/i;
+// Half of one unit in the last digit an option shows ("13.2 m" → 0.05, "1.58×10^−18" → 5×10^−21), or 0.
+function exHalf(html) {
+  const t = String(html).replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/−/g, '-');
+  const m = t.match(/^\s*-?\d+(?:\.(\d+))?(?:\s*[×x]\s*10\^?\(?(-?\d+)\)?)?/);
+  if (!m) return 0;
+  return 0.5 * Math.pow(10, -(m[1] || '').length + (m[2] ? +m[2] : 0));
+}
+const exUnit = h =>
+  exNorm(String(h).replace(/<sup>.*?<\/sup>/g, ''))
+    .replace(/^[−-]?[\d.]+(?:[×x]10\^?\(?[−-]?\d+\)?)?/, '')
+    .trim();
+function spreadOpts(q, cid, numVal, numInt) {
+  if (!EX_SCI[cid] || numInt || q.sel || isTF(q) || !q.options || q.options.length < 3) return q;
+  if (EX_PREC.test(String(q.prompt).replace(/<[^>]+>/g, ' '))) return q;
+  const right = q.options.find(o => o.key === q.answer);
+  if (!right) return q;
+  const targets = [numVal, exOptNum(right.html)].filter(Number.isFinite);
+  if (!targets.length) return q;
+  const u = exUnit(right.html),
+    before = q.options;
+  q.options = q.options.filter(o => {
+    if (o === right) return true;
+    const v = exOptNum(o.html);
+    if (!Number.isFinite(v) || exUnit(o.html) !== u) return true;
+    const r = EX_SCI[cid],
+      hu = exHalf(o.html);
+    const near = t => {
+      const d = Math.abs(v - t);
+      if (d === 0) return true;
+      if (r >= 0.01) return d < r * Math.abs(t);
+      return d <= 1.02 * hu || d < r * Math.abs(t); // labs: same value as shown, or within 0.5 %
+    };
+    return !targets.some(near);
+  });
+  if (q.options.length < before.length) q._spreadFrom = before; // padOpts refills; exFormat1 falls back if it can't
+  return q;
+}
+function notaSwap(q, F, numVal) {
   if (!F.nota || q.sel || isTF(q) || q.num || !q.options || q.options.length < 3) return q;
   if (/none of the above/i.test(q.options.map(o => o.html).join(' '))) return q;
   if (Math.random() >= F.notaRate) return q;
   const right = q.options.find(o => o.key === q.answer);
+  if (!right) return q;
+  // Comparative / superlative prompts: removing the best option leaves another "best" one.
+  if (EX_SUPER.test(String(q.prompt).replace(/<[^>]+>/g, ' '))) return q;
+  const rest = q.options.filter(o => o.key !== q.answer);
+  // Never leave an option that equals the right one (same text, or a number within 5 % / its display rounding).
+  if (rest.some(o => exNorm(o.html) === exNorm(right.html))) return q;
+  const targets = [numVal, exOptNum(right.html)].filter(Number.isFinite);
+  const close = rest.some(o => {
+    const v = exOptNum(o.html);
+    return Number.isFinite(v) && targets.some(tv => Math.abs(v - tv) <= 0.05 * Math.abs(tv));
+  });
+  if (close) return q;
   q.options = q.options.filter(o => o.key !== q.answer);
   q.options.push({ key: 'nota', html: F.nota });
   q.answer = 'nota';
@@ -149,6 +232,8 @@ function exFormat1(q, gen, F, cid, sib) {
     if (c) q = c;
     else return q;
   }
+  const numVal = q.num && Number.isFinite(+q.num.value) && !q.num.mod ? +q.num.value : NaN,
+    numInt = !!(q.num && q.num.int);
   if (!F.tf || cid === 'chem' || cid === 'phys') delete q.num; // no typed answers on CHEM/PHYS tests
   if (
     F.closest &&
@@ -160,8 +245,14 @@ function exFormat1(q, gen, F, cid, sib) {
     /\d\.\d/.test(q.options.map(o => o.html).join(' '))
   )
     q.prompt += ' Choose the closest answer.';
+  q = spreadOpts(q, cid, numVal, numInt);
   q = padOpts(q, F);
-  q = notaSwap(q, F);
+  if (q._spreadFrom) {
+    // Not enough far-off distractors could be made: keep the generator's own options rather than too few.
+    if (q.options.length < Math.max(3, F.n - 1)) q = padOpts({ ...q, options: q._spreadFrom }, F);
+    delete q._spreadFrom;
+  }
+  q = notaSwap(q, F, numVal);
   if (q.options && q.options.every(o => /^Line \d+$/.test(o.html)))
     q.options.sort((a, b) => parseInt(a.html.slice(5)) - parseInt(b.html.slice(5)));
   else if (q.options && !q.sel && !isTF(q) && !q.keep) {

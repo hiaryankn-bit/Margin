@@ -883,6 +883,7 @@ document.addEventListener('click', e => {
       if (
         !(typeof sbAct === 'function' && sbAct(a, b)) &&
         !(typeof ccAct === 'function' && ccAct(a, b)) &&
+        !(typeof wpAct === 'function' && wpAct(a, b)) &&
         typeof rdAct === 'function'
       )
         rdAct(a, b);

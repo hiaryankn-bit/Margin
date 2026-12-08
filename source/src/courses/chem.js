@@ -263,10 +263,14 @@ function gLimiting() {
   const X = pick(RXN);
   const [[ca, A], [cb, B]] = X.r;
   const [cp, Pf] = X.p;
-  const mA = round(R(10, 120) + Math.random(), 1),
+  let mA, mB, nA, nB;
+  // Redraw near-stoichiometric amounts: within 2 % the limiting reagent depends on the molar masses used.
+  do {
+    mA = round(R(10, 120) + Math.random(), 1);
     mB = round(R(10, 120) + Math.random(), 1);
-  const nA = mA / MM(A),
+    nA = mA / MM(A);
     nB = mB / MM(B);
+  } while (Math.abs(nA / ca - nB / cb) < 0.02 * Math.max(nA / ca, nB / cb));
   const limA = nA / ca < nB / cb;
   const lim = limA ? A : B;
   const nP = (limA ? nA / ca : nB / cb) * cp;
@@ -461,7 +465,7 @@ function gGreen() {
     {
       q: 'An addition reaction with 100% yield and no solvent has E-factor…',
       a: '0',
-      w: ['1', '100', 'undefined'],
+      w: ['1', '100', 'Undefined (division by zero)'],
       e: 'No waste at all ⇒ E = 0, and atom economy is 100%.'
     },
     {
@@ -751,7 +755,10 @@ function cfgOf(Z) {
   return occ;
 }
 function cfgStr(occ, Z) {
-  const core = Z > 18 ? ['[Ar]', 18] : Z > 10 ? ['[Ne]', 10] : Z > 2 ? ['[He]', 2] : ['', 0];
+  // The noble-gas core is chosen from the electrons actually present (not from Z), so equal configurations always
+  // print the same way ("[Ne] 3s² 3p⁶", never also "[Ar]") and a core is never larger than the configuration.
+  const ne = Object.values(occ).reduce((a, b) => a + Math.max(0, b), 0);
+  const core = ne > 18 ? ['[Ar]', 18] : ne > 10 ? ['[Ne]', 10] : ne > 2 ? ['[He]', 2] : ['', 0];
   const sorted = Object.keys(occ)
     .filter(o => occ[o] > 0)
     .sort((a, b) => a[0] - b[0] || 'spdf'.indexOf(a[1]) - 'spdf'.indexOf(b[1]));

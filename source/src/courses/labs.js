@@ -509,17 +509,18 @@ function clAcCalc() {
       }
     );
   const act = round((th * R(45, 85)) / 100, 2);
+  // Work from the printed (3 s.f.) theoretical yield, so the answer matches what the student can compute.
+  const thS = sig(th, 3),
+    thD = Number(thS);
   return nq(
-    `The theoretical yield of acetaminophen is ${sig(th, 3)} g and ${act.toFixed(2)} g of dry, pure product is recovered. What is the percent yield?`,
-    (act / th) * 100,
+    `The theoretical yield of acetaminophen is ${thS} g and ${act.toFixed(2)} g of dry, pure product is recovered. What is the percent yield?`,
+    (act / thD) * 100,
     {
       s: 3,
       unit: '%',
       pos: true,
-      wrong: [(th / act) * 100, 100 - (act / th) * 100, (act / m) * 100],
-      steps: [
-        `% yield = actual/theoretical × 100 = ${act.toFixed(2)}/${sig(th, 3)} × 100 = ${sig((act / th) * 100, 3)} %.`
-      ]
+      wrong: [(thD / act) * 100, 100 - (act / thD) * 100, (act / m) * 100],
+      steps: [`% yield = actual/theoretical × 100 = ${act.toFixed(2)}/${thS} × 100 = ${sig((act / thD) * 100, 3)} %.`]
     }
   );
 }

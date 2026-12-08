@@ -60,6 +60,7 @@ function viewCourses() {
     o += `</section>`;
   }
   o += toolsHtml(C);
+  o += wpEntry(C);
   const fu = finalUnlocked(C),
     fw = S.finals[C.id] || 0;
   o += `<section class="chapter"><div class="group"><button class="row" data-act="final" ${fu ? '' : 'aria-disabled="true"'}><span class="mark">${fu ? ic('trophy', 18) : ic('lock', 17)}</span><span class="main-t"><span class="t">${C.name} course exam</span><span class="s">${fu ? `12 questions from the whole course, 2 mistakes allowed${fw ? `. Passed ${fw === 1 ? 'once' : fw + ' times'}.` : ''}` : 'Pass three chapter tests to unlock'}</span></span><span class="end">${ic('chev', 16)}</span></button></div></section>`;

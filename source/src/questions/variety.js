@@ -776,7 +776,16 @@ function gChemBond() {
       int: true,
       tol: 0.005,
       abs: 2,
-      wrong: [sf - sb, -sb - sf, sb],
+      // real mistakes: reversed (formed − broken), adding both sums, leaving out the formed bonds or the broken ones,
+      // and ignoring the coefficients; anything within 10 kJ of the answer is dropped, and the step keeps fillers apart
+      wrong: [
+        sf - sb,
+        -sb - sf,
+        sb,
+        -sf,
+        r.br.reduce((s, [b]) => s + BE[b], 0) - r.fm.reduce((s, [b]) => s + BE[b], 0)
+      ].filter(w => Math.abs(w - dH) >= Math.max(10, 0.05 * Math.abs(dH))),
+      step: Math.max(10, Math.round((0.1 * Math.abs(dH)) / 10) * 10),
       steps: [
         `ΔH ≈ Σ(bonds broken) − Σ(bonds formed).`,
         `Broken: ${fmt(r.br)} = ${sb} kJ.`,
@@ -1430,7 +1439,9 @@ function gSplit() {
   const list = (a, m) => (a.length ? `x ≡ ${a.join(', ')} ${MOD(m)}` : 'No solutions');
   const v = Math.random();
   // pick polynomial family
-  let m1, m2, f, txt, red;
+  // cg(m, r, dc): the congruence with its coefficients reduced mod r (and the constant shifted by dc), stated mod m,
+  // as { s: text, t: x => whether x satisfies it }. red(m) = cg(m, m, 0).s is the correct reduction mod m.
+  let m1, m2, f, txt, cg;
   const [p, q] = pick(PAIRS);
   m1 = p;
   m2 = q;
@@ -1441,7 +1452,10 @@ function gSplit() {
     const a = mod(r * r, M);
     f = x => x * x - a;
     txt = `x² ≡ ${a} ${MOD(M)}`;
-    red = m => `x² ≡ ${mod(a, m)} ${MOD(m)}`;
+    cg = (m, rr, dc) => {
+      const k = mod(mod(a, rr) + dc, m);
+      return { s: `x² ≡ ${k} ${MOD(m)}`, t: x => mod(x * x - k, m) === 0 };
+    };
   } else if (kind < 0.8) {
     let b, c;
     do {
@@ -1451,14 +1465,22 @@ function gSplit() {
     f = x => x * x + b * x + c;
     const pf = (B, C) => `x²${B ? ` + ${B === 1 ? '' : B}x` : ''}${C ? ` + ${C}` : ''}`;
     txt = `${pf(b, c)} ≡ 0 ${MOD(M)}`;
-    red = m => `${pf(mod(b, m), mod(c, m))} ≡ 0 ${MOD(m)}`;
+    cg = (m, rr, dc) => {
+      const B = mod(mod(b, rr), m),
+        C = mod(mod(c, rr) + dc, m);
+      return { s: `${pf(B, C)} ≡ 0 ${MOD(m)}`, t: x => mod(x * x + B * x + C, m) === 0 };
+    };
   } else {
     const r = R(2, M - 2);
     const a = mod(r * r * r, M);
     f = x => x * x * x - a;
     txt = `x³ ≡ ${a} ${MOD(M)}`;
-    red = m => `x³ ≡ ${mod(a, m)} ${MOD(m)}`;
+    cg = (m, rr, dc) => {
+      const k = mod(mod(a, rr) + dc, m);
+      return { s: `x³ ≡ ${k} ${MOD(m)}`, t: x => mod(x * x * x - k, m) === 0 };
+    };
   }
+  const red = m => cg(m, m, 0).s;
   const S = sols(f, M),
     S1 = sols(f, m1),
     S2 = sols(f, m2);
@@ -1518,16 +1540,47 @@ function gSplit() {
     });
   }
   if (v < 0.85) {
+    // With no solutions at all, every "and" pair that has an empty piece is also equivalent: ask about another one.
+    if (!S.length) return gSplit();
     const right = `${red(m1)} and ${red(m2)}`;
-    const w1 = `${txt.replace(MOD(M), MOD(m1))} and ${txt.replace(MOD(M), MOD(m2))}`;
+    // Distractors are real mistakes, and each is kept only if it is NOT equivalent to the original (checked by trying
+    // every x mod M; every modulus used divides M, so that is complete). Unreduced or redundant pairs are equivalent,
+    // so they are never offered.
+    const orig = x => mod(f(x), M) === 0;
+    const both = (A, B, or) => ({
+      s: `${A.s} ${or ? 'or' : 'and'} ${B.s}`,
+      t: x => (or ? A.t(x) || B.t(x) : A.t(x) && B.t(x))
+    });
+    const R1 = cg(m1, m1, 0),
+      R2 = cg(m2, m2, 0);
+    const cands = [
+      both(R1, R2, true), // "or" instead of "and"
+      both(cg(m1, m2, 0), cg(m2, m1, 0)), // each side reduced mod the other modulus
+      { s: `${R1.s} only`, t: R1.t }, // dropped one condition
+      both(cg(m1, m1, 1), R2), // wrong residue
+      both(R1, cg(m2, m2, -1)),
+      both(cg(m1, m1, -1), cg(m2, m2, 1))
+    ];
+    // a non-coprime split of M (e.g. 45 = 3 · 15) loses information
+    for (let d = 2; d < M; d++)
+      if (M % d === 0 && gcd(d, M / d) > 1) {
+        cands.splice(2, 0, both(cg(d, d, 0), cg(M / d, M / d, 0)));
+        break;
+      }
+    for (let dc = 2; dc < 6; dc++) cands.push(both(cg(m1, m1, dc), R2), both(R1, cg(m2, m2, dc)));
     const wrong = [];
-    if (w1 !== right) wrong.push(w1);
-    wrong.push(`${red(m1)} or ${red(m2)}`, `${red(m1)} and ${txt}`, `${red(m1)} only`);
+    for (const c of cands) {
+      if (wrong.length >= 4) break;
+      if (c.s === right || wrong.includes(c.s)) continue;
+      let same = true;
+      for (let x = 0; x < M && same; x++) if (!c.t(x) !== !orig(x)) same = false;
+      if (!same) wrong.push(c.s);
+    }
     return mc(
       `Which pair of congruences is equivalent to ${txt}?`,
       right,
-      wrong.filter(w => w !== right),
-      [steps[0], `Both must hold ("and", not "or"), and reduce each coefficient mod the smaller modulus.`],
+      wrong,
+      [steps[0], `Both must hold ("and", not "or"), and reduce each coefficient mod its own modulus.`],
       `Splitting the modulus needs coprime factors and keeps both conditions.`
     );
   }

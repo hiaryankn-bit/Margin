@@ -19,13 +19,19 @@ jobs:
       - name: Test every question generator (about 47,000 questions)
         run: cd source && node test.js
       - name: Check no topic is too repetitive
-        run: cd source && node tests/variety_test.js
+        run: cd source && MIN=15 node tests/variety_test.js
       - name: Test the workspace math (derivatives in radians and degrees, step checks)
         run: cd source && node test_mathx.js
       - name: Test the units tool (conversions, dimension checks, unfinished conversions)
         run: cd source && node tests/units_test.js
       - name: Test the sync merge rules
         run: cd source && node tests/merge_test.js
+      - name: Check answers independently
+        run: cd source && MIN_COVER=95 node tests/answers_test.js
+      - name: Test the written problems
+        run: cd source && MIN_M135=26 MIN_M137=26 MIN_PHYS=21 REQUIRE_REF=1 REQUIRE_NOTES=1 node tests/written_test.js
+      - name: Check the AI key never syncs
+        run: cd source && node tests/aikey_test.js
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Install the browser test driver

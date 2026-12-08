@@ -1027,7 +1027,7 @@ function mockSpec(mode, cid, exId) {
     mins = 20,
     title = MOCK[mode][0];
   if (mode === 'diag') {
-    pool = ns.slice(0, 30);
+    pool = ns;
     n = pool.length;
     mins = 0;
   } else if (mode === 'weak') {
@@ -1157,6 +1157,10 @@ function mockPersist() {
         t0: RD.t0,
         deadline: RD.deadline,
         wstage: RD.wstage || null,
+        // written self-marking: typed marks, tutor results so far, and which problems are already in S.graded
+        wself: RD.wself || null,
+        wres: RD.wres || null,
+        wrec: RD.wrec || null,
         before: RD.before,
         log: RD.log.map(x => ({ qi: RD.queue.indexOf(x.q), key: x.key, ok: x.ok, typed: x.typed, ms: x.ms })),
         at: Date.now()
@@ -1224,7 +1228,11 @@ function resumeMock() {
     t0: m.t0,
     before: m.before || {},
     deadline: m.deadline,
-    wstage: m.wstage || undefined
+    wstage: m.wstage || undefined,
+    // older saves have no written marks: treat them as none typed and none marked yet
+    wself: m.wself && typeof m.wself === 'object' ? m.wself : {},
+    wres: Array.isArray(m.wres) ? m.wres : undefined,
+    wrec: m.wrec && typeof m.wrec === 'object' ? m.wrec : {}
   };
   clearInterval(MOCKT);
   if (RD.deadline && Date.now() >= RD.deadline) return mockEnd();

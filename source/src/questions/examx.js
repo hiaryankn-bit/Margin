@@ -292,23 +292,28 @@ function gSoln() {
     );
   }
   if (v === 3) {
+    // Pairs whose chloride content per gram differs enough to fix the answer (NaCl / CaCl₂ differ by only 5 %, so a
+    // rounded AgCl mass left the percentage undetermined). The AgCl mass is shown to 4 significant figures and the
+    // answer is worked out from the numbers as printed, so it matches what a student gets from the prompt.
     const [s1, s2, k2] = pick([
       ['KCl', 'MgCl2', 2],
-      ['NaCl', 'CaCl2', 2],
+      ['KCl', 'CaCl2', 2],
       ['NaCl', 'MgCl2', 2],
       ['KCl', 'BaCl2', 2],
       ['NaCl', 'AlCl3', 3]
     ]);
     AM.Al = AM.Al || 26.98;
-    const m = round(R(120, 300) / 100, 2),
-      f = R(20, 85) / 100,
-      x = m * f,
-      M1 = MM(s1),
+    const M1 = MM(s1),
       M2 = MM(s2),
-      nCl = x / M1 + (k2 * (m - x)) / M2,
-      mp = nCl * MM('AgCl');
+      mS = (R(150, 300) / 100).toFixed(2),
+      m = +mS,
+      f0 = R(20, 85) / 100,
+      mpS = sig(((m * f0) / M1 + (k2 * m * (1 - f0)) / M2) * MM('AgCl'), 4),
+      mp = +String(mpS).replace('−', '-'),
+      x = (mp / MM('AgCl') - (k2 * m) / M2) / (1 / M1 - k2 / M2),
+      f = x / m;
     return nq(
-      `A ${m} g sample of a mixture of ${CF(s1)} and ${CF(s2)} reacts completely with excess AgNO<sub>3</sub>(aq). The AgCl that forms has a mass of ${sig(mp, 3)} g. What is the percent by mass of ${CF(s1)} in the mixture?`,
+      `A ${mS} g sample of a mixture of ${CF(s1)} and ${CF(s2)} reacts completely with excess AgNO<sub>3</sub>(aq). The AgCl that forms has a mass of ${mpS} g. What is the percent by mass of ${CF(s1)} in the mixture?`,
       f * 100,
       {
         s: 2,
@@ -316,8 +321,8 @@ function gSoln() {
         pos: true,
         wrong: [100 - f * 100, f * 100 + 15, f * 100 - 15, (f * 100) / 2, Math.min(99, f * 150)],
         steps: [
-          `Let x = mass of ${CF(s1)}. Then ${CF(s2)} has mass ${m} − x.`,
-          `n(Cl⁻) = x/${sig(M1, 4)} + ${k2}(${m} − x)/${sig(M2, 4)}, and this equals n(AgCl) = ${sig(mp, 3)}/143.32 = ${sig(mp / 143.32, 4)} mol.`,
+          `Let x = mass of ${CF(s1)}. Then ${CF(s2)} has mass ${mS} − x.`,
+          `n(Cl⁻) = x/${sig(M1, 4)} + ${k2}(${m} − x)/${sig(M2, 4)}, and this equals n(AgCl) = ${mpS}/143.32 = ${sig(mp / 143.32, 4)} mol.`,
           `Solving gives x = ${sig(x, 3)} g, which is ${sig(f * 100, 2)}% of the sample.`
         ],
         hint: 'Every chloride ends up in AgCl. Write moles of Cl⁻ in terms of one unknown mass.'
@@ -1225,6 +1230,15 @@ const REALGAS = [
     e: 'When molecules are crowded, their size matters: the free volume is V − nb, so the real V must be larger.'
   }
 ];
+// Gaseous species of a GRX reaction on one side of the arrow (reactants when left is true).
+function grxSide(eq, c, left) {
+  const side = eq.split('→')[left ? 0 : 1];
+  const html = k => k.replace(/[₀-₉]+/g, d => '<sub>' + [...d].map(ch => ch.charCodeAt(0) - 0x2080).join('') + '</sub>');
+  return Object.keys(c).filter(k => {
+    const h = html(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|\\s)' + h + '\\(g\\)').test(side);
+  });
+}
 function gGasX() {
   const v = R(0, 3);
   if (v === 0) {
@@ -1253,11 +1267,12 @@ function gGasX() {
     );
   }
   if (v === 1) {
-    const [eq, c] = pick(GRX.filter(g => Object.keys(g[1]).length >= 3 && true));
-    const ks = Object.keys(c);
-    const prods = ks.slice(-Math.min(2, ks.length - 2));
-    const reac = ks.filter(k => !prods.includes(k)).slice(0, 2);
-    if (reac.length < 2) return gGasX();
+    // Only reactions with two gaseous reactants; reactants and products are read from the equation itself, so a
+    // product (e.g. CO₂ in the octane reaction) is never offered as an "available" gas.
+    const usable = GRX.filter(g => grxSide(g[0], g[1], true).length >= 2 && grxSide(g[0], g[1], false).length >= 1);
+    const [eq, c] = pick(usable);
+    const reac = grxSide(eq, c, true).slice(0, 2),
+      prods = grxSide(eq, c, false);
     const p = pick(prods);
     const VA = round(R(100, 400) / 10, 1),
       VB = round(R(100, 400) / 10, 1);

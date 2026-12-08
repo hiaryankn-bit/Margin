@@ -877,7 +877,7 @@ function keyBtnHtml() {
   return `${ic('key', 16)}<span>API key</span><span class="kst${c ? ' on' : ''}">${c ? 'Connected · ' + PROV[c.prov].s : 'Not set'}</span>`;
 }
 function noKeyHtml() {
-  return `<div class="tip keycta">${ic('key', 17)}<div><div class="lbl">Connect the tutor</div>Paste an API key from Anthropic, OpenAI, Google Gemini, OpenRouter or any OpenAI-compatible service. It stays on this device.<button class="btn btn-primary btn-block" data-act="aisettings">${ic('key', 16)} Add API key</button></div></div>`;
+  return `<div class="tip keycta">${ic('key', 17)}<div><div class="lbl">Connect the tutor</div>Everyone uses their own API key, so Margin doesn’t pay for your questions. Get one from Anthropic, OpenAI, Google Gemini, OpenRouter or any OpenAI-compatible service, then paste it here. It stays on this device and is never synced. Everything except the AI tutor and photo marking works without a key, and you can mark written answers yourself.<button class="btn btn-primary btn-block" data-act="aisettings">${ic('key', 16)} Add API key</button></div></div>`;
 }
 function askRefresh() {
   const b = $('#keybtn');
@@ -1122,7 +1122,7 @@ function aiSettings() {
   const p = c ? c.prov : 'anthropic';
   AIS = { manual: false, saved: c };
   modal(`<div class="box-h"><h2 class="t-title">API key</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
-  <p class="help" style="margin:0 0 14px">${c ? `<b class="okc">Connected · ${esc(PROV[c.prov].n)}</b>, model ${esc(c.model)}. Paste a new key to replace it.` : 'Paste an API key from any provider. Margin works out which one it is from the key.'} You pay the provider per question, usually a cent or two.</p>
+  <p class="help" style="margin:0 0 14px">${c ? `<b class="okc">Connected · ${esc(PROV[c.prov].n)}</b>, model ${esc(c.model)}. Paste a new key to replace it.` : 'Everyone uses their own API key, so you pay your provider directly. Paste a key from any provider and Margin works out which one it is. Pick a provider below to see where to get a key.'} You pay the provider per question, usually a cent or two. Everything except the AI tutor and photo marking works without a key, and you can mark written answers yourself.</p>
   <div class="aiform">
    <label class="aif" for="aikey">API key</label>
    <div class="keyrow"><input id="aikey" class="textin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${c ? 'Saved. Paste to replace' : 'Paste your key'}"><button class="icon-btn keyeye" type="button" data-act="keyshow" aria-label="Show key" aria-pressed="false">${ic('eye', 18)}</button>${navigator.clipboard && navigator.clipboard.readText ? `<button class="btn btn-secondary keypaste" type="button" data-act="keypaste">Paste</button>` : ''}</div>
@@ -1138,7 +1138,7 @@ function aiSettings() {
   </div>
   <p class="help aitest" id="aitest" role="status" aria-live="polite"></p>
   <div class="stack" style="margin-top:12px"><button class="btn btn-primary btn-block" data-act="aikeysave">Save</button><button class="btn btn-secondary btn-block" data-act="aitest">Test key</button>${c ? '<button class="btn btn-ghost btn-block" data-act="aikeydel" style="color:var(--bad)">Remove key</button>' : ''}<button class="btn btn-ghost btn-block" data-act="notes">${ic('book', 16)} Your notes</button><button class="btn btn-ghost btn-block" data-act="settings">Back to settings</button></div>
-  <p class="help" style="margin:12px 0 0">The key is stored only on this device, sent only to the provider you pick, and never included in progress codes.</p>`);
+  <p class="help" style="margin:12px 0 0">Your key is stored only on this device. It is sent only to the provider you pick, and it is never synced to your account, backed up or included in progress codes. On a new device, add your own key again.</p>`);
 }
 function aiSetProv(p, auto) {
   const sel = $('#aiprov'),
@@ -1310,7 +1310,7 @@ function gradeView() {
    <div class="gbtns2"><label class="btn btn-secondary filebtn">${ic('clip', 18)} Add photos<input type="file" id="askfile" accept="${attAccept()}" multiple aria-label="Add photos of your work"></label><button class="btn btn-primary" data-act="gradesend" id="gsend"${g.busy ? ' disabled' : ''}>${g.busy ? 'Marking…' : 'Mark my work'}</button></div>
   </div>
   <div id="gres" aria-live="polite">${g.res ? gradeResHtml(g.res) : ''}</div>
-  ${hist.length ? `<section class="ghist"><h2 class="t-label">Recent marks</h2>${hist.map(h => `<div class="ghrow"><span class="gsc num">${h.s != null ? `${h.s}/${h.t}` : '–'}</span><span class="gq">${esc(h.q || '(question in photo)')}</span><span class="gmeta">${CREG[h.c] ? CREG[h.c].name : ''} · ${new Date(h.at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}</span></div>`).join('')}</section>` : ''}
+  ${hist.length ? `<section class="ghist"><h2 class="t-label">Recent marks</h2>${hist.map(h => `<div class="ghrow"><span class="gsc num">${h.s != null ? `${h.s}/${h.t}` : '–'}</span><span class="gq">${esc(h.q || '(question in photo)')}</span><span class="gmeta">${CREG[h.c] ? CREG[h.c].name : ''} · ${new Date(h.at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}${h.self ? ' <span class="badge">self-marked</span>' : ''}${h.practice ? ' <span class="badge">practice</span>' : ''}</span></div>`).join('')}</section>` : ''}
  </div>`;
 }
 function askTabs() {

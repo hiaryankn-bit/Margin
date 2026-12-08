@@ -1139,9 +1139,7 @@ function g135cpoly() {
       p = -2 * a,
       q = a * a + b * b;
     return mc(
-      `Solve <b>z² ${p < 0 ? '−' : '+'} ${Math.abs(p) || ''}${p ? 'z' : ''} ${p === 0 ? '' : ''}+ ${q} = 0</b>.`
-        .replace('  ', ' ')
-        .replace('+  +', '+'),
+      `Solve <b>z²${p ? ` ${p < 0 ? '−' : '+'} ${Math.abs(p) === 1 ? '' : Math.abs(p)}z` : ''} + ${q} = 0</b>.`,
       `z = ${cs(a, b)} or z = ${cs(a, -b)}`,
       [
         `z = ${cs(-a, b)} or z = ${cs(-a, -b)}`,

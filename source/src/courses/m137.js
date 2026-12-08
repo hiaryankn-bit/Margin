@@ -291,7 +291,7 @@ function g137epsN() {
     'n'
   );
   return nq(
-    `aₙ = ${fr(num, 'n + ' + c)} → ${Lv}. For ε = ${fr(1, m)}, what is the <b>smallest</b> N ∈ ℕ with |aₙ − ${minus(Lv)}| &lt; ε for all n &gt; N?`,
+    `aₙ = ${fr(num, 'n + ' + c)} → ${Lv}. For ε = ${fr(1, m)}, what is the <b>smallest</b> N ∈ ℕ with |aₙ ${Lv < 0 ? '+ ' + -Lv : '− ' + Lv}| &lt; ε for all n &gt; N?`,
     N,
     {
       int: true,
@@ -1330,7 +1330,21 @@ function g137crit() {
     mc(
       `Find the critical points of f.`,
       `x = ${p} and x = ${q}`,
-      [`x = ${-p} and x = ${-q}`, `x = ${p + q}`, `x = ${ip}`],
+      // every option lists its points in increasing order, and options naming the same set (e.g. −p, −q = p, q when
+      // q = −p) are dropped, so exactly one option is right
+      [[-q, -p], [p + q], [ip], [p, ip, q], [q]]
+        .map(xs => [...new Set(xs)].sort((u, v) => u - v))
+        .filter((xs, i, all) => {
+          const key = xs.join();
+          return key !== `${p},${q}` && all.findIndex(ys => ys.join() === key) === i;
+        })
+        .slice(0, 3)
+        .map(xs =>
+          xs
+            .map(x => `x = ${x}`)
+            .join(', ')
+            .replace(/, (?=[^,]*$)/, ' and ')
+        ),
       [`f′(x) = ${fp} = 3(x ${pm(-p)})(x ${pm(-q)}).`, `f′ = 0 at x = ${p}, ${q}.`],
       'Set f′(x) = 0 and factor.'
     ),

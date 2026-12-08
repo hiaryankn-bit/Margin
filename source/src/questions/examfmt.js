@@ -113,7 +113,9 @@ function padOpts(q, F) {
   const right = (q.options.find(o => o.key === q.answer) || {}).html || '';
   // Perturbing a number only makes a safe distractor for a plain numeric answer: in a statement or a configuration
   // it can produce another right answer (e.g. "(3, 1, 1, +½) is allowed" → "(6, 1, 1, +½) is allowed").
-  const safe = !q.stmt || !F.nota;
+  // Words around the number (a place, a rule, a method) can make the perturbed option right too, so only perturb a plain
+  // numeric answer.
+  const safe = (!q.stmt || !F.nota) && exPlainNum(right);
   for (let k = 0; safe && q.options.length < F.n - (F.nota ? 1 : 0) && k < 16; k++) {
     const p = perturb(right, k);
     if (p && !have.has(p)) {
@@ -123,6 +125,15 @@ function padOpts(q, F) {
   }
   if (F.nota && q.options.length < F.n && !have.has(F.nota)) q.options.push({ key: 'nota', html: F.nota });
   return q;
+}
+// True when an option is just a number with at most a short unit ("39.7 g", "1.2×10⁻³ mol L⁻¹"), not a phrase.
+function exPlainNum(html) {
+  if (!Number.isFinite(exOptNum(html))) return false;
+  const words = String(html)
+    .replace(/<[^>]+>/g, '')
+    .replace(/^[^A-Za-zµμΩ°%]*/, '')
+    .trim();
+  return !/[()]/.test(words) && words.split(/\s+/).filter(Boolean).length <= 2 && words.length <= 14;
 }
 // Value of an option that is a single number (with optional ×10^n and unit), or NaN. Used by notaSwap.
 function exOptNum(html) {
@@ -199,13 +210,16 @@ function notaSwap(q, F, numVal) {
   if (!right) return q;
   // Comparative / superlative prompts: removing the best option leaves another "best" one.
   if (EX_SUPER.test(String(q.prompt).replace(/<[^>]+>/g, ' '))) return q;
+  // "Choose the closest answer" asks for the nearest listed value, so "None of the above" can't be the answer.
+  if (/closest/i.test(String(q.prompt))) return q;
   const rest = q.options.filter(o => o.key !== q.answer);
   // Never leave an option that equals the right one (same text, or a number within 5 % / its display rounding).
   if (rest.some(o => exNorm(o.html) === exNorm(right.html))) return q;
   const targets = [numVal, exOptNum(right.html)].filter(Number.isFinite);
   const close = rest.some(o => {
     const v = exOptNum(o.html);
-    return Number.isFinite(v) && targets.some(tv => Math.abs(v - tv) <= 0.05 * Math.abs(tv));
+    // Compare magnitudes too: a sign-flipped twin (−11.4 vs +11.4 m/s) would hide a right magnitude behind NOTA.
+    return Number.isFinite(v) && targets.some(tv => Math.abs(Math.abs(v) - Math.abs(tv)) <= 0.05 * Math.abs(tv));
   });
   if (close) return q;
   q.options = q.options.filter(o => o.key !== q.answer);

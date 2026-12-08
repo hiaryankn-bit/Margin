@@ -10,6 +10,11 @@
   const deg = r => (r * 180) / Math.PI;
   const s3 = x => sig(x, 3);
   const r2 = x => Math.round(x * 100) / 100;
+  // 'a'/'an' before a number as it is read aloud (an 8 kg, an 11 kg, an 18 kg, an 80 kg)
+  const art = (n, a) => {
+    const i = String(Math.floor(Math.abs(n)));
+    return /^8/.test(i) || (i.length % 3 === 2 && /^1[18]/.test(i)) ? a + 'n' : a;
+  };
   const cx = (d, th) => nz(Math.round(d * Math.cos(rad(th)) * 1e6) / 1e6),
     cy = (d, th) => nz(Math.round(d * Math.sin(rad(th)) * 1e6) / 1e6);
   // Compass wording for an angle measured counter-clockwise from east
@@ -68,10 +73,12 @@
         pts: 15,
         ch: 'k1',
         ref: [
-          'Take x = 0 at the parking spot and t = 0 when the cruiser starts. Car: x_car = d + vt, with head start d = v × (delay). Cruiser: x_cop = ½at².',
-          `Head start d = ${s3(d)} m.`,
-          '(a) Car: a straight line of slope v, starting at d. Cruiser: an upward parabola starting flat at the origin. They cross at the catch-up time.',
-          `(b) Set ½at² = d + vt ⇒ ½(${a})t² − ${v}t − ${s3(d)} = 0 ⇒ t = [v + √(v² + 2ad)]/a = ${s3(t)} s (positive root).`,
+          `Take x = 0 at the parking spot and t = 0 when the cruiser starts. Car: ${d ? 'x_car = d + vt, with head start d = v × (delay)' : 'x_car = vt'}. Cruiser: x_cop = ½at².`,
+          ...(d ? [`Head start d = ${s3(d)} m.`] : []),
+          `(a) Car: a straight line of slope v, starting at ${d ? 'd' : 'the origin'}. Cruiser: an upward parabola starting flat at the origin. They cross at the catch-up time.`,
+          d
+            ? `(b) Set ½at² = d + vt ⇒ ½(${a})t² − ${v}t − ${s3(d)} = 0 ⇒ t = [v + √(v² + 2ad)]/a = ${s3(t)} s (positive root).`
+            : `(b) Set ½at² = vt ⇒ t = 2v/a = 2(${v})/${a} = ${s3(t)} s (t = 0 is the start).`,
           `(c) x = ½at² = ½(${a})(${s3(t)})² = ${s3(x)} m. Cruiser speed = at = ${s3(a * t)} m/s.`,
           `(d) Gap = d + vt − ½at² grows while the car is faster, so it is largest when the speeds match: v = at ⇒ t = v/a = ${s3(v / a)} s. Largest gap = d + v²/(2a) = ${s3(d + (v * v) / (2 * a))} m.`
         ].join('\n')
@@ -87,7 +94,7 @@
         tUp = v1 / G,
         tDown = Math.sqrt((2 * H) / G);
       return {
-        q: `A model rocket is launched straight up from the ground. Its engine gives it a constant upward acceleration of ${a} m/s² for ${t1} s; then the fuel runs out and the rocket is in free fall. Ignore air resistance. Find (a) its speed and height when the fuel runs out, (b) the maximum height it reaches, (c) the total time from launch until it hits the ground, and (d) its speed just before it hits. (e) Sketch v versus t for the whole flight.`,
+        q: `A rocket is launched straight up from the ground. Its engine gives it a constant upward acceleration of ${a} m/s² for ${t1} s; then the fuel runs out and the rocket is in free fall. Ignore air resistance. Find (a) its speed and height when the fuel runs out, (b) the maximum height it reaches, (c) the total time from launch until it hits the ground, and (d) its speed just before it hits. (e) Sketch v versus t for the whole flight.`,
         pts: 15,
         ch: 'k1',
         ref: [
@@ -165,8 +172,9 @@
       const vg = wy + Math.sqrt(va * va - wx * wx),
         hd = deg(Math.asin(Math.abs(wx) / va)),
         t = D / vg,
-        hrs = Math.floor(t),
-        mins = (t - hrs) * 60;
+        totMin = Math.round(t * 60),
+        hrs = Math.floor(totMin / 60),
+        mins = totMin % 60;
       const drift = (Math.abs(wx) * D) / (va + wy);
       return {
         q: `A small plane flies at ${va} km/h relative to the air. Its destination is ${D} km due north. A steady wind blows at ${vw} km/h toward ${wd}. (a) Draw the vector triangle and find the direction in which the pilot must point the plane. (b) Find the plane’s speed relative to the ground. (c) How long does the trip take? (d) If the pilot ignored the wind and pointed the plane due north, how far east or west of the destination would the plane be when it is level with it?`,
@@ -177,7 +185,7 @@
           `Wind components: wₓ = ${s3(wx)} km/h, w_y = ${s3(wy)} km/h.`,
           `(a) The ground velocity must point due north, so the plane’s east component must cancel the wind’s: v_a sin θ = |wₓ| ⇒ sin θ = ${s3(Math.abs(wx))}/${va} ⇒ θ = ${s3(hd)}° ${wx > 0 ? 'west' : 'east'} of north.`,
           `(b) Ground speed = v_a cos θ + w_y = √(v_a² − wₓ²) + w_y = ${s3(vg)} km/h.`,
-          `(c) t = D/v_g = ${D}/${s3(vg)} = ${s3(t)} h (${hrs} h ${Math.round(mins)} min).`,
+          `(c) t = D/v_g = ${D}/${s3(vg)} = ${s3(t)} h (${hrs ? `${hrs} h ` : ''}${mins} min).`,
           `(d) Pointing due north, the ground velocity is (wₓ, v_a + w_y). Northward speed ${s3(va + wy)} km/h, so it is level after ${s3(D / (va + wy))} h, by which time it has drifted |wₓ|·t = ${s3(drift)} km ${wx > 0 ? 'east' : 'west'} of the destination.`
         ].join('\n')
       };
@@ -199,7 +207,7 @@
         Wg = -m * G * d * Math.sin(rad(th)),
         Wf = -mu * N * d;
       return {
-        q: `A worker pulls a ${m} kg crate ${d} m up a ramp inclined at ${th}°, at a constant ${v} m/s, using a rope ${phi ? `angled ${phi}° above the ramp surface` : 'parallel to the ramp'}. The coefficient of kinetic friction between the crate and the ramp is ${mu}. (a) Draw a free-body diagram of the crate. (b) Find the tension in the rope. (c) Find the work done on the crate by the rope, gravity, the normal force and friction, and check that the net work is zero. (d) What power does the worker deliver? (e) How much thermal energy is produced?`,
+        q: `A worker pulls ${art(m, 'a')} ${m} kg crate ${d} m up a ramp inclined at ${th}°, at a constant ${v} m/s, using a rope ${phi ? `angled ${phi}° above the ramp surface` : 'parallel to the ramp'}. The coefficient of kinetic friction between the crate and the ramp is ${mu}. (a) Draw a free-body diagram of the crate. (b) Find the tension in the rope. (c) Find the work done on the crate by the rope, gravity, the normal force and friction, and check that the net work is zero. (d) What power does the worker deliver? (e) How much thermal energy is produced?`,
         pts: 15,
         ch: 'we',
         ref: [
@@ -226,7 +234,7 @@
       const K0 = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2,
         K1 = 0.5 * (m1 + m2) * V * V;
       return {
-        q: `At an intersection, a ${m1} kg car heading east at ${v1} m/s collides with a ${m2} kg car heading north at ${v2} m/s, and the two lock together. (a) Find the speed and direction of the wreck just after the collision. (b) How much kinetic energy is lost, and what fraction of the original is that? (c) The wreck then skids to a stop with μₖ = ${mu}. Draw its free-body diagram while skidding and find how far it slides. (d) Explain why momentum is conserved during the collision even though friction from the road acts.`,
+        q: `At an intersection, ${art(m1, 'a')} ${m1} kg car heading east at ${v1} m/s collides with ${art(m2, 'a')} ${m2} kg car heading north at ${v2} m/s, and the two lock together. (a) Find the speed and direction of the wreck just after the collision. (b) How much kinetic energy is lost, and what fraction of the original is that? (c) The wreck then skids to a stop with μₖ = ${mu}. Draw its free-body diagram while skidding and find how far it slides. (d) Explain why momentum is conserved during the collision even though friction from the road acts.`,
         pts: 15,
         ch: 'mom',
         ref: [
@@ -271,7 +279,7 @@
       const a = ((m2 - mu * m1) * G) / (m1 + m2 + M / 2),
         v = Math.sqrt(2 * a * h);
       return {
-        q: `A ${m1} kg block on a horizontal table is tied to a light string that runs over a pulley at the table’s edge to a hanging ${m2} kg block. The pulley is a uniform disk of mass ${M} kg and radius ${Rc} cm (I = ½MR²), and the string does not slip. The coefficient of kinetic friction between the block and the table is ${mu}. The system is released from rest and starts to move. (a) Draw free-body diagrams for both blocks and the pulley. (b) Find the acceleration of the blocks and the angular acceleration of the pulley. (c) Find the tension in the horizontal and in the vertical part of the string. (d) Find the speed of the blocks after the hanging block has fallen ${h} m.`,
+        q: `${art(m1, 'A')} ${m1} kg block on a horizontal table is tied to a light string that runs over a pulley at the table’s edge to a hanging ${m2} kg block. The pulley is a uniform disk of mass ${M} kg and radius ${Rc} cm (I = ½MR²), and the string does not slip. The coefficient of kinetic friction between the block and the table is ${mu}. The system is released from rest and starts to move. (a) Draw free-body diagrams for both blocks and the pulley. (b) Find the acceleration of the blocks and the angular acceleration of the pulley. (c) Find the tension in the horizontal and in the vertical part of the string. (d) Find the speed of the blocks after the hanging block has fallen ${h} m.`,
         pts: 15,
         ch: 'rot',
         ref: [
@@ -297,7 +305,7 @@
         const K1 = 0.5 * I1 * (2 * Math.PI * f1) ** 2,
           K2 = 0.5 * I2 * (2 * Math.PI * f2) ** 2;
         return {
-          q: `A figure skater spins at ${f1} rev/s with her arms stretched out, holding a ${m} kg weight in each hand ${r1} m from the spin axis. Without the weights, her body has I = ${Ib} kg·m²; treat that as unchanged and her arms as massless. She pulls the weights in to ${r2} m from the axis. Ignore friction with the ice. (a) Find her total moment of inertia before and after. (b) Find her new spin rate in rev/s. (c) Find her rotational kinetic energy before and after. Where does the extra energy come from? (d) Why is angular momentum conserved even though she pulls on the weights?`,
+          q: `A figure skater spins at ${f1} rev/s with her arms stretched out, holding ${art(m, 'a')} ${m} kg weight in each hand ${r1} m from the spin axis. Without the weights, her body has I = ${Ib} kg·m²; treat that as unchanged and her arms as massless. She pulls the weights in to ${r2} m from the axis. Ignore friction with the ice. (a) Find her total moment of inertia before and after. (b) Find her new spin rate in rev/s. (c) Find her rotational kinetic energy before and after. Where does the extra energy come from? (d) Why is angular momentum conserved even though she pulls on the weights?`,
           pts: 15,
           ch: 'rot2',
           ref: [
@@ -369,7 +377,7 @@
           wetMax = Math.sqrt(muw * G * r),
           ok = v <= wetMax;
         return {
-          q: `A ${m} kg car rounds a flat (unbanked) curve of radius ${r} m at ${vk} km/h. On dry pavement the coefficient of static friction between the tires and the road is ${mus}. (a) Draw a free-body diagram of the car, seen from behind, and say which force provides the centripetal acceleration. (b) What friction force is needed at ${vk} km/h, and what is the maximum safe speed in km/h? (c) On a wet day μₛ drops to ${muw}. Can the car still take the curve at ${vk} km/h? (d) What is the smallest radius the car could take at ${vk} km/h on the wet road?`,
+          q: `${art(m, 'A')} ${m} kg car rounds a flat (unbanked) curve of radius ${r} m at ${vk} km/h. On dry pavement the coefficient of static friction between the tires and the road is ${mus}. (a) Draw a free-body diagram of the car, seen from behind, and say which force provides the centripetal acceleration. (b) What friction force is needed at ${vk} km/h, and what is the maximum safe speed in km/h? (c) On a wet day μₛ drops to ${muw}. Can the car still take the curve at ${vk} km/h? (d) What is the smallest radius the car could take at ${vk} km/h on the wet road?`,
           pts: 15,
           ch: 'cd',
           ref: [
@@ -387,7 +395,7 @@
         r = L * Math.sin(rad(th)),
         v = Math.sqrt(G * r * Math.tan(rad(th)));
       return {
-        q: `A ${m} kg ball on a light string ${L} m long moves in a horizontal circle at constant speed, with the string at ${th}° from the vertical (a conical pendulum). (a) Draw a free-body diagram of the ball, and say what provides the centripetal force. (b) Find the tension in the string. (c) Find the radius of the circle and the ball’s speed. (d) Find the time for one revolution.`,
+        q: `${art(m, 'A')} ${m} kg ball on a light string ${L} m long moves in a horizontal circle at constant speed, with the string at ${th}° from the vertical (a conical pendulum). (a) Draw a free-body diagram of the ball, and say what provides the centripetal force. (b) Find the tension in the string. (c) Find the radius of the circle and the ball’s speed. (d) Find the time for one revolution.`,
         pts: 15,
         ch: 'cd',
         ref: [
@@ -416,7 +424,7 @@
         E1 = E - mu * m * G * Lr;
       const stop = n % 2 === 0 ? rem : Lr - rem;
       return {
-        q: `A ${m} kg block is pushed against a horizontal spring (k = ${k} N/m), compressing it ${xc} cm, and released. The track is frictionless except for a rough patch ${Lr} m long (μₖ = ${mu}) between the spring and a frictionless ramp. (a) Find the block’s speed as it leaves the spring. (b) Find its speed just after it first crosses the rough patch. (c) How high up the ramp does it go? (d) The block slides back down, and is pushed back each time it reaches the spring. Where does it finally stop? For each part, state your system and which energies change.`,
+        q: `${art(m, 'A')} ${m} kg block is pushed against a horizontal spring (k = ${k} N/m), compressing it ${xc} cm, and released. The track is frictionless except for a rough patch ${Lr} m long (μₖ = ${mu}) between the spring and a frictionless ramp. (a) Find the block’s speed as it leaves the spring. (b) Find its speed just after it first crosses the rough patch. (c) How high up the ramp does it go? (d) The block slides back down, and is pushed back each time it reaches the spring. Where does it finally stop? For each part, state your system and which energies change.`,
         pts: 15,
         ch: 'we',
         ref: [
@@ -445,13 +453,13 @@
       } while (ratio < 1.15 || ratio > 1.98);
       const v = J / m - v0;
       return {
-        q: `A ${m} kg ball moving at ${v0} m/s hits a wall head-on and bounces straight back. While it touches the wall, the force on it rises steadily from zero to ${F} N over ${t1} ms, stays at ${F} N for ${t2} ms, and then falls steadily back to zero over ${t3} ms. (a) Sketch the force–time graph and find the impulse on the ball. (b) Find the ball’s speed as it leaves the wall. (c) Find the average force during the contact. (d) What fraction of its kinetic energy does the ball lose?`,
+        q: `${art(m, 'A')} ${m} kg ball moving at ${v0} m/s hits a wall head-on and bounces straight back. While it touches the wall, the force on it rises steadily from zero to ${F} N over ${t1} ms, stays at ${F} N for ${t2} ms, and then falls steadily back to zero over ${t3} ms. (a) Sketch the force–time graph and find the impulse on the ball. (b) Find the ball’s speed as it leaves the wall. (c) Find the average force during the contact. (d) What fraction of its kinetic energy does the ball lose?`,
         pts: 15,
         ch: 'mom',
         ref: [
           `Take "away from the wall" as positive, so the initial velocity is −${v0} m/s.`,
           `(a) F–t graph: a trapezoid. It ramps up from 0 to ${F} N over ${t1} ms, stays flat for ${t2} ms, and ramps down over ${t3} ms. Impulse = area = F(½t₁ + t₂ + ½t₃) = ${F} × ${(t1 / 2 + t2 + t3 / 2) / 1000} s = ${s3(J)} N·s, away from the wall.`,
-          `(b) J = mv_f − mv_i = mv_f + mv₀ ⇒ v_f = J/m − v₀ = ${s3(J)}/${m} − ${v0} = ${s3(v)} m/s, away from the wall.`,
+          `(b) J = mv_f − mv_i = mv_f + mv₀ ⇒ v_f = J/m − v₀ = ${sig(J, 4)}/${m} − ${v0} = ${s3(v)} m/s, away from the wall.`,
           `(c) F_avg = J/Δt = ${s3(J)}/${(t1 + t2 + t3) / 1000} s = ${s3(J / ((t1 + t2 + t3) / 1000))} N.`,
           `(d) Fraction of K lost = 1 − (v_f/v₀)² = 1 − (${s3(v)}/${v0})² = ${s3(1 - (v / v0) ** 2)}.`
         ].join('\n')
@@ -474,11 +482,11 @@
       const s1 = Math.max(0.3, Math.round(smax * (R(30, 80) / 100) * 10) / 10);
       const Nw = (G * Math.cos(rad(th)) * ((M * L) / 2 + m * s1)) / (L * Math.sin(rad(th)));
       return {
-        q: `A uniform ${L} m ladder of mass ${M} kg leans against a frictionless vertical wall, making ${th}° with the floor. The coefficient of static friction between the ladder and the floor is ${mu}. A ${m} kg painter climbs the ladder. (a) Draw a free-body diagram of the ladder. (b) When the painter is ${s1} m up the ladder (measured along it), find the force from the wall, the normal force from the floor, and the friction force from the floor. (c) How far up the ladder can the painter climb before it starts to slip?`,
+        q: `A uniform ${L} m ladder of mass ${M} kg leans against a frictionless vertical wall, making ${th}° with the floor. The coefficient of static friction between the ladder and the floor is ${mu}. ${art(m, 'A')} ${m} kg painter climbs the ladder. (a) Draw a free-body diagram of the ladder. (b) When the painter is ${s1} m up the ladder (measured along it), find the force from the wall, the normal force from the floor, and the friction force from the floor. (c) How far up the ladder can the painter climb before it starts to slip?`,
         pts: 15,
         ch: 'rot2',
         ref: [
-          'FBD (ladder): weight Mg at the midpoint; the painter’s weight mg at distance s along the ladder; at the wall, a horizontal normal force N_w only (frictionless); at the floor, an upward normal force N_f and static friction f toward the wall.',
+          'FBD (ladder): weight Mg at the midpoint; the painter’s push on the ladder, straight down and equal to the painter’s weight mg, at distance s along it; at the wall, a horizontal normal force N_w only (frictionless); at the floor, an upward normal force N_f and static friction f toward the wall.',
           'Forces: horizontal f = N_w; vertical N_f = (M + m)g. Torques about the foot: N_w·L sin θ = Mg(L/2) cos θ + mg·s cos θ.',
           `(b) s = ${s1} m: N_w = g cos θ(ML/2 + ms)/(L sin θ) = ${s3(Nw)} N; N_f = (${M} + ${m})(9.8) = ${s3((M + m) * G)} N; f = N_w = ${s3(Nw)} N, toward the wall. Check: f ≤ μₛN_f = ${s3(mu * (M + m) * G)} N, so it holds.`,
           `(c) Slipping starts when f = μₛN_f = ${s3(mu * (M + m) * G)} N. Put N_w = μₛ(M + m)g into the torque equation: s_max = [μₛ(M + m)L sin θ − (ML/2) cos θ]/(m cos θ) = ${s3(smax)} m along the ladder (${s3((100 * smax) / L)}% of the way up).`
@@ -517,7 +525,7 @@
         F2 = Math.round(Fmax * (R(130, 200) / 100));
       const a1 = F1 / (m1 + m2);
       return {
-        q: `A ${m1} kg block sits on top of a ${m2} kg block, which rests on a frictionless floor. Between the blocks μₛ = ${mus} and μₖ = ${muk}. A horizontal force pulls on the bottom block. (a) Draw a free-body diagram for each block, and say which force accelerates the top block. (b) What is the largest force for which the blocks move together? (c) If the force is ${F1} N, find the acceleration and the friction force on the top block. (d) If the force is ${F2} N, find the acceleration of each block.`,
+        q: `${art(m1, 'A')} ${m1} kg block sits on top of ${art(m2, 'a')} ${m2} kg block, which rests on a frictionless floor. Between the blocks μₛ = ${mus} and μₖ = ${muk}. A horizontal force pulls on the bottom block. (a) Draw a free-body diagram for each block, and say which force accelerates the top block. (b) What is the largest force for which the blocks move together? (c) If the force is ${F1} N, find the acceleration and the friction force on the top block. (d) If the force is ${F2} N, find the acceleration of each block.`,
         pts: 15,
         ch: 'nl',
         ref: [

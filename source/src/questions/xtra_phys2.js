@@ -21,7 +21,9 @@
     q.steps = (q.steps || []).map(fixN);
     q.hint = fixN(q.hint);
     q.options.forEach(o => (o.html = fixN(o.html)));
-    if (q.num && q.num.show) q.num.show = fixN(q.num.show);
+    if (q.num && q.num.show) q.num.show = fixN(q.num.show).replace(/ °/g, '°');
+    if (q.num && q.num.post) q.num.post = q.num.post.replace(/^ °/, '°');
+    q.options.forEach(o => (o.html = o.html.replace(/ °/g, '°')));
     return q;
   };
   const cl = f => () => {
@@ -745,7 +747,7 @@
       const E = 0.5 * k * x * x;
       const d = E / (m * g * (Math.sin(rd(th)) + mu * Math.cos(rd(th))));
       return pn(
-        `A ${m} kg block is pressed ${f3(x)} m against a spring (k = ${k} N/m) at the foot of a ${th}° incline and released. The block travels up the rough incline (μ<sub>k</sub> = ${mu}) and comes to rest. Measured along the incline from its starting point, how far does it travel?`,
+        `A ${m} kg block is pressed ${f3(x)} m against a spring (k = ${k} N/m) at the foot of a ${th}° incline and released. The block travels up the rough incline (μ<sub>k</sub> = ${mu}) and comes momentarily to rest. Measured along the incline from its starting point, how far up the incline does it go?`,
         d,
         'm',
         ok(
@@ -2693,10 +2695,10 @@
       if (sd < 0.05) return gLab2();
       const sdom = sd / Math.sqrt(n);
       const data = xs.map(x => x.toFixed(1)).join(', ');
-      const unit = pick(['s', 'cm', 'g']);
+      const [qty, unit] = pick([['a length', 'cm'], ['a time', 's'], ['a mass', 'g']]);
       if (v === 0)
         return pn(
-          `Repeated measurements of a length: ${data} ${unit}. What is the mean?`,
+          `Repeated measurements of ${qty}: ${data} ${unit}. What is the mean?`,
           mean,
           unit,
           ok(mean, (Math.max(...xs) + Math.min(...xs)) / 2, sd, xs[Math.floor(n / 2)], (mean * n) / (n - 1)),
@@ -2742,7 +2744,7 @@
         db = rr(1, 8, 1) / 10;
       const t = Math.abs(a - b) / Math.sqrt(da * da + db * db);
       return pn(
-        `Two measurements of the ${ctx[0]}: ${a} ± ${da} ${ctx[1]} and ${b} ± ${db} ${ctx[1]}. What is t′?`,
+        `Two measurements of the ${ctx[0]}: ${a.toFixed(1)} ± ${da.toFixed(1)} ${ctx[1]} and ${b.toFixed(1)} ± ${db.toFixed(1)} ${ctx[1]}. What is t′?`,
         t,
         '',
         ok(
@@ -2752,7 +2754,7 @@
           Math.abs(a - b),
           Math.abs(a - b) / Math.sqrt(da * db)
         ),
-        ['t′ = |a − b|/√(δa² + δb²).', `t′ = ${f3(Math.abs(a - b))}/√(${da}² + ${db}²) = ${f3(t)}.`]
+        ['t′ = |a − b|/√(δa² + δb²).', `t′ = ${f3(Math.abs(a - b))}/√(${da.toFixed(1)}² + ${db.toFixed(1)}²) = ${f3(t)}.`]
       );
     }
     if (v === 4) {
@@ -2761,7 +2763,7 @@
         db = rr(1, 5, 1) / 10;
       const target = pick([0.5, 2, 4]);
       const diff = target * Math.sqrt(da * da + db * db);
-      const b = round(a + diff, 2);
+      const b = round(a + diff, 1);
       const tt = Math.abs(a - b) / Math.sqrt(da * da + db * db);
       const concl =
         tt < 1
@@ -2771,7 +2773,7 @@
             : 'The result is inconclusive.';
       const all = ['The results agree within uncertainty.', 'The results disagree.', 'The result is inconclusive.'];
       return mc(
-        `Using the usual guideline (t′ &lt; 1 agree, t′ &gt; 3 disagree, in between inconclusive), what do you conclude when comparing ${a} ± ${da} with ${f3(b)} ± ${db}?`,
+        `Using the usual guideline (t′ &lt; 1 agree, t′ &gt; 3 disagree, in between inconclusive), what do you conclude when comparing ${a.toFixed(1)} ± ${da.toFixed(1)} with ${b.toFixed(1)} ± ${db.toFixed(1)}?`,
         concl,
         all
           .filter(s => s !== concl)
@@ -2779,7 +2781,7 @@
             'The uncertainties are too small to compare.',
             'The measurement with the larger uncertainty is wrong.'
           ]),
-        [`t′ = ${f3(Math.abs(a - b))}/√(${da}² + ${db}²) = ${f3(tt)}.`, concl],
+        [`t′ = ${f3(Math.abs(a - b))}/√(${da.toFixed(1)}² + ${db.toFixed(1)}²) = ${f3(tt)}.`, concl],
         'Compute t′ first.'
       );
     }
@@ -2793,18 +2795,18 @@
         const z = x + y,
           dz = Math.sqrt(dx * dx + dy * dy);
         return pn(
-          `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = x + y?`,
+          `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = x + y?`,
           dz,
           '',
           ok(dz, dx + dy, Math.abs(dx - dy), dx * dy, dz * 2),
-          ['For sums: δz = √(δx² + δy²).', `δz = √(${dx}² + ${dy}²) = ${f3(dz)} (z = ${f3(z)}).`]
+          ['For sums: δz = √(δx² + δy²).', `δz = √(${dx.toFixed(1)}² + ${dy.toFixed(1)}²) = ${f3(dz)} (z = ${f3(z)}).`]
         );
       }
       if (kind === 1) {
         const z = x * y,
           dz = z * Math.sqrt((dx / x) ** 2 + (dy / y) ** 2);
         return pn(
-          `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = xy?`,
+          `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = xy?`,
           dz,
           '',
           ok(
@@ -2816,7 +2818,7 @@
           ),
           [
             'For products add relative uncertainties in quadrature: δz/z = √((δx/x)² + (δy/y)²).',
-            `z = ${f3(z)}, δz = ${f3(z)}·√((${dx}/${x})² + (${dy}/${y})²) = ${f3(dz)}.`
+            `z = ${f3(z)}, δz = ${f3(z)}·√((${dx.toFixed(1)}/${x.toFixed(1)})² + (${dy.toFixed(1)}/${y.toFixed(1)})²) = ${f3(dz)}.`
           ]
         );
       }
@@ -2825,7 +2827,7 @@
           rel = Math.sqrt(((2 * dx) / x) ** 2 + (dy / y) ** 2),
           dz = z * rel;
         return pn(
-          `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = x²y?`,
+          `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = x²y?`,
           dz,
           '',
           ok(
@@ -2844,7 +2846,7 @@
       const z = x / y,
         dz = z * Math.sqrt((dx / x) ** 2 + (dy / y) ** 2);
       return pn(
-        `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = x/y?`,
+        `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = x/y?`,
         dz,
         '',
         ok(dz, z * (dx / x + dy / y), z * (dx / x - dy / y), dx / dy, Math.sqrt(dx * dx + dy * dy)),
@@ -2859,7 +2861,7 @@
       const gg = (4 * Math.PI ** 2 * L) / (T * T),
         rel = Math.sqrt((dL / L) ** 2 + ((2 * dT) / T) ** 2);
       return pn(
-        `A pendulum has L = ${f3(L)} ± ${f3(dL)} m and period T = ${f3(T)} ± ${f3(dT)} s. Using g = 4π²L/T², what is the uncertainty in g?`,
+        `A pendulum has L = ${L.toFixed(3)} ± ${dL.toFixed(3)} m and period T = ${T.toFixed(2)} ± ${dT.toFixed(2)} s. Using g = 4π²L/T², what is the uncertainty in g?`,
         gg * rel,
         'm/s²',
         ok(

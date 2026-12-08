@@ -700,7 +700,7 @@ function xcHybDomains() {
   const kind = pick(['hyb', 'hyb', 'p']);
   if (kind === 'hyb')
     return mc(
-      `A central atom has ${sg} σ-bonded atom${sg > 1 ? 's' : ''} and ${lp} lone pair${lp === 1 ? '' : 's'}. What is its hybridization?`,
+      `${sg > 1 ? 'A central atom' : 'An atom'} has ${sg} σ-bonded atom${sg > 1 ? 's' : ''} and ${lp} lone pair${lp === 1 ? '' : 's'}. What is its hybridization?`,
       hy,
       XC_HYB.filter(h => h !== hy),
       [`Electron domains = ${sg} + ${lp} = ${dom}.`, `${dom} domains ⇒ ${hy} (2 sp, 3 sp², 4 sp³, 5 sp³d, 6 sp³d²).`],
@@ -1202,6 +1202,8 @@ function xcGreenE() {
   const k = R(0, 3);
   if (k === 0) {
     const [eq, r, d, nm] = pick(XC_GREEN);
+    // Course convention: water is not counted as waste, so this all-by-products-are-waste form skips water by-products.
+    if (/→.*H₂O/.test(eq)) return xcGreenE();
     const ae = ((d[0] * MM(d[1])) / r.reduce((s, [c, f]) => s + c * MM(f), 0)) * 100;
     if (ae > 99.9) return xcGreenE();
     const E = (100 - ae) / ae;
@@ -1336,7 +1338,7 @@ const XC_GT = [
     'Averaging reduces random but not systematic error.'
   ],
   [
-    'A burette reading is the difference of two readings, so it carries somewhat more uncertainty than one reading.',
+    'A volume delivered from a burette is the difference of two readings, so it carries somewhat more uncertainty than one reading.',
     'Both readings contribute uncertainty.'
   ],
   [

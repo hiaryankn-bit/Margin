@@ -62,7 +62,7 @@ function gVecSum() {
       hint: 'Add components, never magnitudes.'
     });
   return xpNq(stem + 'What is the direction of P + Q, counter-clockwise from +x (0° to 360°)?', ang, {
-    unit: '°',
+    fmt: v => xpS(v) + '°',
     wrong: [Math.atan(sy / sx) / D2R, mod(ang + 180, 360), mod(90 - ang, 360), (ta + tb) / 2, Math.atan(sx / sy) / D2R],
     steps: [
       ...steps,
@@ -158,7 +158,7 @@ function gVecDot() {
       hint: 'Multiply matching components and add.'
     });
   return xpNq(stem + 'What is the angle between A and B?', phi, {
-    unit: '°',
+    fmt: v => xpS(v) + '°',
     wrong: [
       180 - phi,
       Math.acos(dot / (ma + mb)) / D2R || 10,
@@ -324,7 +324,7 @@ function gVecQuad() {
   const un = { velocity: 'm/s', displacement: 'm', force: 'N', acceleration: 'm/s²' }[nm];
   const ref = Math.atan(Math.abs(y / x)) / D2R;
   return xpMc(
-    `A ${nm} vector has components (${xpNum(x)}, ${xpNum(y)}) ${un}. Measured counter-clockwise from +x, its direction angle is…`,
+    `${/^[aeiou]/.test(nm) ? 'An' : 'A'} ${nm} vector has components (${xpNum(x)}, ${xpNum(y)}) ${un}. Measured counter-clockwise from +x, its direction angle is…`,
     rng[quad - 1],
     rng
       .filter((_, i) => i !== quad - 1)
@@ -737,7 +737,7 @@ function gKinConcept() {
   const k = R(0, 2);
   if (k === 0)
     return xpMc(
-      `A ${obj} is thrown straight up at ${v0} m/s ${xpGn}. At the very top of its flight, its velocity and acceleration are…`,
+      `${/^[aeiou]/.test(obj) ? 'An' : 'A'} ${obj} is thrown straight up at ${v0} m/s ${xpGn}. At the very top of its flight, its velocity and acceleration are…`,
       `v = 0 and a = 9.8 m/s² downward`,
       [
         'v = 0 and a = 0',
@@ -753,7 +753,7 @@ function gKinConcept() {
     );
   if (k === 1)
     return xpMc(
-      `A ${obj} is thrown straight up at ${v0} m/s and lands back at the same height ${xpGn}. Which statement about the whole trip (up and back down) is correct?`,
+      `${/^[aeiou]/.test(obj) ? 'An' : 'A'} ${obj} is thrown straight up at ${v0} m/s and lands back at the same height ${xpGn}. Which statement about the whole trip (up and back down) is correct?`,
       'The acceleration is 9.8 m/s² downward at every instant, and the displacement is zero.',
       [
         'The acceleration is zero at the top, so the net displacement is zero.',
@@ -769,7 +769,7 @@ function gKinConcept() {
     );
   const dir = pick(['up', 'down']);
   return xpMc(
-    `A ${obj} is moving ${dir} and its speed is increasing in free fall (no air resistance) ${xpGn}. The sign of its velocity and acceleration (up is positive) are…`,
+    `${/^[aeiou]/.test(obj) ? 'An' : 'A'} ${obj} is moving ${dir} and its speed is increasing in free fall (no air resistance) ${xpGn}. The sign of its velocity and acceleration (up is positive) are…`,
     dir === 'down'
       ? 'velocity negative, acceleration negative'
       : 'This cannot happen: in free fall moving upward the speed decreases.',
@@ -916,7 +916,7 @@ function gIncCrit() {
     `A ${o} just begins to slide on a board when the board is tilted to a certain angle. If μ<sub>s</sub> = ${mu}, what is that angle?`,
     th,
     {
-      unit: '°',
+      fmt: v => xpS(v) + '°',
       wrong: [
         Math.asin(Math.min(0.99, mu)) / D2R,
         Math.acos(Math.min(0.99, mu)) / D2R,
@@ -1247,7 +1247,7 @@ function gNCollide() {
     );
   const ratio = m2 / m1;
   return xpNq(
-    `A ${m1} kg ${thing[0]} and a ${m2} kg ${thing[1]} collide. How many times larger is the ${thing[0]}’s acceleration than the ${thing[1]}’s acceleration during contact?`,
+    `A ${m1} kg ${thing[0]} and a ${m2} kg ${thing[1]} collide. How many times larger is the acceleration of the lighter object than the acceleration of the heavier one during contact?`,
     ratio,
     {
       wrong: [1, 1 / ratio, ratio * ratio, ratio + 1, ratio - 1 || 0.5],
@@ -1262,32 +1262,32 @@ function gNCollide() {
 
 function gNNet() {
   const m = R(2, 20);
-  const F1 = R(10, 80),
-    F2 = R(5, 70),
-    f = R(2, 30);
-  const fdir = pick(['left', 'right']);
-  const net = F1 - F2 + (fdir === 'right' ? f : -f);
+  const P = R(20, 90),
+    Q = R(5, 40),
+    f = R(2, 25);
+  const net = P - Q - f;
   if (net === 0) return gNNet();
+  const side = pick(['right', 'left']),
+    opp = side === 'right' ? 'left' : 'right';
   const o = xpObj();
-  const a = net / m;
-  const side = x => (x > 0 ? 'to the right' : 'to the left');
-  const fmt = x => `${xpS(Math.abs(x))} m/s² ${side(x)}`;
-  const wrongNet = (F1 - F2) / m;
+  const a = Math.abs(net) / m;
+  const dirOf = x => (x > 0 ? side : opp);
+  const fmt = (v, d) => `${xpS(v)} m/s² to the ${d}`;
   return xpMc(
-    `A ${m} kg ${o} on a horizontal surface is pushed ${F1} N to the right and ${F2} N to the left, while a friction force of ${f} N acts to the ${fdir}. What is its acceleration?`,
-    fmt(a),
+    `A ${m} kg ${o} is sliding to the ${side} on a horizontal surface${net < 0 ? ' and is slowing down' : ''}. It is pushed ${P} N to the ${side} and ${Q} N to the ${opp}, and kinetic friction of ${f} N acts on it. What is its acceleration?`,
+    fmt(a, dirOf(net)),
     [
-      fmt(wrongNet),
-      fmt(-a),
-      `${xpS((F1 + F2 + f) / m)} m/s² to the right`,
-      fmt((F1 - F2 + (fdir === 'right' ? -f : f)) / m),
-      fmt(net)
+      fmt(a, net > 0 ? opp : side),
+      fmt(Math.abs(P - Q) / m, P - Q > 0 ? side : opp),
+      fmt(Math.abs(P - Q + f) / m, P - Q + f > 0 ? side : opp),
+      fmt((P + Q + f) / m, side),
+      fmt(Math.abs(net), dirOf(net))
     ],
     [
-      `Right positive: ΣF = ${F1} − ${F2} ${fdir === 'right' ? '+' : '−'} ${f} = ${net} N.`,
-      `a = ΣF/m = ${net}/${m} = ${xpS(Math.abs(a))} m/s² ${side(a)}. Weight and normal force cancel vertically.`
+      `Take the sliding direction (${side}) as positive. Kinetic friction opposes the motion, so it points ${opp}: ΣF = ${P} − ${Q} − ${f} = ${net} N.`,
+      `a = ΣF/m = ${net}/${m}, so ${xpS(a)} m/s² to the ${dirOf(net)}. Weight and normal force cancel vertically.`
     ],
-    'Add all horizontal forces with signs, then divide by the mass.'
+    'Add all horizontal forces with signs (friction opposes the sliding), then divide by the mass.'
   );
 }
 
@@ -1502,13 +1502,13 @@ function gNTension() {
     m2 = R(1, 4);
   return xpMc(
     `A ${m1} kg block and a ${m2} kg block hang from the two ends of a light rope over a frictionless pulley and are released ${xpGn}. How does the rope’s tension T compare with the two weights?`,
-    `${m2}g < T < ${m1}g`,
+    `${m2} kg weight (${xpS(m2 * XPG)} N) < T < ${m1} kg weight (${xpS(m1 * XPG)} N)`,
     [
-      `T = ${m1}g`,
-      `T = ${m2}g`,
-      `T = ${m1 + m2}g`,
-      `T = (${m1} + ${m2})g/2 exactly, whatever the masses`,
-      `T > ${m1}g`
+      `T equals the ${m1} kg block’s weight, ${xpS(m1 * XPG)} N`,
+      `T equals the ${m2} kg block’s weight, ${xpS(m2 * XPG)} N`,
+      `T equals the total weight, ${xpS((m1 + m2) * XPG)} N`,
+      `T equals the average of the two weights, ${xpS(((m1 + m2) * XPG) / 2)} N`,
+      `T is larger than the ${m1} kg block’s weight`
     ],
     [
       'The heavy block accelerates down, so T < m₁g. The light block accelerates up, so T > m₂g.',
@@ -1735,19 +1735,25 @@ function gNMoon() {
 }
 
 const XP_CART = [
-  ['A horse', 'a cart', 'the horse’s hooves push backward on the ground and the ground pushes the horse forward'],
-  ['A tugboat', 'a barge', 'the propeller pushes water backward and the water pushes the tug forward'],
+  [
+    'A horse',
+    'a cart',
+    'the ground',
+    'the horse’s hooves push backward on the ground and the ground pushes the horse forward'
+  ],
+  ['A tugboat', 'a barge', 'the water', 'the propeller pushes water backward and the water pushes the tug forward'],
   [
     'A sprinter',
     'a sled',
+    'the ground',
     'the sprinter’s shoes push backward on the ground and the ground pushes the sprinter forward'
   ]
 ];
 function gNHorse() {
-  const [a, b, how] = pick(XP_CART);
+  const [a, b, ext, how] = pick(XP_CART);
   return xpMc(
-    `${a} pulls ${b} forward and the pair speeds up. ${b.charAt(0).toUpperCase() + b.slice(1)} pulls back on ${a.toLowerCase().replace('a ', 'the ')} with a force equal in size to the forward pull. Why can they accelerate?`,
-    `The force pair acts on different objects; the system accelerates because the ground exerts an external forward force (${how}) that is larger than the resistance.`,
+    `${a} pulls ${b} forward and the pair speeds up. ${b.replace(/^a /, 'The ')} pulls back on ${a.toLowerCase().replace('a ', 'the ')} with a force equal in size to the forward pull. Why can they accelerate?`,
+    `The force pair acts on different objects; the system accelerates because ${ext} exerts an external forward force (${how}) that is larger than the resistance.`,
     [
       'The forward pull is slightly larger than the backward pull, so the third law fails during acceleration.',
       'The pair of forces cancel, so they cannot accelerate; they must be moving by inertia.',
@@ -1756,7 +1762,7 @@ function gNHorse() {
     ],
     [
       'Third-law forces always have equal size and act on different objects, so they do not cancel on any one object.',
-      'The net external force on the system includes the ground’s forward push minus resistance; that nonzero net force gives the acceleration.'
+      `The net external force on the system includes the forward push from ${ext} minus resistance; that nonzero net force gives the acceleration.`
     ],
     'Look at the external forces on each object separately.'
   );

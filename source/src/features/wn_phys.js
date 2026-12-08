@@ -19,7 +19,7 @@
       'Circular kinematics is on the sheet. Concept questions check that the acceleration points to the centre even at constant speed. On a free-body diagram, never draw a separate "centripetal force": it is the net inward force.'
     ],
     newton: [
-      'Concept questions target third-law pairs (they act on different objects, so they never cancel) and the idea that motion needs a force. On long answers, a correct free-body diagram with labelled forces and chosen axes earns marks before any algebra.'
+      'Concept questions target third-law pairs (they act on different objects, so they never cancel) and the misconception that motion needs a force (constant velocity needs zero net force). On long answers, a correct free-body diagram with labelled forces and chosen axes earns marks before any algebra.'
     ],
     lab: [
       'Uncertainty rules and t′ come from the lab manual, not the formula sheet. Combine uncertainties in quadrature, round the uncertainty to one or two significant figures and the value to the same decimal place, and state what t′ means in words.'

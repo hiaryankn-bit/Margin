@@ -3527,8 +3527,8 @@ function g135cpoly() {
         `z = ${cs(a, 2 * b)} or z = ${cs(a, -2 * b)}`
       ],
       [
-        `Quadratic formula: z = (${-p} ± √(${p * p} − ${4 * q}))/2 = (${-p} ± √(${p * p - 4 * q}))/2.`,
-        `√(${p * p - 4 * q}) = ${2 * b}i, so z = ${a} ± ${b}i.`
+        `Quadratic formula: the discriminant is ${minus(p * p)} − ${4 * q} = ${minus(p * p - 4 * q)} = (${2 * b}i)².`,
+        `So z = (${minus(-p)} ± ${2 * b}i)/2 = ${cs(a, b)} or ${cs(a, -b)}.`
       ],
       'Discriminant negative ⇒ complex conjugate roots.'
     );
@@ -11500,7 +11500,7 @@ function gSplit() {
       return tf(
         `x² ≡ 1 ${MOD(p * q)} has exactly two solutions, x ≡ ±1.`,
         false,
-        `Split: x ≡ ±1 mod ${p} and x ≡ ±1 mod ${q} give ${sols(x => x * x - 1, p).length} × ${sols(x => x * x - 1, q).length} = ${sols(x => x * x - 1, p * q).length} solutions: ${sols(x => x * x - 1, p * q).join(', ')}.`
+        `Split: x² ≡ 1 ${MOD(p)} has solutions x ≡ ${sols(x => x * x - 1, p).join(', ')} and x² ≡ 1 ${MOD(q)} has x ≡ ${sols(x => x * x - 1, q).join(', ')}, so there are ${sols(x => x * x - 1, p).length} × ${sols(x => x * x - 1, q).length} = ${sols(x => x * x - 1, p * q).length} solutions ${MOD(p * q)}: ${sols(x => x * x - 1, p * q).join(', ')}.`
       );
     }
   ]);
@@ -17435,11 +17435,13 @@ xAdd('phlab', 'expts', 0.55, gLinX);
 
 // ---------- small helpers ----------
 // Write negative numbers with a real minus sign everywhere in a generated question (prompt, options, steps).
+// "3√2i" reads as 3√(2i): put a space before i after a root
+const xm5sqi = h => String(h).replace(/(√\d+)i\b/g, '$1 i');
 const xm5neg = q => {
   for (const p of q.multi || [q]) {
-    p.prompt = negFix(p.prompt);
-    p.steps = (p.steps || []).map(negFix);
-    for (const o of p.options || []) o.html = negFix(o.html);
+    p.prompt = xm5sqi(negFix(p.prompt));
+    p.steps = (p.steps || []).map(x => xm5sqi(negFix(x)));
+    for (const o of p.options || []) o.html = xm5sqi(negFix(o.html));
   }
   return q;
 };
@@ -17569,7 +17571,7 @@ function xm5TrapCrt() {
     );
   const M = Math.random() < 0.5 ? m1 * m2 : m1 + m2;
   return tf(
-    `The system ${sys} has exactly one solution modulo ${M}.`,
+    `The system ${sys} has a unique solution modulo ${M}${M === m1 * m2 ? ` = ${m1}·${m2}` : ` = ${m1} + ${m2}`}.`,
     M === m1 * m2,
     M === m1 * m2
       ? `gcd(${m1}, ${m2}) = 1, so by CRT the solution is unique modulo ${m1}·${m2} = ${M}.`
@@ -17620,7 +17622,11 @@ function xm5TrapFltInv() {
     `In ${Z(p)}, ${INV(a)} = ${C(xm5sup(a, k))}.`,
     t,
     t
-      ? `${p} is prime and ${p} ∤ ${a}, so by FℓT ${a}·${xm5sup(a, k)} = ${xm5sup(a, p - 1)} ≡ 1 (mod ${p}).`
+      ? `${a}·${xm5sup(a, k)} = ${xm5sup(a, k + 1)}. ${p} is prime and ${p} ∤ ${a}, so by FℓT ${xm5sup(a, p - 1)} ≡ 1 (mod ${p})${
+          k + 1 === p - 1
+            ? ''
+            : `, and ${xm5sup(a, k + 1)} = ${xm5sup(a, p - 1)}·${xm5sup(a, k + 2 - p)} ≡ ${xm5sup(a, k + 2 - p)} = ${a ** (k + 2 - p)} ≡ 1 (mod ${p})`
+        }. So the product is ≡ 1.`
       : `${a}·${xm5sup(a, k)} = ${xm5sup(a, k + 1)} ≡ ${powmod(a, k + 1, p)} (mod ${p}), not 1. FℓT gives ${INV(a)} = ${C(xm5sup(a, p - 2))}.`,
     xm5H
   );
@@ -17668,7 +17674,10 @@ const xm5angP = k => {
   if (k > 12) k -= 24;
   return k < 0 ? '−' + xm5ang(-k) : xm5ang(k);
 };
-const xm5cis = (r, a) => (String(r) === '1' ? `cos ${a} + i sin ${a}` : `${r}(cos ${a} + i sin ${a})`);
+const xm5cis = (r, a) => {
+  if (a[0] === '−') a = `(${a})`;
+  return String(r) === '1' ? `cos ${a} + i sin ${a}` : `${r}(cos ${a} + i sin ${a})`;
+};
 // a nice modulus for angle k (exact components)
 function xm5nice(k) {
   if (k % 6 === 0) {
@@ -18409,7 +18418,7 @@ function xm5proofQ(P) {
 
 // ---- GCD theory ----
 const xm5PfGcdWR = xm5pf(
-  'Prove: if a = qb + r with a, b, q, r ∈ ℤ, then gcd(a, b) = gcd(b, r).',
+  'Prove: if a = qb + r with a, b, q, r ∈ ℤ and a, b not both 0, then gcd(a, b) = gcd(b, r).',
   [
     ['Assume a = qb + r, where a, b, q, r are integers.', 'Assumption'],
     [
@@ -18463,7 +18472,7 @@ const xm5PfCopProd = xm5pf(
     ['Multiplying by c: c = ax + bcy.', 'Only the second term got multiplied by c; it should be c = cax + cby.'],
     ['ab(ℓx + ky) = c, so c | ab.', 'The divisibility is backwards: c = ab·(integer) means ab | c.']
   ],
-  ['PAD', 'CCT', 'FℓT', 'TD', 'Inductive hypothesis', 'Definition of congruence']
+  ['PAD', 'CRT', 'FℓT', 'TD', 'Inductive hypothesis', 'LCT']
 );
 const xm5PfDivGcd = xm5pf(
   'Prove: if gcd(a, b) = d with a, b not both 0, then gcd(a/d, b/d) = 1.',
@@ -18732,8 +18741,10 @@ const xm5PfRealQuad = xm5pf(
   [
     ['Write z = a + bi with a, b ∈ ℝ.', 'Standard form'],
     ['(x − z)(x − z̄) = x² − (z + z̄)x + z·z̄.', 'Algebra'],
-    ['z + z̄ = (a + bi) + (a − bi) = 2a.', 'Definition of conjugate'],
-    ['z·z̄ = (a + bi)(a − bi) = a² − b²i² = a² + b².', 'i² = −1'],
+    [
+      'z + z̄ = (a + bi) + (a − bi) = 2a, and z·z̄ = (a + bi)(a − bi) = a² − b²i² = a² + b².',
+      'Definition of conjugate and i² = −1'
+    ],
     ['So (x − z)(x − z̄) = x² − 2ax + (a² + b²), and −2a and a² + b² are real.', 'Conclusion']
   ],
   [
@@ -19015,13 +19026,13 @@ function m7bigOLim() {
       `ln(1 + ${a}x) = ${a}x − ${m7mono(a * a, 2, 2)} + O(x³), so the top is −${m7mono(a * a, 2, 2)} + O(x³).`
     ],
     [
-      `(e<sup>${a}x</sup> − 1)/sin(${b}x)`,
+      `(e<sup>${a}x</sup> − 1)/${b === 1 ? 'sin x' : `sin(${b}x)`}`,
       a / b,
       [b / a, a, a * b],
       `Top = ${a}x + O(x²) and bottom = ${b}x + O(x³), so the ratio is (${a} + O(x))/(${b} + O(x²)).`
     ],
     [
-      `(1 − cos(${a}x))/(x sin(${b}x))`,
+      `(1 − cos(${a}x))/(x ${b === 1 ? 'sin x' : `sin(${b}x)`})`,
       (a * a) / (2 * b),
       [(a * a) / b, a / (2 * b), (a * a) / 2],
       `Top = ${m7mono(a * a, 2, 2)} + O(x⁴) and bottom = x(${b}x + O(x³)) = ${b}x² + O(x⁴).`
@@ -19420,9 +19431,9 @@ function m7ivtTrap() {
     k = R(1, 9);
   if (Math.random() < 0.5)
     return tf(
-      `f(x) = ${k}/(${m7u(c)}) has f(${a}) &lt; 0 &lt; f(${b}), so by the IVT f has a root in (${a}, ${b}).`,
+      minus(`f(x) = ${k}/(${m7u(c)}) has f(${a}) &lt; 0 &lt; f(${b}), so by the IVT f has a root in (${a}, ${b}).`),
       false,
-      `f is not continuous at x = ${c}, so the IVT does not apply. In fact ${k}/(${m7u(c)}) is never 0.`,
+      `f is not continuous at x = ${minus(c)}, so the IVT does not apply. In fact ${k}/(${m7u(c)}) is never 0.`,
       'Check the continuity hypothesis.'
     );
   const p = R(1, 5);
@@ -19433,7 +19444,7 @@ function m7ivtTrap() {
       [1, 3],
       [p, 1],
       [-c, 0]
-    ])} has f(${a}) = ${minus(f(a))} and f(${b}) = ${minus(f(b))}, so by the IVT f has a root in (${a}, ${b}).`,
+    ])} has f(${minus(a)}) = ${minus(f(a))} and f(${minus(b)}) = ${minus(f(b))}, so by the IVT f has a root in (${minus(a)}, ${minus(b)}).`,
     lo,
     lo
       ? 'f is a polynomial, so continuous on the closed interval, and its endpoint values have opposite signs: the IVT gives a root.'
@@ -19696,7 +19707,7 @@ function m7mvtRoots() {
       [c, 0]
     ])} have?`,
     'Exactly one',
-    ['Exactly three', 'None', `Exactly ${deg}`, 'At least two'],
+    [`Exactly ${deg === 3 ? 5 : 3}`, 'None', `Exactly ${deg}`, 'At least two'],
     [
       `Existence: f(x) → −∞ as x → −∞ and → ∞ as x → ∞, and f is continuous, so the IVT gives a root.`,
       `Uniqueness: f′(x) = ${deg}x<sup>${deg - 1}</sup> + ${k} &gt; 0. Two roots would give f′(c) = 0 by Rolle's Theorem, which is impossible.`
@@ -19971,7 +19982,9 @@ function m7dLin() {
   const am = Math.abs(m),
     Lv = m * a + b,
     f = m7lin(m, b);
-  const head = `To prove lim<sub>x→${minus(a)}</sub> (${f}) = ${minus(Lv)} from the definition, note |(${f}) − ${par(Lv)}| = ${am}|${m7u(a)}|.`;
+  const head = minus(
+    `To prove lim<sub>x→${minus(a)}</sub> (${f}) = ${minus(Lv)} from the definition, note |(${f}) − ${par(Lv)}| = ${am}|${m7u(a)}|.`
+  );
   const r = R(0, 2);
   if (r === 0)
     return mc(
@@ -20193,7 +20206,7 @@ function m7newtFail() {
     [c, 0]
   ]);
   const bad = pick([a, -a]);
-  const w = shuffle([0, a + 1, -a - 1, 2 * a, -2 * a, a + 2].filter(x => Math.abs(x) !== a)).slice(0, 3);
+  const w = shuffle(uniq([0, a + 1, -a - 1, 2 * a, -2 * a, a + 2]).filter(x => Math.abs(x) !== a)).slice(0, 3);
   return mc(
     `For f(x) = ${s}, which starting value x₁ makes Newton's Method fail at the very first step?`,
     `x₁ = ${minus(bad)}`,
@@ -20287,7 +20300,7 @@ function m7linBound() {
   const h = x - a;
   B = (M / 2) * h * h;
   return nq(
-    `Use the linear approximation of f(x) = ${f} at a = ${a} to estimate f(${round(x, 2)}). On [${a}, ${round(x, 2)}], ${f2}. What error bound does |error| ≤ (M/2)(x − a)² give?`,
+    `Use the linear approximation of f(x) = ${f} at a = ${a} to estimate f(${round(x, 2)}). On [${a}, ${round(x, 2)}], ${f2}. Take M = ${Ms}. What error bound does |error| ≤ (M/2)(x − a)² give?`,
     B,
     {
       fmt: v => sig(v, 3),
@@ -20479,7 +20492,9 @@ function m7proofQ(P) {
   const k = 1 + Math.floor(Math.random() * (n - 2));
   const nat = P.bad.filter(b => b.at === k);
   const b1 = nat.length ? pick(nat) : pick(P.bad);
-  const later = L.slice(k + 2).map(l => l.t);
+  const later = L.slice(k + 2)
+    .filter(l => !/^(Algebra|Triangle inequality|Bound on the other factor|Differentiation rules)$/.test(l.why))
+    .map(l => l.t);
   parts.push(
     mc(
       `<div class="pf-l">Proof so far</div>${ol(L.slice(0, k).map(l => l.t))}Which line comes next?`,
@@ -20595,7 +20610,11 @@ m7pf(
     ['So a<sub>n</sub> &gt; L − L/2 = L/2 &gt; 0 for all n &gt; N.', 'Algebra']
   ],
   [
-    ['Take ε = 2L.', 'With ε = 2L the bound only gives aₙ &gt; −L, which does not force aₙ &gt; 0.', 1],
+    [
+      'Take ε = 2L; then L − ε &gt; 0.',
+      'L − 2L = −L &lt; 0, and with ε = 2L the bound only gives aₙ &gt; −L, which does not force aₙ &gt; 0.',
+      1
+    ],
     [
       'There is N such that |a<sub>n</sub> − L| &lt; L/2 for every n ≥ 1.',
       'The definition gives the bound only for n &gt; N, not for every n.',
@@ -20618,7 +20637,11 @@ m7pf(
     ['So 0 &lt; |x − 2| &lt; δ implies |(3x − 1) − 5| &lt; ε, and the limit is 5.', 'Definition of the limit']
   ],
   [
-    ['Choose δ = 3ε.', 'Then 3|x − 2| can be close to 9ε, which is not below ε.', 1],
+    [
+      'Choose δ = 3ε, so 3δ ≤ ε.',
+      '3δ = 9ε, which is bigger than ε, so 3|x − 2| can be close to 9ε: δ = 3ε is too big.',
+      1
+    ],
     ['Choose δ = ε/(3x).', 'δ cannot depend on x; it may depend only on ε (and the point 2).', 1],
     ['Suppose |(3x − 1) − 5| &lt; ε.', 'That assumes the conclusion; the hypothesis is 0 &lt; |x − 2| &lt; δ.', 2],
     ['|(3x − 1) − 5| = |3x − 6| = 3|x + 2|.', '3x − 6 = 3(x − 2), not 3(x + 2).', 3]
@@ -20675,7 +20698,11 @@ m7pf(
       '√x ≥ 0 gives √x + 2 ≥ 2: the inequality is reversed, and a lower bound is useless here.',
       4
     ],
-    ['|x − 4|/2 &lt; 2δ ≤ ε.', 'Halving gives δ/2, not 2δ, and 2δ ≤ ε does not follow from δ ≤ 2ε.', 5]
+    [
+      '|x − 4|/2 &lt; 2δ ≤ ε.',
+      '|x − 4|/2 &lt; 2δ is true but too weak: 2δ ≤ ε needs δ ≤ ε/2, and we only know δ ≤ 2ε.',
+      5
+    ]
   ]
 );
 // ---- MVT ----
@@ -20709,7 +20736,7 @@ m7pf(
   'Prove: if f′(x) = 0 for every x in an interval I, then f is constant on I.',
   [
     ['Assume f′(x) = 0 for all x in I.', 'Assumption'],
-    ['Let x &lt; y be any two points of I.', 'Cases'],
+    ['Let x &lt; y be any two points of I.', 'Assumption'],
     [
       'f is differentiable on I, so it is continuous on [x, y] and differentiable on (x, y).',
       'Differentiable ⇒ continuous'
@@ -20902,7 +20929,7 @@ function gVecSum() {
       hint: 'Add components, never magnitudes.'
     });
   return xpNq(stem + 'What is the direction of P + Q, counter-clockwise from +x (0° to 360°)?', ang, {
-    unit: '°',
+    fmt: v => xpS(v) + '°',
     wrong: [Math.atan(sy / sx) / D2R, mod(ang + 180, 360), mod(90 - ang, 360), (ta + tb) / 2, Math.atan(sx / sy) / D2R],
     steps: [
       ...steps,
@@ -20998,7 +21025,7 @@ function gVecDot() {
       hint: 'Multiply matching components and add.'
     });
   return xpNq(stem + 'What is the angle between A and B?', phi, {
-    unit: '°',
+    fmt: v => xpS(v) + '°',
     wrong: [
       180 - phi,
       Math.acos(dot / (ma + mb)) / D2R || 10,
@@ -21164,7 +21191,7 @@ function gVecQuad() {
   const un = { velocity: 'm/s', displacement: 'm', force: 'N', acceleration: 'm/s²' }[nm];
   const ref = Math.atan(Math.abs(y / x)) / D2R;
   return xpMc(
-    `A ${nm} vector has components (${xpNum(x)}, ${xpNum(y)}) ${un}. Measured counter-clockwise from +x, its direction angle is…`,
+    `${/^[aeiou]/.test(nm) ? 'An' : 'A'} ${nm} vector has components (${xpNum(x)}, ${xpNum(y)}) ${un}. Measured counter-clockwise from +x, its direction angle is…`,
     rng[quad - 1],
     rng
       .filter((_, i) => i !== quad - 1)
@@ -21577,7 +21604,7 @@ function gKinConcept() {
   const k = R(0, 2);
   if (k === 0)
     return xpMc(
-      `A ${obj} is thrown straight up at ${v0} m/s ${xpGn}. At the very top of its flight, its velocity and acceleration are…`,
+      `${/^[aeiou]/.test(obj) ? 'An' : 'A'} ${obj} is thrown straight up at ${v0} m/s ${xpGn}. At the very top of its flight, its velocity and acceleration are…`,
       `v = 0 and a = 9.8 m/s² downward`,
       [
         'v = 0 and a = 0',
@@ -21593,7 +21620,7 @@ function gKinConcept() {
     );
   if (k === 1)
     return xpMc(
-      `A ${obj} is thrown straight up at ${v0} m/s and lands back at the same height ${xpGn}. Which statement about the whole trip (up and back down) is correct?`,
+      `${/^[aeiou]/.test(obj) ? 'An' : 'A'} ${obj} is thrown straight up at ${v0} m/s and lands back at the same height ${xpGn}. Which statement about the whole trip (up and back down) is correct?`,
       'The acceleration is 9.8 m/s² downward at every instant, and the displacement is zero.',
       [
         'The acceleration is zero at the top, so the net displacement is zero.',
@@ -21609,7 +21636,7 @@ function gKinConcept() {
     );
   const dir = pick(['up', 'down']);
   return xpMc(
-    `A ${obj} is moving ${dir} and its speed is increasing in free fall (no air resistance) ${xpGn}. The sign of its velocity and acceleration (up is positive) are…`,
+    `${/^[aeiou]/.test(obj) ? 'An' : 'A'} ${obj} is moving ${dir} and its speed is increasing in free fall (no air resistance) ${xpGn}. The sign of its velocity and acceleration (up is positive) are…`,
     dir === 'down'
       ? 'velocity negative, acceleration negative'
       : 'This cannot happen: in free fall moving upward the speed decreases.',
@@ -21756,7 +21783,7 @@ function gIncCrit() {
     `A ${o} just begins to slide on a board when the board is tilted to a certain angle. If μ<sub>s</sub> = ${mu}, what is that angle?`,
     th,
     {
-      unit: '°',
+      fmt: v => xpS(v) + '°',
       wrong: [
         Math.asin(Math.min(0.99, mu)) / D2R,
         Math.acos(Math.min(0.99, mu)) / D2R,
@@ -22087,7 +22114,7 @@ function gNCollide() {
     );
   const ratio = m2 / m1;
   return xpNq(
-    `A ${m1} kg ${thing[0]} and a ${m2} kg ${thing[1]} collide. How many times larger is the ${thing[0]}’s acceleration than the ${thing[1]}’s acceleration during contact?`,
+    `A ${m1} kg ${thing[0]} and a ${m2} kg ${thing[1]} collide. How many times larger is the acceleration of the lighter object than the acceleration of the heavier one during contact?`,
     ratio,
     {
       wrong: [1, 1 / ratio, ratio * ratio, ratio + 1, ratio - 1 || 0.5],
@@ -22102,32 +22129,32 @@ function gNCollide() {
 
 function gNNet() {
   const m = R(2, 20);
-  const F1 = R(10, 80),
-    F2 = R(5, 70),
-    f = R(2, 30);
-  const fdir = pick(['left', 'right']);
-  const net = F1 - F2 + (fdir === 'right' ? f : -f);
+  const P = R(20, 90),
+    Q = R(5, 40),
+    f = R(2, 25);
+  const net = P - Q - f;
   if (net === 0) return gNNet();
+  const side = pick(['right', 'left']),
+    opp = side === 'right' ? 'left' : 'right';
   const o = xpObj();
-  const a = net / m;
-  const side = x => (x > 0 ? 'to the right' : 'to the left');
-  const fmt = x => `${xpS(Math.abs(x))} m/s² ${side(x)}`;
-  const wrongNet = (F1 - F2) / m;
+  const a = Math.abs(net) / m;
+  const dirOf = x => (x > 0 ? side : opp);
+  const fmt = (v, d) => `${xpS(v)} m/s² to the ${d}`;
   return xpMc(
-    `A ${m} kg ${o} on a horizontal surface is pushed ${F1} N to the right and ${F2} N to the left, while a friction force of ${f} N acts to the ${fdir}. What is its acceleration?`,
-    fmt(a),
+    `A ${m} kg ${o} is sliding to the ${side} on a horizontal surface${net < 0 ? ' and is slowing down' : ''}. It is pushed ${P} N to the ${side} and ${Q} N to the ${opp}, and kinetic friction of ${f} N acts on it. What is its acceleration?`,
+    fmt(a, dirOf(net)),
     [
-      fmt(wrongNet),
-      fmt(-a),
-      `${xpS((F1 + F2 + f) / m)} m/s² to the right`,
-      fmt((F1 - F2 + (fdir === 'right' ? -f : f)) / m),
-      fmt(net)
+      fmt(a, net > 0 ? opp : side),
+      fmt(Math.abs(P - Q) / m, P - Q > 0 ? side : opp),
+      fmt(Math.abs(P - Q + f) / m, P - Q + f > 0 ? side : opp),
+      fmt((P + Q + f) / m, side),
+      fmt(Math.abs(net), dirOf(net))
     ],
     [
-      `Right positive: ΣF = ${F1} − ${F2} ${fdir === 'right' ? '+' : '−'} ${f} = ${net} N.`,
-      `a = ΣF/m = ${net}/${m} = ${xpS(Math.abs(a))} m/s² ${side(a)}. Weight and normal force cancel vertically.`
+      `Take the sliding direction (${side}) as positive. Kinetic friction opposes the motion, so it points ${opp}: ΣF = ${P} − ${Q} − ${f} = ${net} N.`,
+      `a = ΣF/m = ${net}/${m}, so ${xpS(a)} m/s² to the ${dirOf(net)}. Weight and normal force cancel vertically.`
     ],
-    'Add all horizontal forces with signs, then divide by the mass.'
+    'Add all horizontal forces with signs (friction opposes the sliding), then divide by the mass.'
   );
 }
 
@@ -22342,13 +22369,13 @@ function gNTension() {
     m2 = R(1, 4);
   return xpMc(
     `A ${m1} kg block and a ${m2} kg block hang from the two ends of a light rope over a frictionless pulley and are released ${xpGn}. How does the rope’s tension T compare with the two weights?`,
-    `${m2}g < T < ${m1}g`,
+    `${m2} kg weight (${xpS(m2 * XPG)} N) < T < ${m1} kg weight (${xpS(m1 * XPG)} N)`,
     [
-      `T = ${m1}g`,
-      `T = ${m2}g`,
-      `T = ${m1 + m2}g`,
-      `T = (${m1} + ${m2})g/2 exactly, whatever the masses`,
-      `T > ${m1}g`
+      `T equals the ${m1} kg block’s weight, ${xpS(m1 * XPG)} N`,
+      `T equals the ${m2} kg block’s weight, ${xpS(m2 * XPG)} N`,
+      `T equals the total weight, ${xpS((m1 + m2) * XPG)} N`,
+      `T equals the average of the two weights, ${xpS(((m1 + m2) * XPG) / 2)} N`,
+      `T is larger than the ${m1} kg block’s weight`
     ],
     [
       'The heavy block accelerates down, so T < m₁g. The light block accelerates up, so T > m₂g.',
@@ -22575,19 +22602,25 @@ function gNMoon() {
 }
 
 const XP_CART = [
-  ['A horse', 'a cart', 'the horse’s hooves push backward on the ground and the ground pushes the horse forward'],
-  ['A tugboat', 'a barge', 'the propeller pushes water backward and the water pushes the tug forward'],
+  [
+    'A horse',
+    'a cart',
+    'the ground',
+    'the horse’s hooves push backward on the ground and the ground pushes the horse forward'
+  ],
+  ['A tugboat', 'a barge', 'the water', 'the propeller pushes water backward and the water pushes the tug forward'],
   [
     'A sprinter',
     'a sled',
+    'the ground',
     'the sprinter’s shoes push backward on the ground and the ground pushes the sprinter forward'
   ]
 ];
 function gNHorse() {
-  const [a, b, how] = pick(XP_CART);
+  const [a, b, ext, how] = pick(XP_CART);
   return xpMc(
-    `${a} pulls ${b} forward and the pair speeds up. ${b.charAt(0).toUpperCase() + b.slice(1)} pulls back on ${a.toLowerCase().replace('a ', 'the ')} with a force equal in size to the forward pull. Why can they accelerate?`,
-    `The force pair acts on different objects; the system accelerates because the ground exerts an external forward force (${how}) that is larger than the resistance.`,
+    `${a} pulls ${b} forward and the pair speeds up. ${b.replace(/^a /, 'The ')} pulls back on ${a.toLowerCase().replace('a ', 'the ')} with a force equal in size to the forward pull. Why can they accelerate?`,
+    `The force pair acts on different objects; the system accelerates because ${ext} exerts an external forward force (${how}) that is larger than the resistance.`,
     [
       'The forward pull is slightly larger than the backward pull, so the third law fails during acceleration.',
       'The pair of forces cancel, so they cannot accelerate; they must be moving by inertia.',
@@ -22596,7 +22629,7 @@ function gNHorse() {
     ],
     [
       'Third-law forces always have equal size and act on different objects, so they do not cancel on any one object.',
-      'The net external force on the system includes the ground’s forward push minus resistance; that nonzero net force gives the acceleration.'
+      `The net external force on the system includes the forward push from ${ext} minus resistance; that nonzero net force gives the acceleration.`
     ],
     'Look at the external forces on each object separately.'
   );
@@ -22741,7 +22774,9 @@ xAdd(
     q.steps = (q.steps || []).map(fixN);
     q.hint = fixN(q.hint);
     q.options.forEach(o => (o.html = fixN(o.html)));
-    if (q.num && q.num.show) q.num.show = fixN(q.num.show);
+    if (q.num && q.num.show) q.num.show = fixN(q.num.show).replace(/ °/g, '°');
+    if (q.num && q.num.post) q.num.post = q.num.post.replace(/^ °/, '°');
+    q.options.forEach(o => (o.html = o.html.replace(/ °/g, '°')));
     return q;
   };
   const cl = f => () => {
@@ -23465,7 +23500,7 @@ xAdd(
       const E = 0.5 * k * x * x;
       const d = E / (m * g * (Math.sin(rd(th)) + mu * Math.cos(rd(th))));
       return pn(
-        `A ${m} kg block is pressed ${f3(x)} m against a spring (k = ${k} N/m) at the foot of a ${th}° incline and released. The block travels up the rough incline (μ<sub>k</sub> = ${mu}) and comes to rest. Measured along the incline from its starting point, how far does it travel?`,
+        `A ${m} kg block is pressed ${f3(x)} m against a spring (k = ${k} N/m) at the foot of a ${th}° incline and released. The block travels up the rough incline (μ<sub>k</sub> = ${mu}) and comes momentarily to rest. Measured along the incline from its starting point, how far up the incline does it go?`,
         d,
         'm',
         ok(
@@ -25413,10 +25448,10 @@ xAdd(
       if (sd < 0.05) return gLab2();
       const sdom = sd / Math.sqrt(n);
       const data = xs.map(x => x.toFixed(1)).join(', ');
-      const unit = pick(['s', 'cm', 'g']);
+      const [qty, unit] = pick([['a length', 'cm'], ['a time', 's'], ['a mass', 'g']]);
       if (v === 0)
         return pn(
-          `Repeated measurements of a length: ${data} ${unit}. What is the mean?`,
+          `Repeated measurements of ${qty}: ${data} ${unit}. What is the mean?`,
           mean,
           unit,
           ok(mean, (Math.max(...xs) + Math.min(...xs)) / 2, sd, xs[Math.floor(n / 2)], (mean * n) / (n - 1)),
@@ -25462,7 +25497,7 @@ xAdd(
         db = rr(1, 8, 1) / 10;
       const t = Math.abs(a - b) / Math.sqrt(da * da + db * db);
       return pn(
-        `Two measurements of the ${ctx[0]}: ${a} ± ${da} ${ctx[1]} and ${b} ± ${db} ${ctx[1]}. What is t′?`,
+        `Two measurements of the ${ctx[0]}: ${a.toFixed(1)} ± ${da.toFixed(1)} ${ctx[1]} and ${b.toFixed(1)} ± ${db.toFixed(1)} ${ctx[1]}. What is t′?`,
         t,
         '',
         ok(
@@ -25472,7 +25507,7 @@ xAdd(
           Math.abs(a - b),
           Math.abs(a - b) / Math.sqrt(da * db)
         ),
-        ['t′ = |a − b|/√(δa² + δb²).', `t′ = ${f3(Math.abs(a - b))}/√(${da}² + ${db}²) = ${f3(t)}.`]
+        ['t′ = |a − b|/√(δa² + δb²).', `t′ = ${f3(Math.abs(a - b))}/√(${da.toFixed(1)}² + ${db.toFixed(1)}²) = ${f3(t)}.`]
       );
     }
     if (v === 4) {
@@ -25481,7 +25516,7 @@ xAdd(
         db = rr(1, 5, 1) / 10;
       const target = pick([0.5, 2, 4]);
       const diff = target * Math.sqrt(da * da + db * db);
-      const b = round(a + diff, 2);
+      const b = round(a + diff, 1);
       const tt = Math.abs(a - b) / Math.sqrt(da * da + db * db);
       const concl =
         tt < 1
@@ -25491,7 +25526,7 @@ xAdd(
             : 'The result is inconclusive.';
       const all = ['The results agree within uncertainty.', 'The results disagree.', 'The result is inconclusive.'];
       return mc(
-        `Using the usual guideline (t′ &lt; 1 agree, t′ &gt; 3 disagree, in between inconclusive), what do you conclude when comparing ${a} ± ${da} with ${f3(b)} ± ${db}?`,
+        `Using the usual guideline (t′ &lt; 1 agree, t′ &gt; 3 disagree, in between inconclusive), what do you conclude when comparing ${a.toFixed(1)} ± ${da.toFixed(1)} with ${b.toFixed(1)} ± ${db.toFixed(1)}?`,
         concl,
         all
           .filter(s => s !== concl)
@@ -25499,7 +25534,7 @@ xAdd(
             'The uncertainties are too small to compare.',
             'The measurement with the larger uncertainty is wrong.'
           ]),
-        [`t′ = ${f3(Math.abs(a - b))}/√(${da}² + ${db}²) = ${f3(tt)}.`, concl],
+        [`t′ = ${f3(Math.abs(a - b))}/√(${da.toFixed(1)}² + ${db.toFixed(1)}²) = ${f3(tt)}.`, concl],
         'Compute t′ first.'
       );
     }
@@ -25513,18 +25548,18 @@ xAdd(
         const z = x + y,
           dz = Math.sqrt(dx * dx + dy * dy);
         return pn(
-          `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = x + y?`,
+          `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = x + y?`,
           dz,
           '',
           ok(dz, dx + dy, Math.abs(dx - dy), dx * dy, dz * 2),
-          ['For sums: δz = √(δx² + δy²).', `δz = √(${dx}² + ${dy}²) = ${f3(dz)} (z = ${f3(z)}).`]
+          ['For sums: δz = √(δx² + δy²).', `δz = √(${dx.toFixed(1)}² + ${dy.toFixed(1)}²) = ${f3(dz)} (z = ${f3(z)}).`]
         );
       }
       if (kind === 1) {
         const z = x * y,
           dz = z * Math.sqrt((dx / x) ** 2 + (dy / y) ** 2);
         return pn(
-          `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = xy?`,
+          `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = xy?`,
           dz,
           '',
           ok(
@@ -25536,7 +25571,7 @@ xAdd(
           ),
           [
             'For products add relative uncertainties in quadrature: δz/z = √((δx/x)² + (δy/y)²).',
-            `z = ${f3(z)}, δz = ${f3(z)}·√((${dx}/${x})² + (${dy}/${y})²) = ${f3(dz)}.`
+            `z = ${f3(z)}, δz = ${f3(z)}·√((${dx.toFixed(1)}/${x.toFixed(1)})² + (${dy.toFixed(1)}/${y.toFixed(1)})²) = ${f3(dz)}.`
           ]
         );
       }
@@ -25545,7 +25580,7 @@ xAdd(
           rel = Math.sqrt(((2 * dx) / x) ** 2 + (dy / y) ** 2),
           dz = z * rel;
         return pn(
-          `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = x²y?`,
+          `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = x²y?`,
           dz,
           '',
           ok(
@@ -25564,7 +25599,7 @@ xAdd(
       const z = x / y,
         dz = z * Math.sqrt((dx / x) ** 2 + (dy / y) ** 2);
       return pn(
-        `x = ${x} ± ${dx} and y = ${y} ± ${dy}. What is the uncertainty in z = x/y?`,
+        `x = ${x.toFixed(1)} ± ${dx.toFixed(1)} and y = ${y.toFixed(1)} ± ${dy.toFixed(1)}. What is the uncertainty in z = x/y?`,
         dz,
         '',
         ok(dz, z * (dx / x + dy / y), z * (dx / x - dy / y), dx / dy, Math.sqrt(dx * dx + dy * dy)),
@@ -25579,7 +25614,7 @@ xAdd(
       const gg = (4 * Math.PI ** 2 * L) / (T * T),
         rel = Math.sqrt((dL / L) ** 2 + ((2 * dT) / T) ** 2);
       return pn(
-        `A pendulum has L = ${f3(L)} ± ${f3(dL)} m and period T = ${f3(T)} ± ${f3(dT)} s. Using g = 4π²L/T², what is the uncertainty in g?`,
+        `A pendulum has L = ${L.toFixed(3)} ± ${dL.toFixed(3)} m and period T = ${T.toFixed(2)} ± ${dT.toFixed(2)} s. Using g = 4π²L/T², what is the uncertainty in g?`,
         gg * rel,
         'm/s²',
         ok(
@@ -26335,7 +26370,7 @@ function xcHybDomains() {
   const kind = pick(['hyb', 'hyb', 'p']);
   if (kind === 'hyb')
     return mc(
-      `A central atom has ${sg} σ-bonded atom${sg > 1 ? 's' : ''} and ${lp} lone pair${lp === 1 ? '' : 's'}. What is its hybridization?`,
+      `${sg > 1 ? 'A central atom' : 'An atom'} has ${sg} σ-bonded atom${sg > 1 ? 's' : ''} and ${lp} lone pair${lp === 1 ? '' : 's'}. What is its hybridization?`,
       hy,
       XC_HYB.filter(h => h !== hy),
       [`Electron domains = ${sg} + ${lp} = ${dom}.`, `${dom} domains ⇒ ${hy} (2 sp, 3 sp², 4 sp³, 5 sp³d, 6 sp³d²).`],
@@ -26837,6 +26872,8 @@ function xcGreenE() {
   const k = R(0, 3);
   if (k === 0) {
     const [eq, r, d, nm] = pick(XC_GREEN);
+    // Course convention: water is not counted as waste, so this all-by-products-are-waste form skips water by-products.
+    if (/→.*H₂O/.test(eq)) return xcGreenE();
     const ae = ((d[0] * MM(d[1])) / r.reduce((s, [c, f]) => s + c * MM(f), 0)) * 100;
     if (ae > 99.9) return xcGreenE();
     const E = (100 - ae) / ae;
@@ -26971,7 +27008,7 @@ const XC_GT = [
     'Averaging reduces random but not systematic error.'
   ],
   [
-    'A burette reading is the difference of two readings, so it carries somewhat more uncertainty than one reading.',
+    'A volume delivered from a burette is the difference of two readings, so it carries somewhat more uncertainty than one reading.',
     'Both readings contribute uncertainty.'
   ],
   [
@@ -27730,7 +27767,9 @@ function padOpts(q, F) {
   const right = (q.options.find(o => o.key === q.answer) || {}).html || '';
   // Perturbing a number only makes a safe distractor for a plain numeric answer: in a statement or a configuration
   // it can produce another right answer (e.g. "(3, 1, 1, +½) is allowed" → "(6, 1, 1, +½) is allowed").
-  const safe = !q.stmt || !F.nota;
+  // Words around the number (a place, a rule, a method) can make the perturbed option right too, so only perturb a plain
+  // numeric answer.
+  const safe = (!q.stmt || !F.nota) && exPlainNum(right);
   for (let k = 0; safe && q.options.length < F.n - (F.nota ? 1 : 0) && k < 16; k++) {
     const p = perturb(right, k);
     if (p && !have.has(p)) {
@@ -27740,6 +27779,15 @@ function padOpts(q, F) {
   }
   if (F.nota && q.options.length < F.n && !have.has(F.nota)) q.options.push({ key: 'nota', html: F.nota });
   return q;
+}
+// True when an option is just a number with at most a short unit ("39.7 g", "1.2×10⁻³ mol L⁻¹"), not a phrase.
+function exPlainNum(html) {
+  if (!Number.isFinite(exOptNum(html))) return false;
+  const words = String(html)
+    .replace(/<[^>]+>/g, '')
+    .replace(/^[^A-Za-zµμΩ°%]*/, '')
+    .trim();
+  return !/[()]/.test(words) && words.split(/\s+/).filter(Boolean).length <= 2 && words.length <= 14;
 }
 // Value of an option that is a single number (with optional ×10^n and unit), or NaN. Used by notaSwap.
 function exOptNum(html) {
@@ -27816,13 +27864,16 @@ function notaSwap(q, F, numVal) {
   if (!right) return q;
   // Comparative / superlative prompts: removing the best option leaves another "best" one.
   if (EX_SUPER.test(String(q.prompt).replace(/<[^>]+>/g, ' '))) return q;
+  // "Choose the closest answer" asks for the nearest listed value, so "None of the above" can't be the answer.
+  if (/closest/i.test(String(q.prompt))) return q;
   const rest = q.options.filter(o => o.key !== q.answer);
   // Never leave an option that equals the right one (same text, or a number within 5 % / its display rounding).
   if (rest.some(o => exNorm(o.html) === exNorm(right.html))) return q;
   const targets = [numVal, exOptNum(right.html)].filter(Number.isFinite);
   const close = rest.some(o => {
     const v = exOptNum(o.html);
-    return Number.isFinite(v) && targets.some(tv => Math.abs(v - tv) <= 0.05 * Math.abs(tv));
+    // Compare magnitudes too: a sign-flipped twin (−11.4 vs +11.4 m/s) would hide a right magnitude behind NOTA.
+    return Number.isFinite(v) && targets.some(tv => Math.abs(Math.abs(v) - Math.abs(tv)) <= 0.05 * Math.abs(tv));
   });
   if (close) return q;
   q.options = q.options.filter(o => o.key !== q.answer);
@@ -43271,6 +43322,7 @@ Check: ${M}<sup>${e}</sup> ≡ ${C} (mod ${p * q}).`
       return {
         q: `Prove directly from the definition that lim<sub>n→∞</sub> (${a}n + ${b})/(${c}n + ${d}) = ${L}.`,
         pts: 6,
+        ch: 'seq',
         ref: K
           ? `Let a<sub>n</sub> = ${an}. Rough work: |a<sub>n</sub> − ${L}| = |${c}(${a}n + ${b}) − ${a}(${c}n + ${d})| / (${c}(${c}n + ${d})) = ${K}/(${c}(${c}n + ${d})) &lt; ${wOver(K, c2, 'n')}, since ${c}n + ${d} &gt; ${c}n &gt; 0.
 Proof: let ε &gt; 0. Choose N ∈ ℕ with N ≥ ${wOver(K, c2, 'ε')} (for example N = ⌈${wOver(K, c2, 'ε')}⌉).
@@ -43287,6 +43339,7 @@ By the definition of the limit of a sequence, lim<sub>n→∞</sub> a<sub>n</sub
       return {
         q: `Prove from the ε–δ definition that lim<sub>x→${a}</sub> x² = ${a * a}.`,
         pts: 6,
+        ch: 'lim',
         ref: `Rough work: |x² − ${a * a}| = |x − ${a}| · |x + ${a}|. If |x − ${a}| &lt; 1, then ${a - 1} &lt; x &lt; ${a + 1}, so 0 &lt; ${2 * a - 1} &lt; x + ${a} &lt; ${k} and |x + ${a}| &lt; ${k}.
 Proof: let ε &gt; 0 and choose δ = min{1, ε/${k}} &gt; 0.
 Suppose 0 &lt; |x − ${a}| &lt; δ. Since δ ≤ 1, |x + ${a}| &lt; ${k}; since δ ≤ ε/${k}, |x − ${a}| &lt; ε/${k}.
@@ -43299,6 +43352,7 @@ By the ε–δ definition of the limit, lim<sub>x→${a}</sub> x² = ${a * a}. �
         {
           q: 'Use the Squeeze Theorem to evaluate lim<sub>x→0</sub> x² cos(1/x). Justify each inequality.',
           pts: 4,
+          ch: 'lim',
           ref: `For every x ≠ 0, −1 ≤ cos(1/x) ≤ 1 (the range of cosine).
 Multiplying by x² &gt; 0 keeps the inequalities: −x² ≤ x² cos(1/x) ≤ x² for all x ≠ 0.
 lim<sub>x→0</sub> (−x²) = 0 and lim<sub>x→0</sub> x² = 0 (limits of polynomials).
@@ -43307,6 +43361,7 @@ By the Squeeze Theorem, lim<sub>x→0</sub> x² cos(1/x) = 0.`
         {
           q: 'Use the Squeeze Theorem to evaluate lim<sub>x→∞</sub> (sin x + 2)/x. Justify each inequality.',
           pts: 4,
+          ch: 'lim',
           ref: `For every x, −1 ≤ sin x ≤ 1, so 1 ≤ sin x + 2 ≤ 3.
 For x &gt; 0, dividing by x keeps the inequalities: 1/x ≤ (sin x + 2)/x ≤ 3/x.
 lim<sub>x→∞</sub> 1/x = 0 and lim<sub>x→∞</sub> 3/x = 0.
@@ -43319,6 +43374,7 @@ By the Squeeze Theorem, lim<sub>x→∞</sub> (sin x + 2)/x = 0.`
       return {
         q: `Show that x³ + ${a}x − ${b} = 0 has a solution in the interval [0, 2]. Name the theorem you use and check its hypotheses.`,
         pts: 5,
+        ch: 'cont',
         ref: `Let f(x) = x³ + ${a}x − ${b}. f is a polynomial, so it is continuous on ℝ, and in particular on [0, 2].
 f(0) = −${b} &lt; 0 and f(2) = 8 + ${2 * a} − ${b} = ${8 + 2 * a - b} &gt; 0.
 Since f is continuous on [0, 2] and 0 lies between f(0) and f(2), the Intermediate Value Theorem gives c ∈ (0, 2) with f(c) = 0.
@@ -43331,6 +43387,7 @@ So x³ + ${a}x − ${b} = 0 has a solution x = c in [0, 2]. ∎`
         {
           q: `Use the limit definition of the derivative to find f′(x) for f(x) = 1/(x + ${a}).`,
           pts: 5,
+          ch: 'deriv',
           ref: `For x ≠ −${a}: f′(x) = lim<sub>h→0</sub> [1/(x + h + ${a}) − 1/(x + ${a})]/h.
 Combine the fractions: [(x + ${a}) − (x + h + ${a})]/(h(x + h + ${a})(x + ${a})) = −h/(h(x + h + ${a})(x + ${a})) = −1/((x + h + ${a})(x + ${a})) for h ≠ 0.
 So f′(x) = lim<sub>h→0</sub> −1/((x + h + ${a})(x + ${a})) = −1/(x + ${a})², since the denominator is continuous in h and nonzero at h = 0.`
@@ -43338,6 +43395,7 @@ So f′(x) = lim<sub>h→0</sub> −1/((x + h + ${a})(x + ${a})) = −1/(x + ${a
         {
           q: `Use the limit definition of the derivative to find f′(x) for f(x) = √(x + ${a}).`,
           pts: 5,
+          ch: 'deriv',
           ref: `For x &gt; −${a}: f′(x) = lim<sub>h→0</sub> [√(x + h + ${a}) − √(x + ${a})]/h.
 Multiply by the conjugate: [(x + h + ${a}) − (x + ${a})]/(h(√(x + h + ${a}) + √(x + ${a}))) = 1/(√(x + h + ${a}) + √(x + ${a})) for h ≠ 0.
 So f′(x) = lim<sub>h→0</sub> 1/(√(x + h + ${a}) + √(x + ${a})) = 1/(2√(x + ${a})), since √ is continuous and the denominator is positive at h = 0.`
@@ -43350,6 +43408,7 @@ So f′(x) = lim<sub>h→0</sub> 1/(√(x + h + ${a}) + √(x + ${a})) = 1/(2√
       return {
         q: `Find all values of k that make f continuous everywhere, where f(x) = kx + ${b} for x &lt; ${a} and f(x) = x² − k for x ≥ ${a}. Justify.`,
         pts: 5,
+        ch: 'cont',
         ref: `On x &lt; ${a}, f(x) = kx + ${b} and on x &gt; ${a}, f(x) = x² − k are polynomials, so f is continuous there for every k. So f is continuous everywhere exactly when it is continuous at x = ${a}.
 f(${a}) = ${a * a} − k. lim<sub>x→${a}⁺</sub> f(x) = ${a * a} − k and lim<sub>x→${a}⁻</sub> f(x) = ${wCoef(a, 'k')} + ${b} (limits of polynomials).
 Continuity at ${a} needs both one-sided limits to equal f(${a}): ${wCoef(a, 'k')} + ${b} = ${a * a} − k, so ${a + 1}k = ${wNum(a * a - b)}.
@@ -43362,6 +43421,7 @@ So k = ${frac2(a * a - b, a + 1)}, and this is the only value.`
       return {
         q: `Find the linear approximation L(x) of f(x) = √x at a = ${s}, and use it to estimate √${s + dx}.`,
         pts: 4,
+        ch: 'approx',
         ref: `f(x) = √x is differentiable for x &gt; 0, with f′(x) = 1/(2√x). At a = ${s}: f(${s}) = ${Math.sqrt(s)} and f′(${s}) = 1/${2 * Math.sqrt(s)}.
 L(x) = f(a) + f′(a)(x − a) = ${Math.sqrt(s)} + (x − ${s})/${2 * Math.sqrt(s)}.
 √${s + dx} ≈ L(${s + dx}) = ${Math.sqrt(s)} ${dx > 0 ? '+' : '−'} ${frac2(Math.abs(dx), 2 * Math.sqrt(s))} = ${frac2(2 * s + dx, 2 * Math.sqrt(s))}.`
@@ -43373,6 +43433,7 @@ L(x) = f(a) + f′(a)(x − a) = ${Math.sqrt(s)} + (x − ${s})/${2 * Math.sqrt(
       return {
         q: `Let a₁ = 1 and a<sub>n+1</sub> = √(${c} + a<sub>n</sub>). Prove that the sequence is increasing and bounded above, and find its limit.`,
         pts: 8,
+        ch: 'seq',
         ref: `Positive: a₁ = 1 &gt; 0, and each later term is a square root, so a<sub>n</sub> &gt; 0 for every n.
 Bounded above by ${L} (induction): a₁ = 1 &lt; ${L}. If a<sub>n</sub> &lt; ${L}, then a<sub>n+1</sub> = √(${c} + a<sub>n</sub>) &lt; √(${c} + ${L}) = √${c + L} = ${L}. So a<sub>n</sub> &lt; ${L} for every n.
 Increasing: since both sides are positive, a<sub>n+1</sub> &gt; a<sub>n</sub> ⟺ ${c} + a<sub>n</sub> &gt; a<sub>n</sub>² ⟺ a<sub>n</sub>² − a<sub>n</sub> − ${c} &lt; 0 ⟺ (a<sub>n</sub> − ${L})(a<sub>n</sub> + ${L - 1}) &lt; 0, which holds because 0 &lt; a<sub>n</sub> &lt; ${L}.
@@ -43384,6 +43445,7 @@ Since ℓ ≥ 1 &gt; 0, the limit is ℓ = ${L}.`
     () => ({
       q: 'Use the Mean Value Theorem to prove that |sin a − sin b| ≤ |a − b| for all real a and b.',
       pts: 5,
+      ch: 'mvt',
       ref: `Let a, b ∈ ℝ. If a = b, both sides are 0. Otherwise, since both sides are symmetric in a and b, assume a &lt; b.
 f(x) = sin x is continuous on [a, b] and differentiable on (a, b), with f′(x) = cos x, so the hypotheses of the Mean Value Theorem hold.
 By the MVT there is c ∈ (a, b) with sin b − sin a = cos c · (b − a).
@@ -43408,6 +43470,7 @@ So |sin a − sin b| = |cos c| · |a − b| ≤ 1 · |a − b| = |a − b|, sinc
       return {
         q: `Find the absolute maximum and minimum of f(x) = x³ − ${3 * a * a}x on [${minus(lo)}, ${hi}]. Justify.`,
         pts: 6,
+        ch: 'mvt',
         ref: `f is a polynomial, so it is continuous on the closed interval [${wNum(lo)}, ${hi}]. By the Extreme Value Theorem it has an absolute maximum and minimum there, and they occur at critical points or endpoints (Closed Interval Method).
 f′(x) = 3x² − ${3 * a * a} = 3(x − ${a})(x + ${a}), which exists everywhere, so the critical points are x = ${a} and x = −${a}.${out.length ? ` x = ${out.map(wNum).join(' and ')} ${out.length > 1 ? 'are' : 'is'} not in the interval.` : ''}
 Values: ${pts.map(x => `f(${wNum(x)}) = ${wNum(f(x))}`).join(', ')}.
@@ -43417,11 +43480,12 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
   ],
   phys: [
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const h = R(10, 40),
         v = R(10, 25),
         th = pick([20, 30, 40, 50]);
       return {
-        q: `A ball is launched from the top of a ${h} m cliff at ${v} m/s, ${th}° above the horizontal. Ignore air resistance. Find (a) the time until it lands on the flat ground below, (b) how far from the base of the cliff it lands, and (c) its speed just before landing.`,
+        q: `A ball is launched from the top of ${art(h, 'a')} ${h} m cliff at ${v} m/s, ${th}° above the horizontal. Ignore air resistance. Find (a) the time until it lands on the flat ground below, (b) how far from the base of the cliff it lands, and (c) its speed just before landing.`,
         pts: 15,
         ref: (() => {
           const vx = v * Math.cos((th * Math.PI) / 180),
@@ -43439,12 +43503,13 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const th = pick([20, 25, 30, 35]),
         mu = R(10, 30) / 100,
         d = R(2, 8);
       const a = 9.8 * (Math.sin((th * Math.PI) / 180) - mu * Math.cos((th * Math.PI) / 180));
       return {
-        q: `A block is released from rest on a ${th}° ramp with coefficient of kinetic friction ${mu}. Draw a free-body diagram, then find (a) its acceleration and (b) its speed after sliding ${d} m.`,
+        q: `A block is released from rest on ${art(th, 'a')} ${th}° ramp with coefficient of kinetic friction ${mu}. Draw a free-body diagram, then find (a) its acceleration and (b) its speed after sliding ${d} m.`,
         pts: 15,
         ref: [
           'FBD: weight mg straight down; normal force N perpendicular to the ramp; kinetic friction μₖN up the slope (opposite the motion). Axes: x down the slope, y perpendicular to it.',
@@ -43471,11 +43536,12 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const m = R(1, 5) / 2,
         k = R(200, 900),
         h = R(5, 30) / 10;
       return {
-        q: `A ${m} kg block is pressed against a spring (k = ${k} N/m) on a frictionless track. When released, it slides up a ramp and reaches a maximum height of ${h} m. How far was the spring compressed? State the system and the energy principle you use.`,
+        q: `${art(m, 'A')} ${m} kg block is pressed against a spring (k = ${k} N/m) on a frictionless track. When released, it slides up a ramp and reaches a maximum height of ${h} m. How far was the spring compressed? State the system and the energy principle you use.`,
         pts: 15,
         ref: [
           'System: block + spring + Earth. No friction and no external work, so ΔE_tot = ΔK + ΔU_s + ΔU_g = 0.',
@@ -43485,13 +43551,14 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const m1 = R(5, 20) / 10,
         m2 = R(5, 30) / 10,
         v = R(3, 12),
         mu = R(20, 50) / 100;
       const vf = (m1 * v) / (m1 + m2);
       return {
-        q: `A ${m1} kg puck moving at ${v} m/s hits a ${m2} kg puck at rest, and they stick together. They then slide across a rough floor (μₖ = ${mu}). Find (a) their speed right after the collision and (b) how far they slide before stopping.`,
+        q: `${art(m1, 'A')} ${m1} kg puck moving at ${v} m/s hits ${art(m2, 'a')} ${m2} kg puck at rest, and they stick together. They then slide across a rough floor (μₖ = ${mu}). Find (a) their speed right after the collision and (b) how far they slide before stopping.`,
         pts: 15,
         ref: [
           'Two stages. The collision is brief, so momentum is conserved (but not kinetic energy). Then friction stops the pucks.',
@@ -43529,6 +43596,7 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const L = R(2, 6),
         M = R(10, 40),
         W = R(20, 80),
@@ -43537,10 +43605,10 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       const Hx = T * Math.cos((th * Math.PI) / 180),
         Vy = (M + W) * 9.8 - T * Math.sin((th * Math.PI) / 180);
       return {
-        q: `A uniform ${M} kg beam, ${L} m long, is hinged to a wall and held horizontal by a cable from its far end to the wall, at ${th}° to the beam. A ${W} kg sign hangs from the far end. Find the tension in the cable.`,
+        q: `A uniform ${M} kg beam, ${L} m long, is hinged to a wall and held horizontal by a cable from its far end to the wall, at ${th}° to the beam. ${art(W, 'A')} ${W} kg sign hangs from the far end. Find the tension in the cable.`,
         pts: 15,
         ref: [
-          'FBD (beam): weight Mg at the middle (L/2); the sign’s weight Wg at the far end; cable tension T at the far end, at θ above the beam toward the wall; hinge force (H horizontal, V vertical) at the wall.',
+          'FBD (beam): weight Mg at the middle (L/2); the sign’s rope pulling straight down on the far end with a force equal to the sign’s weight, Wg; cable tension T at the far end, at θ above the beam toward the wall; hinge force (H horizontal, V vertical) at the wall.',
           'Torques about the hinge (the hinge force has no torque there): T sin θ · L = Mg·L/2 + Wg·L.',
           `T = g(M/2 + W)/sin θ = 9.8(${M / 2} + ${W})/sin ${th}° = ${sig(T, 3)} N (the length cancels).`,
           `Hinge, if asked: H = T cos θ = ${sig(Hx, 3)} N away from the wall; V = (M + W)g − T sin θ = ${sig(Vy, 3)} N.`
@@ -43824,6 +43892,11 @@ function writtenReportHtml(mcPct) {
 // LXA('<cid>_<nodeId>', { exam: [...] }). Loads after features/written (WBANK) and lessons/lxexam (LXA).
 // Every template returns { q, pts, ref, ch }: ch is the world id the problem belongs to. Every number in a ref is
 // computed here, never typed in. Helpers live inside this block so nothing leaks into the shared global scope.
+// Chapters for the 11 original MATH 135 templates in written.js, so Written practice can filter them by chapter.
+['proofs', 'ind', 'cong', 'crt', 'gcd', 'proofs', 'sets', 'cx', 'flt', 'cong', 'rsa'].forEach((ch, i) => {
+  const f = WBANK.m135[i];
+  if (f) WBANK.m135[i] = () => ({ ch, ...f() });
+});
 {
   const sup = x => `<sup>${x}</sup>`;
   const sb = x => `<sub>${x}</sub>`;
@@ -43853,7 +43926,12 @@ function writtenReportHtml(mcPct) {
     if (!a) return (b < 0 ? '−' : '') + im;
     return `${neg(a)} ${b < 0 ? '−' : '+'} ${im}`;
   };
-  const sqrtS = n => (Number.isInteger(Math.sqrt(n)) ? String(Math.sqrt(n)) : `√${n}`);
+  // √n simplified: √50 → 5√2
+  const sqrtS = n => {
+    let o = 1;
+    for (let f = 2; f * f <= n; f++) while (n % (f * f) === 0) ((n /= f * f), (o *= f));
+    return n === 1 ? String(o) : `${o === 1 ? '' : o}√${n}`;
+  };
   const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
   const isP = n => n > 1 && primes.filter(p => p * p <= n).every(p => n % p);
   const divisors = n => Array.from({ length: n }, (_, i) => i + 1).filter(d => n % d === 0);
@@ -43867,6 +43945,20 @@ function writtenReportHtml(mcPct) {
     return L;
   };
   const W = WBANK.m135;
+  // [u][v] = [uv] = [uv mod m], skipping steps that repeat
+  const clsMul = (u, v, m) => {
+    const p = u * v,
+      q = mod(p, m);
+    return `[${u}][${v}]` + (p === q ? ` = [${q}]` : ` = [${p}] = [${q}]`);
+  };
+  // Solve c·t ≡ r (mod m) for t, gcd(c, m) = 1, as text
+  const solveLin = (c, r, m, t) => {
+    c = mod(c, m);
+    r = mod(r, m);
+    if (c === 1) return 'No inverse is needed here';
+    const u = inv(c, m);
+    return `[${c}]${sup('−1')} = [${u}] in ℤ${sb(m)} (${c}·${u} = ${c * u} ≡ 1), so ${t} ≡ ${u}·${r} ≡ ${mod(u * r, m)} (mod ${m})`;
+  };
 
   // ---------- Chapter 6: GCDs ----------
   // GCD With Remainders, proved, then used
@@ -43881,7 +43973,7 @@ function writtenReportHtml(mcPct) {
       q: `Let a, b, q and r be integers with b ≠ 0 and a = qb + r. Prove that gcd(a, b) = gcd(b, r). Then use this fact to compute gcd(${a}, ${b}), showing each step.`,
       pts: 6,
       ch: 'gcd',
-      ref: `Let d = gcd(a, b). Then d ∣ a and d ∣ b, so d ∣ a − qb = r by Divisibility of Integer Combinations (DIC); d is a common divisor of b and r. If c is any common divisor of b and r, then c ∣ qb + r = a by DIC, so c is a common divisor of a and b, hence c ≤ d. So d is the greatest common divisor of b and r: gcd(b, r) = d. (Same argument works with the roles swapped; b ≠ 0 so both gcds are defined.) Euclidean Algorithm: ${L.join('; ')}. By GCD With Remainders at each line, gcd(${a}, ${b}) = ${gcd(a, b)} (the last non-zero remainder).`
+      ref: `Let d = gcd(a, b). Then d ∣ a and d ∣ b, so d ∣ a − qb = r by Divisibility of Integer Combinations (DIC); d is a common divisor of b and r. If c is any common divisor of b and r, then c ∣ qb + r = a by DIC, so c is a common divisor of a and b, hence c ≤ d. So d is the greatest common divisor of b and r: gcd(b, r) = d. (Same argument works with the roles swapped; b ≠ 0 so both gcds are defined.) Euclidean Algorithm: ${L.join('; ')}. By GCD With Remainders (GCD WR) at each line, gcd(${a}, ${b}) = ${gcd(a, b)} (the last non-zero remainder).`
     };
   });
   // Coprimeness and Divisibility
@@ -43895,7 +43987,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Prove that for all integers a, b and c, if gcd(a, b) = 1 and a ∣ bc, then a ∣ c.<br>(b) Hence prove that for every integer n, if ${m} ∣ ${k}n, then ${m} ∣ n.`,
       pts: 6,
       ch: 'gcd',
-      ref: `(a) Since gcd(a, b) = 1, by Bézout's Lemma there are integers x, y with ax + by = 1. Multiply by c: acx + bcy = c. Now a ∣ a and a ∣ bc, so by DIC a ∣ (ac)x + (bc)y = c. (b) The Euclidean Algorithm gives ${m}(${neg(x)}) + ${k}(${neg(y)}) = 1, so gcd(${m}, ${k}) = 1 (GCD Characterization Theorem, since 1 is a positive common divisor). If ${m} ∣ ${k}n, part (a) (Coprimeness and Divisibility) with a = ${m}, b = ${k}, c = n gives ${m} ∣ n.`
+      ref: `(a) Since gcd(a, b) = 1, by Bézout's Lemma (BL) there are integers x, y with ax + by = 1. Multiply by c: acx + bcy = c. Now a ∣ a and a ∣ bc, so by DIC a ∣ (ac)x + (bc)y = c. (b) The Euclidean Algorithm gives ${m}(${neg(x)}) + ${k}(${neg(y)}) = 1, so gcd(${m}, ${k}) = 1 (GCD CT, since 1 is a positive common divisor). If ${m} ∣ ${k}n, part (a) (Coprimeness and Divisibility, CAD) with a = ${m}, b = ${k}, c = n gives ${m} ∣ n.`
     };
   });
   // GCD Characterization Theorem: gcd(ak + b, ck + d) = 1 when ad − bc = 1
@@ -43921,7 +44013,7 @@ function writtenReportHtml(mcPct) {
       q: `Prove that gcd(${a}k + ${B}, ${c}k + ${D}) = 1 for every integer k. State the theorem you use and check its hypotheses.`,
       pts: 5,
       ch: 'gcd',
-      ref: `${a}(${c}k + ${D}) − ${c}(${a}k + ${B}) = ${a * D} − ${c * B} = ${a * D - c * B}. So 1 is an integer combination of ${a}k + ${B} and ${c}k + ${D}. Also 1 > 0 and 1 divides both numbers. By the GCD Characterization Theorem (if d > 0 is a common divisor of x and y and d = xs + yt for some integers s, t, then d = gcd(x, y)), gcd(${a}k + ${B}, ${c}k + ${D}) = 1 for every k ∈ ℤ.`
+      ref: `${a}(${c}k + ${D}) − ${c}(${a}k + ${B}) = ${a * D} − ${c * B} = ${a * D - c * B}. So 1 is an integer combination of ${a}k + ${B} and ${c}k + ${D}. Also 1 > 0 and 1 divides both numbers. By the GCD Characterization Theorem (GCD CT) (if d > 0 is a common divisor of x and y and d = xs + yt for some integers s, t, then d = gcd(x, y)), gcd(${a}k + ${B}, ${c}k + ${D}) = 1 for every k ∈ ℤ.`
     };
   });
   // Division by the GCD
@@ -43937,7 +44029,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Let a and b be integers, not both zero, with gcd(a, b) = d. Prove that gcd(a/d, b/d) = 1.<br>(b) Illustrate (a) with a = ${a} and b = ${b}: find d, integers x and y with ${a}x + ${b}y = d, and an integer combination of a/d and b/d that equals 1.`,
       pts: 6,
       ch: 'gcd',
-      ref: `(a) d ∣ a and d ∣ b, so a/d and b/d are integers (definition of divisibility). By Bézout's Lemma there are integers x, y with ax + by = d. Since d > 0, divide by d: (a/d)x + (b/d)y = 1. 1 is a positive common divisor of a/d and b/d and is an integer combination of them, so by the GCD Characterization Theorem gcd(a/d, b/d) = 1 (Division by the GCD). (b) d = ${g}; EEA: ${a}(${neg(x)}) + ${b}(${neg(y)}) = ${g}; dividing by ${g}: ${a / g}(${neg(x)}) + ${b / g}(${neg(y)}) = 1, so gcd(${a / g}, ${b / g}) = 1.`
+      ref: `(a) d ∣ a and d ∣ b, so a/d and b/d are integers (definition of divisibility). By Bézout's Lemma (BL) there are integers x, y with ax + by = d. Since d > 0, divide by d: (a/d)x + (b/d)y = 1. 1 is a positive common divisor of a/d and b/d and is an integer combination of them, so by the GCD Characterization Theorem (GCD CT) gcd(a/d, b/d) = 1 (Division by the GCD, DB GCD). (b) d = ${g}; EEA: ${a}(${neg(x)}) + ${b}(${neg(y)}) = ${g}; dividing by ${g}: ${a / g}(${neg(x)}) + ${b / g}(${neg(y)}) = 1, so gcd(${a / g}, ${b / g}) = 1.`
     };
   });
   // gcd(n, n + k)
@@ -43948,7 +44040,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Prove that gcd(n, n + 1) = 1 for every integer n.<br>(b) Prove that for every integer n, gcd(n, n + ${k}) divides ${k}. Then find every value that gcd(n, n + ${k}) can take as n ranges over ℤ, with an n that gives each one.`,
       pts: 6,
       ch: 'gcd',
-      ref: `(a) (n + 1)(1) + n(−1) = 1, and 1 is a positive common divisor of n and n + 1, so gcd(n, n + 1) = 1 by the GCD Characterization Theorem. (b) Let d = gcd(n, n + ${k}). Then d ∣ n and d ∣ n + ${k}, so d ∣ (n + ${k}) − n = ${k} by DIC. So d is a positive divisor of ${k}: d ∈ {${D.join(', ')}}. Each value occurs: for a positive divisor e of ${k}, take n = e. Then e ∣ e and e ∣ e + ${k} (DIC), and no common divisor of e and e + ${k} exceeds e, so gcd(e, e + ${k}) = e. For example ${D.map(e => `gcd(${e}, ${e + k}) = ${e}`).join(', ')}.`
+      ref: `(a) (n + 1)(1) + n(−1) = 1, and 1 is a positive common divisor of n and n + 1, so gcd(n, n + 1) = 1 by the GCD Characterization Theorem (GCD CT). (b) Let d = gcd(n, n + ${k}). Then d ∣ n and d ∣ n + ${k}, so d ∣ (n + ${k}) − n = ${k} by DIC. So d is a positive divisor of ${k}: d ∈ {${D.join(', ')}}. Each value occurs: for a positive divisor e of ${k}, take n = e. Then e ∣ e and e ∣ e + ${k} (DIC), and no common divisor of e and e + ${k} exceeds e, so gcd(e, e + ${k}) = e. For example ${D.map(e => `gcd(${e}, ${e + k}) = ${e}`).join(', ')}.`
     };
   });
 
@@ -43968,7 +44060,7 @@ function writtenReportHtml(mcPct) {
       q: `Use congruences to prove that ${m} ∣ ${a}${sup('2n+1')} + ${b}${sup(ex)} for every integer n ≥ 0.`,
       pts: 5,
       ch: 'cong',
-      ref: `${a}² = ${a * a} ≡ ${b} (mod ${m}). So ${a}${sup('2n+1')} = ${a}·(${a}²)${sup('n')} ≡ ${a}·${b}${sup('n')} (mod ${m}) by Congruence Power and Congruence Add and Multiply. Also ${b}${sup(ex)} = ${bt}·${b}${sup('n')}. Adding (CAM): ${a}${sup('2n+1')} + ${b}${sup(ex)} ≡ (${a} + ${bt})·${b}${sup('n')} = ${a + bt}·${b}${sup('n')} ≡ 0 (mod ${m}), since ${a + bt} = ${m}·${(a + bt) / m}. A number ≡ 0 (mod ${m}) is divisible by ${m} (definition of congruence), so ${m} ∣ ${a}${sup('2n+1')} + ${b}${sup(ex)}.`
+      ref: `${a}² = ${a * a} ≡ ${b} (mod ${m}). So ${a}${sup('2n+1')} = ${a}·(${a}²)${sup('n')} ≡ ${a}·${b}${sup('n')} (mod ${m}) by Congruence Power (CP) and Congruence Add and Multiply (CAM). Also ${b}${sup(ex)} = ${bt}·${b}${sup('n')}. Adding (CAM): ${a}${sup('2n+1')} + ${b}${sup(ex)} ≡ (${a} + ${bt})·${b}${sup('n')} = ${a + bt}·${b}${sup('n')} ≡ 0 (mod ${m}), since ${a + bt} = ${m}·${(a + bt) / m}. A number ≡ 0 (mod ${m}) is divisible by ${m} (definition of congruence), so ${m} ∣ ${a}${sup('2n+1')} + ${b}${sup(ex)}.`
     };
   });
   // Linear congruence, with and without solutions
@@ -43991,7 +44083,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Solve ${a}x ≡ ${c} (mod ${m}). Give all solutions modulo ${m} and justify each step.<br>(b) Does ${a}x ≡ ${c2} (mod ${m}) have any solutions? Justify.`,
       pts: 6,
       ch: 'cong',
-      ref: `(a) gcd(${a}, ${m}) = ${d} and ${d} ∣ ${c}, so by the Linear Congruence Theorem there are solutions, exactly ${d} of them modulo ${m}. ${a}x ≡ ${c} (mod ${m}) ⇔ ${m} ∣ ${a}x − ${c} = ${d}(${a1}x − ${c1}) ⇔ ${m1} ∣ ${a1}x − ${c1} ⇔ ${a1}x ≡ ${c1} (mod ${m1}). Since ${a1}·${u} = ${a1 * u} ≡ 1 (mod ${m1}), multiplying by ${u} (CAM) gives x ≡ ${u}·${c1} ≡ ${x0} (mod ${m1}). So x ≡ ${all.join(', ')} (mod ${m}). (b) No: gcd(${a}, ${m}) = ${d} does not divide ${c2}, so by the LCT there are no solutions. (Directly: if ${a}x − ${c2} = ${m}k, then ${d} ∣ ${a}x − ${m}k = ${c2} by DIC, which is false.)`
+      ref: `(a) gcd(${a}, ${m}) = ${d} and ${d} ∣ ${c}, so by the Linear Congruence Theorem (LCT) there are solutions, exactly ${d} of them modulo ${m}. ${a}x ≡ ${c} (mod ${m}) ⇔ ${m} ∣ ${a}x − ${c} = ${d}(${a1}x − ${c1}) ⇔ ${m1} ∣ ${a1}x − ${c1} ⇔ ${a1}x ≡ ${c1} (mod ${m1}). Since ${a1}·${u} = ${a1 * u} ≡ 1 (mod ${m1}), multiplying by ${u} (CAM) gives x ≡ ${u}·${c1} ≡ ${x0} (mod ${m1}). So x ≡ ${all.join(', ')} (mod ${m}). (b) No: gcd(${a}, ${m}) = ${d} does not divide ${c2}, so by the LCT there are no solutions. (Directly: if ${a}x − ${c2} = ${m}k, then ${d} ∣ ${a}x − ${m}k = ${c2} by DIC, which is false.)`
     };
   });
 
@@ -44009,8 +44101,8 @@ function writtenReportHtml(mcPct) {
       fwd = R(0, 1),
       g = gcd(B, M);
     const prf = fwd
-      ? `Suppose [a] has an inverse [b], so [a][b] = [ab] = [1], i.e. ab ≡ 1 (mod m). Then m ∣ ab − 1, so ab − 1 = mk for some k ∈ ℤ, and a·b + m·(−k) = 1. 1 is a positive common divisor of a and m and an integer combination of them, so gcd(a, m) = 1 by the GCD Characterization Theorem.`
-      : `Suppose gcd(a, m) = 1. By Bézout's Lemma there are integers x, y with ax + my = 1. Then ax − 1 = m(−y), so m ∣ ax − 1, i.e. ax ≡ 1 (mod m). Hence [a][x] = [ax] = [1] in ℤ${sb('m')}, so [x] is a multiplicative inverse of [a].`;
+      ? `Suppose [a] has an inverse [b], so [a][b] = [ab] = [1], i.e. ab ≡ 1 (mod m). Then m ∣ ab − 1, so ab − 1 = mk for some k ∈ ℤ, and a·b + m·(−k) = 1. 1 is a positive common divisor of a and m and an integer combination of them, so gcd(a, m) = 1 by the GCD Characterization Theorem (GCD CT).`
+      : `Suppose gcd(a, m) = 1. By Bézout's Lemma (BL) there are integers x, y with ax + my = 1. Then ax − 1 = m(−y), so m ∣ ax − 1, i.e. ax ≡ 1 (mod m). Hence [a][x] = [ax] = [1] in ℤ${sb('m')}, so [x] is a multiplicative inverse of [a].`;
     return {
       q: `Let m ≥ 2 and a be integers.<br>(a) Prove that ${fwd ? 'if [a] has a multiplicative inverse in ℤ' + sb('m') + ', then gcd(a, m) = 1' : 'if gcd(a, m) = 1, then [a] has a multiplicative inverse in ℤ' + sb('m')}.<br>(b) Find [${A}]${sup('−1')} in ℤ${sb(M)} as [x] with 0 ≤ x &lt; ${M}, using the Extended Euclidean Algorithm.${fwd ? `<br>(c) Use (a) to explain why [${B}] has no multiplicative inverse in ℤ${sb(M)}.` : ''}`,
       pts: fwd ? 7 : 6,
@@ -44038,7 +44130,7 @@ function writtenReportHtml(mcPct) {
       q: `Solve the system in ℤ${sb(m)}, giving every solution. Justify each step.<br>[${a}][x] + [${b}][y] = [${e}]<br>[${c}][x] + [${d}][y] = [${f}]`,
       pts: 6,
       ch: 'zm',
-      ref: `Multiply the first equation by [${d}] and the second by [${b}] and subtract: [${a}·${d} − ${b}·${c}][x] = [${d}·${e} − ${b}·${f}], i.e. [${D}][x] = [${mod(d * e - b * f, m)}]. Multiply the second by [${a}] and the first by [${c}], and subtract the first from the second: [${D}][y] = [${mod(a * f - c * e, m)}]. ${m} is prime and ${m} ∤ ${D}, so gcd(${D}, ${m}) = 1 and [${D}]${sup('−1')} = [${Di}] (${D}·${Di} = ${D * Di} ≡ 1 (mod ${m})). Hence [x] = [${x}] and [y] = [${y}]. So any solution must be this one, and it is a solution: checking, ${a}·${x} + ${b}·${y} = ${a * x + b * y} ≡ ${e}, ${c}·${x} + ${d}·${y} = ${c * x + d * y} ≡ ${f} (mod ${m}). The unique solution is ([x], [y]) = ([${x}], [${y}]).`
+      ref: `Multiply the first equation by [${d}] and the second by [${b}] and subtract: [${a}·${d} − ${b}·${c}][x] = [${d}·${e} − ${b}·${f}], i.e. [${D}][x] = [${mod(d * e - b * f, m)}]. Multiply the second by [${a}] and the first by [${c}], and subtract the first from the second: [${D}][y] = [${mod(a * f - c * e, m)}]. ${m} is prime and ${m} ∤ ${D}, so gcd(${D}, ${m}) = 1 and [${D}]${sup('−1')} = [${Di}] (${D}·${Di} = ${D * Di} ≡ 1 (mod ${m})). Multiplying by [${Di}] (CAM): [x] = ${clsMul(Di, mod(d * e - b * f, m), m)} and [y] = ${clsMul(Di, mod(a * f - c * e, m), m)}. So any solution must be this one, and it is a solution: checking, ${a}·${x} + ${b}·${y} = ${a * x + b * y} ≡ ${e}, ${c}·${x} + ${d}·${y} = ${c * x + d * y} ≡ ${f} (mod ${m}). The unique solution is ([x], [y]) = ([${x}], [${y}]).`
     };
   });
 
@@ -44058,7 +44150,7 @@ function writtenReportHtml(mcPct) {
       q: `Prove that ${p * q} ∣ n${sup(E)} − n for every integer n.`,
       pts: 6,
       ch: 'flt',
-      ref: `${p * q} = ${p}·${q}. Claim: ${p} ∣ n${sup(E)} − n. If ${p} ∣ n, then n ≡ 0, so n${sup(E)} ≡ 0 ≡ n (mod ${p}) by Congruence Power. If ${p} ∤ n, Fermat's Little Theorem gives n${sup(p - 1)} ≡ 1 (mod ${p}); since ${E} − 1 = ${k1}·${p - 1}, n${sup(E)} = n·(n${sup(p - 1)})${sup(k1)} ≡ n·1${sup(k1)} = n (mod ${p}) (CP and CAM). Either way ${p} ∣ n${sup(E)} − n. In the same way, with ${E} − 1 = ${k2}·${q - 1} and FℓT mod ${q}, ${q} ∣ n${sup(E)} − n. Write n${sup(E)} − n = ${p}s. Then ${q} ∣ ${p}s with gcd(${q}, ${p}) = 1 (distinct primes), so ${q} ∣ s by Coprimeness and Divisibility, and ${p * q} ∣ n${sup(E)} − n.`
+      ref: `${p * q} = ${p}·${q}. Claim: ${p} ∣ n${sup(E)} − n. If ${p} ∣ n, then n ≡ 0, so n${sup(E)} ≡ 0 ≡ n (mod ${p}) by Congruence Power (CP). If ${p} ∤ n, Fermat's Little Theorem (FℓT) gives n${sup(p - 1)} ≡ 1 (mod ${p}); since ${E} − 1 = ${k1}·${p - 1}, n${sup(E)} = n·(n${sup(p - 1)})${sup(k1)} ≡ n·1${sup(k1)} = n (mod ${p}) (CP and CAM). Either way ${p} ∣ n${sup(E)} − n. In the same way, with ${E} − 1 = ${k2}·${q - 1} and FℓT mod ${q}, ${q} ∣ n${sup(E)} − n. Write n${sup(E)} − n = ${p}s. Then ${q} ∣ ${p}s with gcd(${q}, ${p}) = 1 (distinct primes), so ${q} ∣ s by Coprimeness and Divisibility (CAD), and ${p * q} ∣ n${sup(E)} − n.`
     };
   });
   // x^E ≡ c (mod p) reduced with FℓT
@@ -44074,7 +44166,7 @@ function writtenReportHtml(mcPct) {
       q: `Find all integers x with x${sup(E)} ≡ ${c} (mod ${p}). Justify each step and give your answer as congruence classes modulo ${p}.`,
       pts: 6,
       ch: 'flt',
-      ref: `If ${p} ∣ x then x${sup(E)} ≡ 0 ≢ ${c} (mod ${p}), so ${p} ∤ x. ${p} is prime, so by Fermat's Little Theorem x${sup(p - 1)} ≡ 1 (mod ${p}). ${E} = ${k}·${p - 1} + ${r}, so x${sup(E)} = (x${sup(p - 1)})${sup(k)}·x${sup(r)} ≡ x${sup(r)} (mod ${p}) (CP, CAM). The congruence is equivalent to x${sup(r)} ≡ ${c} (mod ${p}). Checking x = 1, …, ${p - 1}: x${sup(r)} mod ${p} = ${tab.map(x => powmod(x, r, p)).join(', ')}. So x ≡ ${sol.join(', ')} (mod ${p}).`
+      ref: `If ${p} ∣ x then x${sup(E)} ≡ 0 ≢ ${c} (mod ${p}), so ${p} ∤ x. ${p} is prime, so by Fermat's Little Theorem (FℓT) x${sup(p - 1)} ≡ 1 (mod ${p}). ${E} = ${k}·${p - 1} + ${r}, so x${sup(E)} = (x${sup(p - 1)})${sup(k)}·x${sup(r)} ≡ x${sup(r)} (mod ${p}) (CP, CAM). The congruence is equivalent to x${sup(r)} ≡ ${c} (mod ${p}). Checking x = 1, …, ${p - 1}: x${sup(r)} mod ${p} = ${tab.map(x => powmod(x, r, p)).join(', ')}. So x ≡ ${sol.join(', ')} (mod ${p}).`
     };
   });
 
@@ -44105,7 +44197,7 @@ function writtenReportHtml(mcPct) {
       q: `Solve x² ≡ ${c} (mod ${n}). Give all solutions modulo ${n} and justify each step.`,
       pts: 7,
       ch: 'crt',
-      ref: `${n} = ${p}·${q} with gcd(${p}, ${q}) = 1, so by Splitting the Modulus, x² ≡ ${c} (mod ${n}) ⇔ x² ≡ ${c} (mod ${p}) and x² ≡ ${c} (mod ${q}). Mod ${p}: ${c} ≡ ${c % p}; checking every residue, x ≡ ${sp.join(' or ')} (mod ${p}). Mod ${q}: ${c} ≡ ${c % q}; x ≡ ${sq2.join(' or ')} (mod ${q}). By the Chinese Remainder Theorem each pair gives exactly one class mod ${n}: ${sp
+      ref: `${n} = ${p}·${q} with gcd(${p}, ${q}) = 1, so by the Splitting the Modulus Theorem (SMT), x² ≡ ${c} (mod ${n}) ⇔ x² ≡ ${c} (mod ${p}) and x² ≡ ${c} (mod ${q}). Mod ${p}: ${c} ≡ ${c % p}; checking every residue, x ≡ ${sp.join(' or ')} (mod ${p}). Mod ${q}: ${c} ≡ ${c % q}; x ≡ ${sq2.join(' or ')} (mod ${q}). By the Chinese Remainder Theorem (CRT) each pair gives exactly one class mod ${n}: ${sp
         .flatMap(u => sq2.map(v => `(${u}, ${v}) → ${crt(u, v)}`))
         .join(', ')}. So x ≡ ${all.join(', ')} (mod ${n}).`
     };
@@ -44133,13 +44225,18 @@ function writtenReportHtml(mcPct) {
       b = (a * X) % m2,
       u = inv(a, m2),
       r2 = X % m2;
-    let Y = 0;
-    while (Y % m1 !== r1 || Y % m2 !== r2) Y++;
+    const v = inv(m1, m2),
+      k0 = mod(v * (r2 - r1), m2),
+      Y = r1 + m1 * k0,
+      L = m1 * m2,
+      w3 = inv(L, m3),
+      j0 = mod(w3 * (r3 - Y), m3);
+    if (mod(Y + L * j0, M) !== X) throw new Error('CRT working does not match');
     return {
       q: `Find the smallest positive integer x such that x ≡ ${r1} (mod ${m1}), ${a}x ≡ ${b} (mod ${m2}) and x ≡ ${r3} (mod ${m3}). Justify each step.`,
       pts: 7,
       ch: 'crt',
-      ref: `gcd(${a}, ${m2}) = 1 and ${a}·${u} = ${a * u} ≡ 1 (mod ${m2}), so multiplying by ${u} (CAM) ${a}x ≡ ${b} (mod ${m2}) ⇔ x ≡ ${u}·${b} ≡ ${r2} (mod ${m2}). The moduli ${m1}, ${m2}, ${m3} are pairwise coprime, so by the Chinese Remainder Theorem there is a unique solution modulo ${M}. x ≡ ${r1} (mod ${m1}) and x ≡ ${r2} (mod ${m2}) give x ≡ ${Y} (mod ${m1 * m2}) (x = ${r1} + ${m1}k, solve for k). Combining with x ≡ ${r3} (mod ${m3}): x ≡ ${X} (mod ${M}). Check: ${X} mod ${m1} = ${r1}, ${a}·${X} = ${a * X} ≡ ${b} (mod ${m2}), ${X} mod ${m3} = ${r3}. Smallest positive x = ${X}.`
+      ref: `gcd(${a}, ${m2}) = 1 and ${a}·${u} = ${a * u} ≡ 1 (mod ${m2}), so multiplying by ${u} (CAM) ${a}x ≡ ${b} (mod ${m2}) ⇔ x ≡ ${u}·${b} ≡ ${r2} (mod ${m2}). The moduli ${m1}, ${m2}, ${m3} are pairwise coprime, so by the Chinese Remainder Theorem (CRT) there is a unique solution modulo ${M}. From x ≡ ${r1} (mod ${m1}), x = ${r1} + ${m1}k for some k ∈ ℤ. Substituting into x ≡ ${r2} (mod ${m2}): ${m1}k ≡ ${r2} − ${r1} (mod ${m2}), i.e. ${m1 % m2 === 1 ? '' : m1 % m2}k ≡ ${mod(r2 - r1, m2)} (mod ${m2}). ${solveLin(m1, r2 - r1, m2, 'k')}, k = ${k0} + ${m2}j, and x = ${r1} + ${m1}(${k0} + ${m2}j) = ${Y} + ${L}j. Substituting into x ≡ ${r3} (mod ${m3}): ${L}j ≡ ${r3} − ${Y} (mod ${m3}), i.e. ${L % m3 === 1 ? '' : L % m3}j ≡ ${mod(r3 - Y, m3)} (mod ${m3}). ${solveLin(L, r3 - Y, m3, 'j')}, j = ${j0} + ${m3}t, and x = ${Y} + ${L}(${j0} + ${m3}t) = ${X} + ${M}t. So x ≡ ${X} (mod ${M}). Check: ${X} mod ${m1} = ${r1}, ${a}·${X} = ${a * X} ≡ ${b} (mod ${m2}), ${X} mod ${m3} = ${r3}. Smallest positive x = ${X}.`
     };
   });
 
@@ -44167,7 +44264,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Prove that for all z, w ∈ ℂ, |zw| = |z||w|.<br>(b) Check (a) for z = ${z} and w = ${w} by computing both sides.`,
       pts: 5,
       ch: 'cx',
-      ref: `(a) Write z = a + bi, w = c + di. Then zw = (ac − bd) + (ad + bc)i and |zw|² = (ac − bd)² + (ad + bc)² = a²c² + b²d² + a²d² + b²c² (the ±2abcd terms cancel) = (a² + b²)(c² + d²) = |z|²|w|². Moduli are non-negative real numbers, so taking square roots gives |zw| = |z||w|. (Or: |zw|² = zw·(conjugate of zw) = z z̄·w w̄ = |z|²|w|², using the conjugate of a product.) (b) zw = ${cxs(re, im)}, |zw| = √(${re * re} + ${im * im}) = ${sqrtS(N)}; |z||w| = √${a * a + b * b}·√${c * c + d * d} = ${sqrtS(N)}. They agree.`
+      ref: `(a) Write z = a + bi, w = c + di. Then zw = (ac − bd) + (ad + bc)i and |zw|² = (ac − bd)² + (ad + bc)² = a²c² + b²d² + a²d² + b²c² (the ±2abcd terms cancel) = (a² + b²)(c² + d²) = |z|²|w|². Moduli are non-negative real numbers, so taking square roots gives |zw| = |z||w|. (Or: |zw|² = zw·(conjugate of zw) = z z̄·w w̄ = |z|²|w|², using the conjugate of a product.) (b) zw = ${cxs(re, im)}, |zw| = √(${re * re} + ${im * im}) = ${sqrtS(N)}; |z||w| = ${sqrtS(a * a + b * b)}·${sqrtS(c * c + d * d)} = ${sqrtS(N)}. They agree.`
     };
   });
   // Conjugate Roots Theorem, proved, then the quadratic factor
@@ -44179,7 +44276,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Let p(x) = a${sb('n')}x${sup('n')} + ⋯ + a${sb('1')}x + a${sb('0')} have real coefficients. Prove that if z ∈ ℂ is a root of p(x), then so is z̄.<br>(b) Suppose such a p(x) has ${cxs(s, t)} as a root. Prove that ${poly([1, -2 * s, N])} is a factor of p(x).`,
       pts: 6,
       ch: 'cx',
-      ref: `(a) p(z) = a${sb('n')}z${sup('n')} + ⋯ + a${sb('0')} = 0. Take conjugates: by the properties of conjugates (the conjugate of a sum is the sum of conjugates, of a product the product, so of z${sup('k')} it is z̄${sup('k')}), and since each a${sb('k')} is real (ā${sb('k')} = a${sb('k')}), 0 = conj(0) = a${sb('n')}z̄${sup('n')} + ⋯ + a${sb('0')} = p(z̄). (This is the Conjugate Roots Theorem.) (b) Let z = ${cxs(s, t)}. By (a), z̄ = ${cxs(s, -t)} is also a root, and z ≠ z̄ since the imaginary part is ${t} ≠ 0. By the Factor Theorem p(x) = (x − z)q(x). Then 0 = p(z̄) = (z̄ − z)q(z̄) and z̄ − z ≠ 0, so q(z̄) = 0 and q(x) = (x − z̄)h(x). So p(x) = (x − z)(x − z̄)h(x), and (x − z)(x − z̄) = x² − (z + z̄)x + z z̄ = ${poly([1, -2 * s, N])}, since z + z̄ = 2Re(z) = ${neg(2 * s)} and z z̄ = |z|² = ${N}. (h has real coefficients: dividing the real p(x) by the real monic quadratic gives a real quotient, and the quotient is unique.)`
+      ref: `(a) p(z) = a${sb('n')}z${sup('n')} + ⋯ + a${sb('0')} = 0. Take conjugates: by the properties of conjugates (the conjugate of a sum is the sum of conjugates, of a product the product, so of z${sup('k')} it is z̄${sup('k')}), and since each a${sb('k')} is real (ā${sb('k')} = a${sb('k')}), 0 = conj(0) = a${sb('n')}z̄${sup('n')} + ⋯ + a${sb('0')} = p(z̄). (This is the Conjugate Roots Theorem, CJRT.) (b) Let z = ${cxs(s, t)}. By (a), z̄ = ${cxs(s, -t)} is also a root, and z ≠ z̄ since the imaginary part is ${t} ≠ 0. By the Factor Theorem p(x) = (x − z)q(x). Then 0 = p(z̄) = (z̄ − z)q(z̄) and z̄ − z ≠ 0, so q(z̄) = 0 and q(x) = (x − z̄)h(x). So p(x) = (x − z)(x − z̄)h(x), and (x − z)(x − z̄) = x² − (z + z̄)x + z z̄ = ${poly([1, -2 * s, N])}, since z + z̄ = 2Re(z) = ${neg(2 * s)} and z z̄ = |z|² = ${N}. (h has real coefficients: dividing the real p(x) by the real monic quadratic gives a real quotient, and the quotient is unique.)`
     };
   });
   // Complex n-th roots in standard form
@@ -44246,7 +44343,7 @@ function writtenReportHtml(mcPct) {
       q: `Find all z ∈ ℂ with z${pw} = ${w}. Write each answer in standard form a + bi, with exact values.`,
       pts: 6,
       ch: 'cx',
-      ref: `In polar form ${w} = ${rho ** n}(cos(${ang(T)}) + i sin(${ang(T)})). By the Complex n-th Roots Theorem the ${n} solutions are z${sb('k')} = ${rho ** n === 1 ? '1' : `${rho ** n}${sup(`1/${n}`)} = ${rho}`}·(cos((${ang(T)} + 2kπ)/${n}) + i sin((${ang(T)} + 2kπ)/${n})), k = 0, …, ${n - 1}: arguments ${js.map(ang).join(', ')}. In standard form: ${js.map((j, k) => `z${sb(k)} = ${stdForm(rho, j)}`).join('; ')}.`
+      ref: `In polar form ${w} = ${rho ** n}(cos(${ang(T)}) + i sin(${ang(T)})). By the Complex n-th Roots Theorem (CNRT) the ${n} solutions have |z${sb('k')}| = ${rho ** n}${sup(`1/${n}`)} = ${rho} and are z${sb('k')} = ${rho === 1 ? '' : rho}(cos((${ang(T)} + 2kπ)/${n}) + i sin((${ang(T)} + 2kπ)/${n})), k = 0, …, ${n - 1}: arguments ${js.map(ang).join(', ')}. In standard form: ${js.map((j, k) => `z${sb(k)} = ${stdForm(rho, j)}`).join('; ')}.`
     };
   });
   // Factor a real polynomial over ℝ and ℂ, given one complex root
@@ -44272,7 +44369,7 @@ function writtenReportHtml(mcPct) {
       q: `Given that ${z} is a root of p(x) = ${poly(P)}, write p(x) as a product of irreducible polynomials over ℝ, and as a product of linear factors over ℂ. Justify.`,
       pts: 6,
       ch: 'cx',
-      ref: `p(x) has real coefficients, so by the Conjugate Roots Theorem ${zb} is also a root. By the Factor Theorem (x − (${z}))(x − (${zb})) = ${poly(Q)} divides p(x) (z + z̄ = ${neg(2 * s)}, z z̄ = |z|² = ${N}). Long division: p(x) = (${poly(Q)})(${poly(other)}). Over ℝ: p(x) = (${poly(Q)})${linS}; the quadratic is irreducible over ℝ since its discriminant is ${neg(4 * s * s - 4 * N)} &lt; 0. Over ℂ: p(x) = (x − (${z}))(x − (${zb}))${linS}.`
+      ref: `p(x) has real coefficients, so by the Conjugate Roots Theorem (CJRT) ${zb} is also a root. By the Factor Theorem (x − (${z}))(x − (${zb})) = ${poly(Q)} divides p(x) (z + z̄ = ${neg(2 * s)}, z z̄ = |z|² = ${N}). Long division: p(x) = (${poly(Q)})(${poly(other)}). Over ℝ: p(x) = (${poly(Q)})${linS}; the quadratic is irreducible over ℝ since its discriminant is ${neg(4 * s * s - 4 * N)} &lt; 0. Over ℂ: p(x) = (x − (${z}))(x − (${zb}))${linS}.`
     };
   });
 
@@ -44295,11 +44392,19 @@ function writtenReportHtml(mcPct) {
       return sign + (a === 1 ? '' : a + '·') + r + sup(e);
     };
     const F = e => term(c1, r1, e, true) + term(c2, r2, e, false);
+    // c·r^(k−1) followed by tail, dropping 1·, 1^(k−1) and doubled signs
+    const mt = (c, r, tail, first) => {
+      const sign = c < 0 ? (first ? '−' : ' − ') : first ? '' : ' + ',
+        parts = [];
+      if (Math.abs(c) !== 1) parts.push(Math.abs(c));
+      if (r !== 1) parts.push(r + sup('k−1'));
+      return sign + (parts.length ? parts.join('·') + tail : tail.replace(/^·/, ''));
+    };
     return {
       q: `A sequence is defined by a${sb(1)} = ${neg(f(1))}, a${sb(2)} = ${neg(f(2))} and a${sb('n')} = ${P}a${sb('n−1')} − ${Q}a${sb('n−2')} for n ≥ 3. Prove that a${sb('n')} = ${F('n')} for every n ∈ ℕ.`,
       pts: 6,
       ch: 'ind',
-      ref: `Strong induction (POSI). Base cases: n = 1: ${F(1)} = ${neg(f(1))} = a${sb(1)}; n = 2: ${F(2)} = ${neg(f(2))} = a${sb(2)}. Inductive step: let k ≥ 2 and assume a${sb('i')} = ${F('i')} for all 1 ≤ i ≤ k. Since k + 1 ≥ 3, a${sb('k+1')} = ${P}a${sb('k')} − ${Q}a${sb('k−1')}, and both k and k − 1 are in the range 1 … k, so a${sb('k+1')} = ${P}(${F('k')}) − ${Q}(${F('k−1')}) = ${neg(c1)}·${r1}${sup('k−1')}(${P}·${r1} − ${Q}) + ${neg(c2)}·${r2}${sup('k−1')}(${P}·${r2} − ${Q}) = ${neg(c1)}·${r1}${sup('k−1')}·${r1 * r1} + ${neg(c2)}·${r2}${sup('k−1')}·${r2 * r2} = ${F('k+1')}, because ${P}·${r1} − ${Q} = ${r1 * r1} = ${r1}² and ${P}·${r2} − ${Q} = ${r2 * r2} = ${r2}². By POSI the formula holds for every n ∈ ℕ.`
+      ref: `Strong induction (POSI). Base cases: n = 1: ${F(1)} = ${neg(f(1))} = a${sb(1)}; n = 2: ${F(2)} = ${neg(f(2))} = a${sb(2)}. Inductive step: let k ≥ 2 and assume a${sb('i')} = ${F('i')} for all 1 ≤ i ≤ k. Since k + 1 ≥ 3, a${sb('k+1')} = ${P}a${sb('k')} − ${Q}a${sb('k−1')}, and both k and k − 1 are in the range 1 … k, so a${sb('k+1')} = ${P}(${F('k')}) − ${Q}(${F('k−1')}) = ${mt(c1, r1, `(${P}·${r1} − ${Q})`, true)}${mt(c2, r2, `(${P}·${r2} − ${Q})`, false)} = ${mt(c1, r1, `·${r1 * r1}`, true)}${mt(c2, r2, `·${r2 * r2}`, false)} = ${F('k+1')}, because ${P}·${r1} − ${Q} = ${r1 * r1} = ${r1}² and ${P}·${r2} − ${Q} = ${r2 * r2} = ${r2}². By POSI the formula holds for every n ∈ ℕ.`
     };
   });
   // Strong induction: postage-stamp sums, or every n ≥ 2 is a product of primes
@@ -44348,10 +44453,10 @@ function writtenReportHtml(mcPct) {
       dd = (c - 1) * e,
       F = x => `${K === 1 ? '' : K + '·'}${c}${sup(x)} − ${e}`;
     return {
-      q: `Let a${sb(1)} = ${a1} and a${sb('n+1')} = ${c}a${sb('n')} + ${dd} for n ≥ 1. Prove by induction that a${sb('n')} = ${F('n')} for every n ∈ ℕ.`,
+      q: `Let a${sb(1)} = ${neg(a1)} and a${sb('n+1')} = ${c}a${sb('n')} + ${dd} for n ≥ 1. Prove by induction that a${sb('n')} = ${F('n')} for every n ∈ ℕ.`,
       pts: 5,
       ch: 'ind',
-      ref: `POMI. Base case n = 1: ${F(1)} = ${K * c} − ${e} = ${a1} = a${sb(1)}. Inductive step: assume a${sb('k')} = ${F('k')} for some k ∈ ℕ. Then a${sb('k+1')} = ${c}a${sb('k')} + ${dd} = ${c}(${F('k')}) + ${dd} = ${K === 1 ? '' : K + '·'}${c}${sup('k+1')} − ${c * e} + ${dd} = ${F('k+1')}. By POMI the formula holds for every n ∈ ℕ.`
+      ref: `POMI. Base case n = 1: ${F(1)} = ${K * c} − ${e} = ${neg(a1)} = a${sb(1)}. Inductive step: assume a${sb('k')} = ${F('k')} for some k ∈ ℕ. Then a${sb('k+1')} = ${c}a${sb('k')} + ${dd} = ${c}(${F('k')}) + ${dd} = ${K === 1 ? '' : K + '·'}${c}${sup('k+1')} − ${c * e} + ${dd} = ${F('k+1')}. By POMI the formula holds for every n ∈ ℕ.`
     };
   });
 
@@ -44364,7 +44469,7 @@ function writtenReportHtml(mcPct) {
         q: `Prove by contradiction that log${sb(p)} ${q} is irrational.`,
         pts: 5,
         ch: 'proofs',
-        ref: `Suppose log${sb(p)} ${q} is rational: log${sb(p)} ${q} = m/n with m, n ∈ ℤ, n > 0. Since ${q} > 1, log${sb(p)} ${q} > 0, so m ≥ 1. Then ${p}${sup('m/n')} = ${q}, so ${p}${sup('m')} = ${q}${sup('n')}. The left side is divisible by the prime ${p} (m ≥ 1). The right side is a product of n copies of the prime ${q}; if ${p} ∣ ${q}${sup('n')}, then by Euclid's Lemma (Prime Divisibility) ${p} ∣ ${q}, impossible since ${q} is prime and ${p} ≠ 1, ${q}. (Equivalently, this contradicts Unique Factorization.) So log${sb(p)} ${q} is irrational.`
+        ref: `Suppose log${sb(p)} ${q} is rational: log${sb(p)} ${q} = m/n with m, n ∈ ℤ, n > 0. Since ${q} > 1, log${sb(p)} ${q} > 0, so m ≥ 1. Then ${p}${sup('m/n')} = ${q}, so ${p}${sup('m')} = ${q}${sup('n')}. The left side is divisible by the prime ${p} (m ≥ 1). The right side is a product of n copies of the prime ${q}; if ${p} ∣ ${q}${sup('n')}, then by Primes and Divisibility (PAD, Euclid's Lemma) ${p} ∣ ${q}, impossible since ${q} is prime and ${p} ≠ 1, ${q}. (Equivalently, this contradicts the Unique Factorization Theorem, UFT.) So log${sb(p)} ${q} is irrational.`
       };
     }
     let g, a, b, c;
@@ -44417,7 +44522,7 @@ function writtenReportHtml(mcPct) {
           q: `Prove or disprove: for all integers b and c, if ${m} ∣ bc, then ${m} ∣ b or ${m} ∣ c.`,
           pts: 4,
           ch: 'proofs',
-          ref: `True. ${m} is prime. Let b, c ∈ ℤ with ${m} ∣ bc and suppose ${m} ∤ b. The only positive divisors of ${m} are 1 and ${m}, so gcd(${m}, b) = 1, and by Coprimeness and Divisibility ${m} ∣ c. (This is Euclid's Lemma / Prime Divisibility.)`
+          ref: `True. ${m} is prime. Let b, c ∈ ℤ with ${m} ∣ bc and suppose ${m} ∤ b. The only positive divisors of ${m} are 1 and ${m}, so gcd(${m}, b) = 1, and by Coprimeness and Divisibility (CAD) ${m} ∣ c. (This is Primes and Divisibility, PAD.)`
         };
       const s = Array.from({ length: m }, (_, i) => i).find(d => d > 1 && m % d === 0),
         t = m / s;
@@ -44425,7 +44530,7 @@ function writtenReportHtml(mcPct) {
         q: `Prove or disprove: for all integers b and c, if ${m} ∣ bc, then ${m} ∣ b or ${m} ∣ c.`,
         pts: 4,
         ch: 'proofs',
-        ref: `False. Counterexample: b = ${s}, c = ${t}. Then bc = ${m}, so ${m} ∣ bc, but ${m} ∤ ${s} and ${m} ∤ ${t} since 0 &lt; ${s}, ${t} &lt; ${m}. (The statement holds only when the divisor is prime: Euclid's Lemma.)`
+        ref: `False. Counterexample: b = ${s}, c = ${t}. Then bc = ${m}, so ${m} ∣ bc, but ${m} ∤ ${s} and ${m} ∤ ${t} since 0 &lt; ${s}, ${t} &lt; ${m}. (The statement holds only when the divisor is prime: Primes and Divisibility, PAD.)`
       };
     }
     if (v === 1) {
@@ -44436,13 +44541,13 @@ function writtenReportHtml(mcPct) {
           q: `Prove or disprove: for every integer a, if a² ≡ 1 (mod ${m}), then a ≡ 1 (mod ${m}) or a ≡ −1 (mod ${m}).`,
           pts: 5,
           ch: 'proofs',
-          ref: `True. ${m} is prime. If a² ≡ 1 (mod ${m}), then ${m} ∣ a² − 1 = (a − 1)(a + 1). By Euclid's Lemma (Prime Divisibility) ${m} ∣ a − 1 or ${m} ∣ a + 1, i.e. a ≡ 1 or a ≡ −1 (mod ${m}).`
+          ref: `True. ${m} is prime. If a² ≡ 1 (mod ${m}), then ${m} ∣ a² − 1 = (a − 1)(a + 1). By Primes and Divisibility (PAD, Euclid's Lemma) ${m} ∣ a − 1 or ${m} ∣ a + 1, i.e. a ≡ 1 or a ≡ −1 (mod ${m}).`
         };
       return {
         q: `Prove or disprove: for every integer a, if a² ≡ 1 (mod ${m}), then a ≡ 1 (mod ${m}) or a ≡ −1 (mod ${m}).`,
         pts: 5,
         ch: 'proofs',
-        ref: `False. Counterexample: a = ${bad}. a² = ${bad * bad} = ${Math.floor((bad * bad) / m)}·${m} + 1 ≡ 1 (mod ${m}), but ${bad} ≢ 1 and ${bad} ≢ −1 ≡ ${m - 1} (mod ${m}) (Congruent Iff Same Remainder: the remainders differ). Euclid's Lemma doesn't apply because ${m} is not prime.`
+        ref: `False. Counterexample: a = ${bad}. a² = ${bad * bad} = ${Math.floor((bad * bad) / m)}·${m} + 1 ≡ 1 (mod ${m}), but ${bad} ≢ 1 and ${bad} ≢ −1 ≡ ${m - 1} (mod ${m}) (Congruent Iff Same Remainder, CISR: the remainders differ). PAD doesn't apply because ${m} is not prime.`
       };
     }
     const a = pick([6, 10, 12, 14, 15, 21]);
@@ -44450,7 +44555,7 @@ function writtenReportHtml(mcPct) {
       q: `Prove or disprove: for all integers b and c, if gcd(${a}, b) = 1 and gcd(${a}, c) = 1, then gcd(${a}, bc) = 1.`,
       pts: 5,
       ch: 'proofs',
-      ref: `True. By Bézout's Lemma there are integers x, y, s, t with ${a}x + by = 1 and ${a}s + ct = 1. Multiply: 1 = (${a}x + by)(${a}s + ct) = ${a}(${a}xs + xct + bys) + bc(yt). So 1 is an integer combination of ${a} and bc, and 1 is a positive common divisor of them; by the GCD Characterization Theorem gcd(${a}, bc) = 1.`
+      ref: `True. By Bézout's Lemma (BL) there are integers x, y, s, t with ${a}x + by = 1 and ${a}s + ct = 1. Multiply: 1 = (${a}x + by)(${a}s + ct) = ${a}(${a}xs + xct + bys) + bc(yt). So 1 is an integer combination of ${a} and bc, and 1 is a positive common divisor of them; by the GCD Characterization Theorem (GCD CT) gcd(${a}, bc) = 1.`
     };
   });
 }
@@ -44865,7 +44970,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Show that the equation cos x = ${t1(k, 'x')} has a solution in (0, π/2). Name the theorem you use and check its hypotheses. (b) Show the solution in (0, π/2) is unique. ${partC}`,
       pts: 7,
       ch: 'cont',
-      ref: `(a) Let g(x) = cos x − ${t1(k, 'x')}, continuous on [0, π/2]. g(0) = 1 &gt; 0 and g(π/2) = −${k === 1 ? '' : k}π/2 ≈ ${d4((-k * Math.PI) / 2)} &lt; 0. By the IVT there is c ∈ (0, π/2) with g(c) = 0, i.e. cos c = ${t1(k, 'c')}. (b) g′(x) = −sin x − ${k} &lt; 0 on (0, π/2) (sin x &gt; 0 there), so g is strictly decreasing and has at most one zero. ${evt}`
+      ref: `(a) Let g(x) = cos x − ${t1(k, 'x')}, continuous on [0, π/2]. g(0) = 1 &gt; 0 and g(π/2) = −${k % 2 ? (k === 1 ? '' : k) + 'π/2' : (k === 2 ? '' : k / 2) + 'π'} ≈ ${d4((-k * Math.PI) / 2)} &lt; 0. By the IVT there is c ∈ (0, π/2) with g(c) = 0, i.e. cos c = ${t1(k, 'c')}. (b) g′(x) = −sin x − ${k} &lt; 0 on (0, π/2) (sin x &gt; 0 there), so g is strictly decreasing and has at most one zero. ${evt}`
     };
   });
 
@@ -44929,12 +45034,13 @@ function writtenReportHtml(mcPct) {
     }
     if (v === 'xexp') {
       const k = R(1, 4),
-        ex = k === 1 ? 'e<sup>−x</sup>' : `e<sup>−x/${k}</sup>`;
+        ex = k === 1 ? 'e<sup>−x</sup>' : `e<sup>−x/${k}</sup>`,
+        xk = k === 1 ? 'x' : `x/${k}`;
       return {
         q: `Let f(x) = x${ex}. Find (a) all asymptotes, (b) the critical points, intervals of increase and decrease and local extrema, (c) the intervals of concavity and inflection points. Then sketch the graph.`,
         pts: 8,
         ch: 'mvt',
-        ref: `(a) f is continuous on ℝ, so there are no vertical asymptotes. As x → ∞, x/e<sup>x/${k}</sup> is ∞/∞; L’Hôpital gives 1/((1/${k})e<sup>x/${k}</sup>) → 0, so y = 0 is a horizontal asymptote on the right. As x → −∞, f(x) → −∞ (no asymptote). (b) f′(x) = ${ex}(1 − x/${k}). Critical point x = ${k}. f′ &gt; 0 on (−∞, ${k}) (increasing), f′ &lt; 0 on (${k}, ∞) (decreasing). Local (and absolute) max f(${k}) = ${k}/e ≈ ${d4(k / Math.E)}. (c) f″(x) = ${ex}(x − ${2 * k})/${k * k}. Concave down on (−∞, ${2 * k}), concave up on (${2 * k}, ∞). Inflection point (${2 * k}, ${2 * k}/e²) ≈ (${2 * k}, ${d4((2 * k) / Math.E ** 2)}). Intercept (0, 0).`
+        ref: `(a) f is continuous on ℝ, so there are no vertical asymptotes. As x → ∞, x/e<sup>${xk}</sup> is ∞/∞; L’Hôpital gives 1/(${k === 1 ? '' : `(1/${k})`}e<sup>${xk}</sup>) → 0, so y = 0 is a horizontal asymptote on the right. As x → −∞, f(x) → −∞ (no asymptote). (b) f′(x) = ${ex}(1 − ${xk}). Critical point x = ${k}. f′ &gt; 0 on (−∞, ${k}) (increasing), f′ &lt; 0 on (${k}, ∞) (decreasing). Local (and absolute) max f(${k}) = ${k}/e ≈ ${d4(k / Math.E)}. (c) f″(x) = ${ex}(x − ${2 * k})${k === 1 ? '' : '/' + k * k}. Concave down on (−∞, ${2 * k}), concave up on (${2 * k}, ∞). Inflection point (${2 * k}, ${2 * k}/e²) ≈ (${2 * k}, ${d4((2 * k) / Math.E ** 2)}). Intercept (0, 0).`
       };
     }
     const b = R(1, 4),
@@ -45057,17 +45163,18 @@ function writtenReportHtml(mcPct) {
       A = R(1, 5),
       c = pick([-4, -3, -2, -1, 1, 2, 3, 4]),
       k = R(2, 5);
-    const pn = p < 0 ? `(${num(p)})<sup>n</sup>` : p === 1 ? '1' : `${p}<sup>n</sup>`;
+    const pn = p < 0 ? `(${num(p)})<sup>n</sup>` : p === 1 ? '' : `${p}<sup>n</sup>`;
+    const top = pn ? `${A === 1 ? '' : A + '·'}${pn}` : `${A}`;
     const xc = `x${cst(-c)}`;
     const da = R(1, 6),
       db = R(1, 9),
       dc = R(1, 6),
       dd = R(1, 9);
     return {
-      q: `(a) Find the sum of ∑<sub>n=1</sub><sup>∞</sup> ${fr(`${A === 1 ? '' : A + '·'}${pn}`, `${q}<sup>n+1</sup>`)}. (b) Find all x for which ∑<sub>n=0</sub><sup>∞</sup> ((${xc})/${k})<sup>n</sup> converges, and its sum for those x. (c) Show that ∑<sub>n=1</sub><sup>∞</sup> (${t1(da, 'n')} + ${db})/(${t1(dc, 'n')} + ${dd}) diverges.`,
+      q: `(a) Find the sum of ∑<sub>n=1</sub><sup>∞</sup> ${fr(top, `${q}<sup>n+1</sup>`)}. (b) Find all x for which ∑<sub>n=0</sub><sup>∞</sup> ((${xc})/${k})<sup>n</sup> converges, and its sum for those x. (c) Show that ∑<sub>n=1</sub><sup>∞</sup> (${t1(da, 'n')} + ${db})/(${t1(dc, 'n')} + ${dd}) diverges.`,
       pts: 7,
       ch: 'series',
-      ref: `(a) Geometric: first term (n = 1) ${fq(A * p, q * q)}, ratio r = ${fq(p, q)}, |r| &lt; 1, so the sum is (${fq(A * p, q * q)})/(1 − (${fq(p, q)})) = ${fq(A * p, q * (q - p))}. (b) Geometric with r = (${xc})/${k}; converges iff |r| &lt; 1, i.e. |${xc}| &lt; ${k}, i.e. ${num(c - k)} &lt; x &lt; ${num(c + k)} (diverges at both endpoints, where |r| = 1). Sum = 1/(1 − r) = ${k}/(${k + c} − x). (c) aₙ → ${fq(da, dc)} ≠ 0 (divide top and bottom by n), so the series diverges by the Divergence Test.`
+      ref: `(a) Geometric: first term (n = 1) ${fq(A * p, q * q)}, ratio r = ${fq(p, q)}, |r| &lt; 1, so the sum is (${fq(A * p, q * q)})/(1 − (${fq(p, q)})) = ${fq(A * p, q * (q - p))}. (b) Geometric with r = (${xc})/${k}; converges iff |r| &lt; 1, i.e. |${xc}| &lt; ${k}, i.e. ${num(c - k)} &lt; x &lt; ${num(c + k)} (diverges at both endpoints, where |r| = 1). Sum = 1/(1 − r) = ${k + c === 0 ? `−${k}/x` : `${k}/(${k + c} − x)`}. (c) aₙ → ${fq(da, dc)} ≠ 0 (divide top and bottom by n), so the series diverges by the Divergence Test.`
     };
   });
 
@@ -45133,11 +45240,12 @@ function writtenReportHtml(mcPct) {
       m = R(1, 3),
       M = m + R(1, 4),
       w = hi - lo;
+    const lin = s => (v === 0 ? t1(s, lo ? `(${xm(lo)})` : 'x') : num(v) + tn(s, lo ? `(${xm(lo)})` : 'x'));
     return {
       q: `Suppose f is differentiable on ℝ, f(${lo}) = ${num(v)} and ${m} ≤ f′(x) ≤ ${M} for all x. Use the Mean Value Theorem to find the smallest and largest possible values of f(${hi}). Are these values attained?`,
       pts: 4,
       ch: 'mvt',
-      ref: `f is differentiable on ℝ, hence continuous on [${lo}, ${hi}] and differentiable on (${lo}, ${hi}). By the MVT, f(${hi}) − f(${lo}) = f′(c)(${hi} − ${lo}) = ${w}f′(c) for some c ∈ (${lo}, ${hi}). Since ${m} ≤ f′(c) ≤ ${M}: ${num(v)} + ${m * w} ≤ f(${hi}) ≤ ${num(v)} + ${M * w}, i.e. ${num(v + m * w)} ≤ f(${hi}) ≤ ${num(v + M * w)}. Both are attained, by f(x) = ${num(v)} + ${m}(x − ${lo}) and f(x) = ${num(v)} + ${M}(x − ${lo}).`
+      ref: `f is differentiable on ℝ, hence continuous on [${lo}, ${hi}] and differentiable on (${lo}, ${hi}). By the MVT, f(${hi}) − f(${lo}) = f′(c)(${hi} − ${lo}) = ${w}f′(c) for some c ∈ (${lo}, ${hi}). Since ${m} ≤ f′(c) ≤ ${M}: ${num(v)} + ${m * w} ≤ f(${hi}) ≤ ${num(v)} + ${M * w}, i.e. ${num(v + m * w)} ≤ f(${hi}) ≤ ${num(v + M * w)}. Both are attained, by f(x) = ${lin(m)} and f(x) = ${lin(M)}.`
     };
   });
 
@@ -45163,7 +45271,7 @@ function writtenReportHtml(mcPct) {
       q: `Let f(x) = ${a}x + sin x. (a) Show that f has an inverse function. (b) Find (f<sup>−1</sup>)′(0) and (f<sup>−1</sup>)′(${a}π).`,
       pts: 5,
       ch: 'deriv',
-      ref: `(a) f′(x) = ${a} + cos x ≥ ${a - 1} &gt; 0, so f is strictly increasing, hence one-to-one. (b) f(0) = 0 and f(π) = ${a}π, so f<sup>−1</sup>(0) = 0 and f<sup>−1</sup>(${a}π) = π. f′ is never 0, so by the Inverse Function Theorem (f<sup>−1</sup>)′(0) = 1/f′(0) = 1/${a + 1} and (f<sup>−1</sup>)′(${a}π) = 1/f′(π) = 1/${a - 1}.`
+      ref: `(a) f′(x) = ${a} + cos x ≥ ${a - 1} &gt; 0, so f is strictly increasing, hence one-to-one. (b) f(0) = 0 and f(π) = ${a}π, so f<sup>−1</sup>(0) = 0 and f<sup>−1</sup>(${a}π) = π. f′ is never 0, so by the Inverse Function Theorem (f<sup>−1</sup>)′(0) = 1/f′(0) = 1/${a + 1} and (f<sup>−1</sup>)′(${a}π) = 1/f′(π) = ${fq(1, a - 1)}.`
     };
   });
 
@@ -45207,7 +45315,7 @@ function writtenReportHtml(mcPct) {
       q: `(a) Solve |x${cst(-p)}| + |x${cst(-q)}| ≤ ${c}. Write the answer as an interval. (b) Prove that ||x| − |y|| ≤ |x − y| for all real x and y.`,
       pts: 6,
       ch: 'abs',
-      ref: `(a) Split at x = ${num(p)} and x = ${num(q)}. x &lt; ${num(p)}: (${num(p)} − x) + (${num(q)} − x) ≤ ${c} ⇔ x ≥ ${fq(p + q - c, 2)}. ${num(p)} ≤ x ≤ ${num(q)}: (${xm(p)}) + (${num(q)} − x) = ${q - p} ≤ ${c}, always true. x &gt; ${num(q)}: 2x − ${num(p + q)} ≤ ${c} ⇔ x ≤ ${fq(p + q + c, 2)}. Union: [${fq(p + q - c, 2)}, ${fq(p + q + c, 2)}]. (b) Triangle inequality: |x| = |(x − y) + y| ≤ |x − y| + |y|, so |x| − |y| ≤ |x − y|. Swapping x and y: |y| − |x| ≤ |y − x| = |x − y|. Since ||x| − |y|| is one of |x| − |y| or |y| − |x|, ||x| − |y|| ≤ |x − y|.`
+      ref: `(a) Split at x = ${num(p)} and x = ${num(q)}. x &lt; ${num(p)}: (${num(p)} − x) + (${num(q)} − x) ≤ ${c} ⇔ x ≥ ${fq(p + q - c, 2)}. ${num(p)} ≤ x ≤ ${num(q)}: (${xm(p)}) + (${num(q)} − x) = ${q - p} ≤ ${c}, always true. x &gt; ${num(q)}: 2x${cst(-(p + q))} ≤ ${c} ⇔ x ≤ ${fq(p + q + c, 2)}. Union: [${fq(p + q - c, 2)}, ${fq(p + q + c, 2)}]. (b) Triangle inequality: |x| = |(x − y) + y| ≤ |x − y| + |y|, so |x| − |y| ≤ |x − y|. Swapping x and y: |y| − |x| ≤ |y − x| = |x − y|. Since ||x| − |y|| is one of |x| − |y| or |y| − |x|, ||x| − |y|| ≤ |x − y|.`
     };
   });
 
@@ -45248,6 +45356,11 @@ function writtenReportHtml(mcPct) {
   const deg = r => (r * 180) / Math.PI;
   const s3 = x => sig(x, 3);
   const r2 = x => Math.round(x * 100) / 100;
+  // 'a'/'an' before a number as it is read aloud (an 8 kg, an 11 kg, an 18 kg, an 80 kg)
+  const art = (n, a) => {
+    const i = String(Math.floor(Math.abs(n)));
+    return /^8/.test(i) || (i.length % 3 === 2 && /^1[18]/.test(i)) ? a + 'n' : a;
+  };
   const cx = (d, th) => nz(Math.round(d * Math.cos(rad(th)) * 1e6) / 1e6),
     cy = (d, th) => nz(Math.round(d * Math.sin(rad(th)) * 1e6) / 1e6);
   // Compass wording for an angle measured counter-clockwise from east
@@ -45306,10 +45419,12 @@ function writtenReportHtml(mcPct) {
         pts: 15,
         ch: 'k1',
         ref: [
-          'Take x = 0 at the parking spot and t = 0 when the cruiser starts. Car: x_car = d + vt, with head start d = v × (delay). Cruiser: x_cop = ½at².',
-          `Head start d = ${s3(d)} m.`,
-          '(a) Car: a straight line of slope v, starting at d. Cruiser: an upward parabola starting flat at the origin. They cross at the catch-up time.',
-          `(b) Set ½at² = d + vt ⇒ ½(${a})t² − ${v}t − ${s3(d)} = 0 ⇒ t = [v + √(v² + 2ad)]/a = ${s3(t)} s (positive root).`,
+          `Take x = 0 at the parking spot and t = 0 when the cruiser starts. Car: ${d ? 'x_car = d + vt, with head start d = v × (delay)' : 'x_car = vt'}. Cruiser: x_cop = ½at².`,
+          ...(d ? [`Head start d = ${s3(d)} m.`] : []),
+          `(a) Car: a straight line of slope v, starting at ${d ? 'd' : 'the origin'}. Cruiser: an upward parabola starting flat at the origin. They cross at the catch-up time.`,
+          d
+            ? `(b) Set ½at² = d + vt ⇒ ½(${a})t² − ${v}t − ${s3(d)} = 0 ⇒ t = [v + √(v² + 2ad)]/a = ${s3(t)} s (positive root).`
+            : `(b) Set ½at² = vt ⇒ t = 2v/a = 2(${v})/${a} = ${s3(t)} s (t = 0 is the start).`,
           `(c) x = ½at² = ½(${a})(${s3(t)})² = ${s3(x)} m. Cruiser speed = at = ${s3(a * t)} m/s.`,
           `(d) Gap = d + vt − ½at² grows while the car is faster, so it is largest when the speeds match: v = at ⇒ t = v/a = ${s3(v / a)} s. Largest gap = d + v²/(2a) = ${s3(d + (v * v) / (2 * a))} m.`
         ].join('\n')
@@ -45325,7 +45440,7 @@ function writtenReportHtml(mcPct) {
         tUp = v1 / G,
         tDown = Math.sqrt((2 * H) / G);
       return {
-        q: `A model rocket is launched straight up from the ground. Its engine gives it a constant upward acceleration of ${a} m/s² for ${t1} s; then the fuel runs out and the rocket is in free fall. Ignore air resistance. Find (a) its speed and height when the fuel runs out, (b) the maximum height it reaches, (c) the total time from launch until it hits the ground, and (d) its speed just before it hits. (e) Sketch v versus t for the whole flight.`,
+        q: `A rocket is launched straight up from the ground. Its engine gives it a constant upward acceleration of ${a} m/s² for ${t1} s; then the fuel runs out and the rocket is in free fall. Ignore air resistance. Find (a) its speed and height when the fuel runs out, (b) the maximum height it reaches, (c) the total time from launch until it hits the ground, and (d) its speed just before it hits. (e) Sketch v versus t for the whole flight.`,
         pts: 15,
         ch: 'k1',
         ref: [
@@ -45403,8 +45518,9 @@ function writtenReportHtml(mcPct) {
       const vg = wy + Math.sqrt(va * va - wx * wx),
         hd = deg(Math.asin(Math.abs(wx) / va)),
         t = D / vg,
-        hrs = Math.floor(t),
-        mins = (t - hrs) * 60;
+        totMin = Math.round(t * 60),
+        hrs = Math.floor(totMin / 60),
+        mins = totMin % 60;
       const drift = (Math.abs(wx) * D) / (va + wy);
       return {
         q: `A small plane flies at ${va} km/h relative to the air. Its destination is ${D} km due north. A steady wind blows at ${vw} km/h toward ${wd}. (a) Draw the vector triangle and find the direction in which the pilot must point the plane. (b) Find the plane’s speed relative to the ground. (c) How long does the trip take? (d) If the pilot ignored the wind and pointed the plane due north, how far east or west of the destination would the plane be when it is level with it?`,
@@ -45415,7 +45531,7 @@ function writtenReportHtml(mcPct) {
           `Wind components: wₓ = ${s3(wx)} km/h, w_y = ${s3(wy)} km/h.`,
           `(a) The ground velocity must point due north, so the plane’s east component must cancel the wind’s: v_a sin θ = |wₓ| ⇒ sin θ = ${s3(Math.abs(wx))}/${va} ⇒ θ = ${s3(hd)}° ${wx > 0 ? 'west' : 'east'} of north.`,
           `(b) Ground speed = v_a cos θ + w_y = √(v_a² − wₓ²) + w_y = ${s3(vg)} km/h.`,
-          `(c) t = D/v_g = ${D}/${s3(vg)} = ${s3(t)} h (${hrs} h ${Math.round(mins)} min).`,
+          `(c) t = D/v_g = ${D}/${s3(vg)} = ${s3(t)} h (${hrs ? `${hrs} h ` : ''}${mins} min).`,
           `(d) Pointing due north, the ground velocity is (wₓ, v_a + w_y). Northward speed ${s3(va + wy)} km/h, so it is level after ${s3(D / (va + wy))} h, by which time it has drifted |wₓ|·t = ${s3(drift)} km ${wx > 0 ? 'east' : 'west'} of the destination.`
         ].join('\n')
       };
@@ -45437,7 +45553,7 @@ function writtenReportHtml(mcPct) {
         Wg = -m * G * d * Math.sin(rad(th)),
         Wf = -mu * N * d;
       return {
-        q: `A worker pulls a ${m} kg crate ${d} m up a ramp inclined at ${th}°, at a constant ${v} m/s, using a rope ${phi ? `angled ${phi}° above the ramp surface` : 'parallel to the ramp'}. The coefficient of kinetic friction between the crate and the ramp is ${mu}. (a) Draw a free-body diagram of the crate. (b) Find the tension in the rope. (c) Find the work done on the crate by the rope, gravity, the normal force and friction, and check that the net work is zero. (d) What power does the worker deliver? (e) How much thermal energy is produced?`,
+        q: `A worker pulls ${art(m, 'a')} ${m} kg crate ${d} m up a ramp inclined at ${th}°, at a constant ${v} m/s, using a rope ${phi ? `angled ${phi}° above the ramp surface` : 'parallel to the ramp'}. The coefficient of kinetic friction between the crate and the ramp is ${mu}. (a) Draw a free-body diagram of the crate. (b) Find the tension in the rope. (c) Find the work done on the crate by the rope, gravity, the normal force and friction, and check that the net work is zero. (d) What power does the worker deliver? (e) How much thermal energy is produced?`,
         pts: 15,
         ch: 'we',
         ref: [
@@ -45464,7 +45580,7 @@ function writtenReportHtml(mcPct) {
       const K0 = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2,
         K1 = 0.5 * (m1 + m2) * V * V;
       return {
-        q: `At an intersection, a ${m1} kg car heading east at ${v1} m/s collides with a ${m2} kg car heading north at ${v2} m/s, and the two lock together. (a) Find the speed and direction of the wreck just after the collision. (b) How much kinetic energy is lost, and what fraction of the original is that? (c) The wreck then skids to a stop with μₖ = ${mu}. Draw its free-body diagram while skidding and find how far it slides. (d) Explain why momentum is conserved during the collision even though friction from the road acts.`,
+        q: `At an intersection, ${art(m1, 'a')} ${m1} kg car heading east at ${v1} m/s collides with ${art(m2, 'a')} ${m2} kg car heading north at ${v2} m/s, and the two lock together. (a) Find the speed and direction of the wreck just after the collision. (b) How much kinetic energy is lost, and what fraction of the original is that? (c) The wreck then skids to a stop with μₖ = ${mu}. Draw its free-body diagram while skidding and find how far it slides. (d) Explain why momentum is conserved during the collision even though friction from the road acts.`,
         pts: 15,
         ch: 'mom',
         ref: [
@@ -45509,7 +45625,7 @@ function writtenReportHtml(mcPct) {
       const a = ((m2 - mu * m1) * G) / (m1 + m2 + M / 2),
         v = Math.sqrt(2 * a * h);
       return {
-        q: `A ${m1} kg block on a horizontal table is tied to a light string that runs over a pulley at the table’s edge to a hanging ${m2} kg block. The pulley is a uniform disk of mass ${M} kg and radius ${Rc} cm (I = ½MR²), and the string does not slip. The coefficient of kinetic friction between the block and the table is ${mu}. The system is released from rest and starts to move. (a) Draw free-body diagrams for both blocks and the pulley. (b) Find the acceleration of the blocks and the angular acceleration of the pulley. (c) Find the tension in the horizontal and in the vertical part of the string. (d) Find the speed of the blocks after the hanging block has fallen ${h} m.`,
+        q: `${art(m1, 'A')} ${m1} kg block on a horizontal table is tied to a light string that runs over a pulley at the table’s edge to a hanging ${m2} kg block. The pulley is a uniform disk of mass ${M} kg and radius ${Rc} cm (I = ½MR²), and the string does not slip. The coefficient of kinetic friction between the block and the table is ${mu}. The system is released from rest and starts to move. (a) Draw free-body diagrams for both blocks and the pulley. (b) Find the acceleration of the blocks and the angular acceleration of the pulley. (c) Find the tension in the horizontal and in the vertical part of the string. (d) Find the speed of the blocks after the hanging block has fallen ${h} m.`,
         pts: 15,
         ch: 'rot',
         ref: [
@@ -45535,7 +45651,7 @@ function writtenReportHtml(mcPct) {
         const K1 = 0.5 * I1 * (2 * Math.PI * f1) ** 2,
           K2 = 0.5 * I2 * (2 * Math.PI * f2) ** 2;
         return {
-          q: `A figure skater spins at ${f1} rev/s with her arms stretched out, holding a ${m} kg weight in each hand ${r1} m from the spin axis. Without the weights, her body has I = ${Ib} kg·m²; treat that as unchanged and her arms as massless. She pulls the weights in to ${r2} m from the axis. Ignore friction with the ice. (a) Find her total moment of inertia before and after. (b) Find her new spin rate in rev/s. (c) Find her rotational kinetic energy before and after. Where does the extra energy come from? (d) Why is angular momentum conserved even though she pulls on the weights?`,
+          q: `A figure skater spins at ${f1} rev/s with her arms stretched out, holding ${art(m, 'a')} ${m} kg weight in each hand ${r1} m from the spin axis. Without the weights, her body has I = ${Ib} kg·m²; treat that as unchanged and her arms as massless. She pulls the weights in to ${r2} m from the axis. Ignore friction with the ice. (a) Find her total moment of inertia before and after. (b) Find her new spin rate in rev/s. (c) Find her rotational kinetic energy before and after. Where does the extra energy come from? (d) Why is angular momentum conserved even though she pulls on the weights?`,
           pts: 15,
           ch: 'rot2',
           ref: [
@@ -45607,7 +45723,7 @@ function writtenReportHtml(mcPct) {
           wetMax = Math.sqrt(muw * G * r),
           ok = v <= wetMax;
         return {
-          q: `A ${m} kg car rounds a flat (unbanked) curve of radius ${r} m at ${vk} km/h. On dry pavement the coefficient of static friction between the tires and the road is ${mus}. (a) Draw a free-body diagram of the car, seen from behind, and say which force provides the centripetal acceleration. (b) What friction force is needed at ${vk} km/h, and what is the maximum safe speed in km/h? (c) On a wet day μₛ drops to ${muw}. Can the car still take the curve at ${vk} km/h? (d) What is the smallest radius the car could take at ${vk} km/h on the wet road?`,
+          q: `${art(m, 'A')} ${m} kg car rounds a flat (unbanked) curve of radius ${r} m at ${vk} km/h. On dry pavement the coefficient of static friction between the tires and the road is ${mus}. (a) Draw a free-body diagram of the car, seen from behind, and say which force provides the centripetal acceleration. (b) What friction force is needed at ${vk} km/h, and what is the maximum safe speed in km/h? (c) On a wet day μₛ drops to ${muw}. Can the car still take the curve at ${vk} km/h? (d) What is the smallest radius the car could take at ${vk} km/h on the wet road?`,
           pts: 15,
           ch: 'cd',
           ref: [
@@ -45625,7 +45741,7 @@ function writtenReportHtml(mcPct) {
         r = L * Math.sin(rad(th)),
         v = Math.sqrt(G * r * Math.tan(rad(th)));
       return {
-        q: `A ${m} kg ball on a light string ${L} m long moves in a horizontal circle at constant speed, with the string at ${th}° from the vertical (a conical pendulum). (a) Draw a free-body diagram of the ball, and say what provides the centripetal force. (b) Find the tension in the string. (c) Find the radius of the circle and the ball’s speed. (d) Find the time for one revolution.`,
+        q: `${art(m, 'A')} ${m} kg ball on a light string ${L} m long moves in a horizontal circle at constant speed, with the string at ${th}° from the vertical (a conical pendulum). (a) Draw a free-body diagram of the ball, and say what provides the centripetal force. (b) Find the tension in the string. (c) Find the radius of the circle and the ball’s speed. (d) Find the time for one revolution.`,
         pts: 15,
         ch: 'cd',
         ref: [
@@ -45654,7 +45770,7 @@ function writtenReportHtml(mcPct) {
         E1 = E - mu * m * G * Lr;
       const stop = n % 2 === 0 ? rem : Lr - rem;
       return {
-        q: `A ${m} kg block is pushed against a horizontal spring (k = ${k} N/m), compressing it ${xc} cm, and released. The track is frictionless except for a rough patch ${Lr} m long (μₖ = ${mu}) between the spring and a frictionless ramp. (a) Find the block’s speed as it leaves the spring. (b) Find its speed just after it first crosses the rough patch. (c) How high up the ramp does it go? (d) The block slides back down, and is pushed back each time it reaches the spring. Where does it finally stop? For each part, state your system and which energies change.`,
+        q: `${art(m, 'A')} ${m} kg block is pushed against a horizontal spring (k = ${k} N/m), compressing it ${xc} cm, and released. The track is frictionless except for a rough patch ${Lr} m long (μₖ = ${mu}) between the spring and a frictionless ramp. (a) Find the block’s speed as it leaves the spring. (b) Find its speed just after it first crosses the rough patch. (c) How high up the ramp does it go? (d) The block slides back down, and is pushed back each time it reaches the spring. Where does it finally stop? For each part, state your system and which energies change.`,
         pts: 15,
         ch: 'we',
         ref: [
@@ -45683,13 +45799,13 @@ function writtenReportHtml(mcPct) {
       } while (ratio < 1.15 || ratio > 1.98);
       const v = J / m - v0;
       return {
-        q: `A ${m} kg ball moving at ${v0} m/s hits a wall head-on and bounces straight back. While it touches the wall, the force on it rises steadily from zero to ${F} N over ${t1} ms, stays at ${F} N for ${t2} ms, and then falls steadily back to zero over ${t3} ms. (a) Sketch the force–time graph and find the impulse on the ball. (b) Find the ball’s speed as it leaves the wall. (c) Find the average force during the contact. (d) What fraction of its kinetic energy does the ball lose?`,
+        q: `${art(m, 'A')} ${m} kg ball moving at ${v0} m/s hits a wall head-on and bounces straight back. While it touches the wall, the force on it rises steadily from zero to ${F} N over ${t1} ms, stays at ${F} N for ${t2} ms, and then falls steadily back to zero over ${t3} ms. (a) Sketch the force–time graph and find the impulse on the ball. (b) Find the ball’s speed as it leaves the wall. (c) Find the average force during the contact. (d) What fraction of its kinetic energy does the ball lose?`,
         pts: 15,
         ch: 'mom',
         ref: [
           `Take "away from the wall" as positive, so the initial velocity is −${v0} m/s.`,
           `(a) F–t graph: a trapezoid. It ramps up from 0 to ${F} N over ${t1} ms, stays flat for ${t2} ms, and ramps down over ${t3} ms. Impulse = area = F(½t₁ + t₂ + ½t₃) = ${F} × ${(t1 / 2 + t2 + t3 / 2) / 1000} s = ${s3(J)} N·s, away from the wall.`,
-          `(b) J = mv_f − mv_i = mv_f + mv₀ ⇒ v_f = J/m − v₀ = ${s3(J)}/${m} − ${v0} = ${s3(v)} m/s, away from the wall.`,
+          `(b) J = mv_f − mv_i = mv_f + mv₀ ⇒ v_f = J/m − v₀ = ${sig(J, 4)}/${m} − ${v0} = ${s3(v)} m/s, away from the wall.`,
           `(c) F_avg = J/Δt = ${s3(J)}/${(t1 + t2 + t3) / 1000} s = ${s3(J / ((t1 + t2 + t3) / 1000))} N.`,
           `(d) Fraction of K lost = 1 − (v_f/v₀)² = 1 − (${s3(v)}/${v0})² = ${s3(1 - (v / v0) ** 2)}.`
         ].join('\n')
@@ -45712,11 +45828,11 @@ function writtenReportHtml(mcPct) {
       const s1 = Math.max(0.3, Math.round(smax * (R(30, 80) / 100) * 10) / 10);
       const Nw = (G * Math.cos(rad(th)) * ((M * L) / 2 + m * s1)) / (L * Math.sin(rad(th)));
       return {
-        q: `A uniform ${L} m ladder of mass ${M} kg leans against a frictionless vertical wall, making ${th}° with the floor. The coefficient of static friction between the ladder and the floor is ${mu}. A ${m} kg painter climbs the ladder. (a) Draw a free-body diagram of the ladder. (b) When the painter is ${s1} m up the ladder (measured along it), find the force from the wall, the normal force from the floor, and the friction force from the floor. (c) How far up the ladder can the painter climb before it starts to slip?`,
+        q: `A uniform ${L} m ladder of mass ${M} kg leans against a frictionless vertical wall, making ${th}° with the floor. The coefficient of static friction between the ladder and the floor is ${mu}. ${art(m, 'A')} ${m} kg painter climbs the ladder. (a) Draw a free-body diagram of the ladder. (b) When the painter is ${s1} m up the ladder (measured along it), find the force from the wall, the normal force from the floor, and the friction force from the floor. (c) How far up the ladder can the painter climb before it starts to slip?`,
         pts: 15,
         ch: 'rot2',
         ref: [
-          'FBD (ladder): weight Mg at the midpoint; the painter’s weight mg at distance s along the ladder; at the wall, a horizontal normal force N_w only (frictionless); at the floor, an upward normal force N_f and static friction f toward the wall.',
+          'FBD (ladder): weight Mg at the midpoint; the painter’s push on the ladder, straight down and equal to the painter’s weight mg, at distance s along it; at the wall, a horizontal normal force N_w only (frictionless); at the floor, an upward normal force N_f and static friction f toward the wall.',
           'Forces: horizontal f = N_w; vertical N_f = (M + m)g. Torques about the foot: N_w·L sin θ = Mg(L/2) cos θ + mg·s cos θ.',
           `(b) s = ${s1} m: N_w = g cos θ(ML/2 + ms)/(L sin θ) = ${s3(Nw)} N; N_f = (${M} + ${m})(9.8) = ${s3((M + m) * G)} N; f = N_w = ${s3(Nw)} N, toward the wall. Check: f ≤ μₛN_f = ${s3(mu * (M + m) * G)} N, so it holds.`,
           `(c) Slipping starts when f = μₛN_f = ${s3(mu * (M + m) * G)} N. Put N_w = μₛ(M + m)g into the torque equation: s_max = [μₛ(M + m)L sin θ − (ML/2) cos θ]/(m cos θ) = ${s3(smax)} m along the ladder (${s3((100 * smax) / L)}% of the way up).`
@@ -45755,7 +45871,7 @@ function writtenReportHtml(mcPct) {
         F2 = Math.round(Fmax * (R(130, 200) / 100));
       const a1 = F1 / (m1 + m2);
       return {
-        q: `A ${m1} kg block sits on top of a ${m2} kg block, which rests on a frictionless floor. Between the blocks μₛ = ${mus} and μₖ = ${muk}. A horizontal force pulls on the bottom block. (a) Draw a free-body diagram for each block, and say which force accelerates the top block. (b) What is the largest force for which the blocks move together? (c) If the force is ${F1} N, find the acceleration and the friction force on the top block. (d) If the force is ${F2} N, find the acceleration of each block.`,
+        q: `${art(m1, 'A')} ${m1} kg block sits on top of ${art(m2, 'a')} ${m2} kg block, which rests on a frictionless floor. Between the blocks μₛ = ${mus} and μₖ = ${muk}. A horizontal force pulls on the bottom block. (a) Draw a free-body diagram for each block, and say which force accelerates the top block. (b) What is the largest force for which the blocks move together? (c) If the force is ${F1} N, find the acceleration and the friction force on the top block. (d) If the force is ${F2} N, find the acceleration of each block.`,
         pts: 15,
         ch: 'nl',
         ref: [
@@ -45781,7 +45897,7 @@ function writtenReportHtml(mcPct) {
 {
   const M135W = {
     warm: [
-      'Nothing about ℤ<sub>m</sub> arithmetic is on the reference sheet. Reduce as you go and write every answer as a class [r] with 0 ≤ r &lt; m; the classic slip is dividing in ℤ<sub>m</sub> as if it were ℝ.'
+      'Reduce as you go and write every answer as a class [r] with 0 ≤ r &lt; m; the classic slip is dividing in ℤ<sub>m</sub> as if it were ℝ.'
     ],
     inv: [
       'Quote the inverse result by name (an inverse of [a] exists iff gcd(a, m) = 1); the EEA table method is yours to practise. Markers want the Bézout line a·x + m·y = 1 written out and a check that a·x ≡ 1 (mod m).'
@@ -45793,7 +45909,7 @@ function writtenReportHtml(mcPct) {
       'Solve a 2×2 system in ℤ<sub>m</sub> by elimination and multiply by an inverse, never divide. State why the inverse exists (gcd = 1, or m prime) and substitute your answer back into both equations.'
     ],
     poly: [
-      'Expect a polynomial congruence mod a prime: reduce the exponents with FℓT (x<sup>p</sup> ≡ x for every x), then test every class from 0 to p − 1. Show the reduction and the table of values; quoting FℓT for a composite modulus loses the marks.'
+      'If you get a polynomial congruence mod a prime: reduce the exponents with FℓT (x<sup>p</sup> ≡ x for every x), then test every class from 0 to p − 1. Show the reduction and the table of values; quoting FℓT for a composite modulus loses the marks.'
     ],
     trap: [
       'The classic traps: cancelling a factor that shares a divisor with m, using FℓT with a composite modulus, and forgetting the case p ∣ a. Before each step, name the result and check its hypotheses.'
@@ -45828,7 +45944,7 @@ function writtenReportHtml(mcPct) {
       'To show a limit does not exist, give two explicit sequences xₙ → a with xₙ ≠ a, compute the limits of f(xₙ) and f(yₙ), and show they differ. Name the Sequential Characterization of Limits in your conclusion.'
     ],
     disc: [
-      'Classify with one-sided limits: removable if the limit exists but differs from f(a) (or f(a) does not exist), jump if both one-sided limits are finite and different, infinite if one is ±∞. Compute the one-sided limits; a sketch alone gets part marks.'
+      'Classify with one-sided limits: removable if the limit exists but differs from f(a) (or f(a) does not exist), jump if both one-sided limits are finite and different, infinite if one is ±∞, oscillating if f keeps swinging with no one-sided limit (e.g. sin(1/(x − a))). Compute the one-sided limits; a sketch alone gets part marks.'
     ],
     bisect: [
       'State that f is continuous on [a, b] and check the sign of f at both endpoints. At each step evaluate the midpoint and keep the half with the sign change. After n steps the root is within (b − a)/2ⁿ of the midpoint.'
@@ -45879,7 +45995,7 @@ function writtenReportHtml(mcPct) {
       'Circular kinematics is on the sheet. Concept questions check that the acceleration points to the centre even at constant speed. On a free-body diagram, never draw a separate "centripetal force": it is the net inward force.'
     ],
     newton: [
-      'Concept questions target third-law pairs (they act on different objects, so they never cancel) and the idea that motion needs a force. On long answers, a correct free-body diagram with labelled forces and chosen axes earns marks before any algebra.'
+      'Concept questions target third-law pairs (they act on different objects, so they never cancel) and the misconception that motion needs a force (constant velocity needs zero net force). On long answers, a correct free-body diagram with labelled forces and chosen axes earns marks before any algebra.'
     ],
     lab: [
       'Uncertainty rules and t′ come from the lab manual, not the formula sheet. Combine uncertainties in quadrature, round the uncertainty to one or two significant figures and the value to the same decimal place, and state what t′ means in words.'

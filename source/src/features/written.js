@@ -262,6 +262,7 @@ Check: ${M}<sup>${e}</sup> ≡ ${C} (mod ${p * q}).`
       return {
         q: `Prove directly from the definition that lim<sub>n→∞</sub> (${a}n + ${b})/(${c}n + ${d}) = ${L}.`,
         pts: 6,
+        ch: 'seq',
         ref: K
           ? `Let a<sub>n</sub> = ${an}. Rough work: |a<sub>n</sub> − ${L}| = |${c}(${a}n + ${b}) − ${a}(${c}n + ${d})| / (${c}(${c}n + ${d})) = ${K}/(${c}(${c}n + ${d})) &lt; ${wOver(K, c2, 'n')}, since ${c}n + ${d} &gt; ${c}n &gt; 0.
 Proof: let ε &gt; 0. Choose N ∈ ℕ with N ≥ ${wOver(K, c2, 'ε')} (for example N = ⌈${wOver(K, c2, 'ε')}⌉).
@@ -278,6 +279,7 @@ By the definition of the limit of a sequence, lim<sub>n→∞</sub> a<sub>n</sub
       return {
         q: `Prove from the ε–δ definition that lim<sub>x→${a}</sub> x² = ${a * a}.`,
         pts: 6,
+        ch: 'lim',
         ref: `Rough work: |x² − ${a * a}| = |x − ${a}| · |x + ${a}|. If |x − ${a}| &lt; 1, then ${a - 1} &lt; x &lt; ${a + 1}, so 0 &lt; ${2 * a - 1} &lt; x + ${a} &lt; ${k} and |x + ${a}| &lt; ${k}.
 Proof: let ε &gt; 0 and choose δ = min{1, ε/${k}} &gt; 0.
 Suppose 0 &lt; |x − ${a}| &lt; δ. Since δ ≤ 1, |x + ${a}| &lt; ${k}; since δ ≤ ε/${k}, |x − ${a}| &lt; ε/${k}.
@@ -290,6 +292,7 @@ By the ε–δ definition of the limit, lim<sub>x→${a}</sub> x² = ${a * a}. �
         {
           q: 'Use the Squeeze Theorem to evaluate lim<sub>x→0</sub> x² cos(1/x). Justify each inequality.',
           pts: 4,
+          ch: 'lim',
           ref: `For every x ≠ 0, −1 ≤ cos(1/x) ≤ 1 (the range of cosine).
 Multiplying by x² &gt; 0 keeps the inequalities: −x² ≤ x² cos(1/x) ≤ x² for all x ≠ 0.
 lim<sub>x→0</sub> (−x²) = 0 and lim<sub>x→0</sub> x² = 0 (limits of polynomials).
@@ -298,6 +301,7 @@ By the Squeeze Theorem, lim<sub>x→0</sub> x² cos(1/x) = 0.`
         {
           q: 'Use the Squeeze Theorem to evaluate lim<sub>x→∞</sub> (sin x + 2)/x. Justify each inequality.',
           pts: 4,
+          ch: 'lim',
           ref: `For every x, −1 ≤ sin x ≤ 1, so 1 ≤ sin x + 2 ≤ 3.
 For x &gt; 0, dividing by x keeps the inequalities: 1/x ≤ (sin x + 2)/x ≤ 3/x.
 lim<sub>x→∞</sub> 1/x = 0 and lim<sub>x→∞</sub> 3/x = 0.
@@ -310,6 +314,7 @@ By the Squeeze Theorem, lim<sub>x→∞</sub> (sin x + 2)/x = 0.`
       return {
         q: `Show that x³ + ${a}x − ${b} = 0 has a solution in the interval [0, 2]. Name the theorem you use and check its hypotheses.`,
         pts: 5,
+        ch: 'cont',
         ref: `Let f(x) = x³ + ${a}x − ${b}. f is a polynomial, so it is continuous on ℝ, and in particular on [0, 2].
 f(0) = −${b} &lt; 0 and f(2) = 8 + ${2 * a} − ${b} = ${8 + 2 * a - b} &gt; 0.
 Since f is continuous on [0, 2] and 0 lies between f(0) and f(2), the Intermediate Value Theorem gives c ∈ (0, 2) with f(c) = 0.
@@ -322,6 +327,7 @@ So x³ + ${a}x − ${b} = 0 has a solution x = c in [0, 2]. ∎`
         {
           q: `Use the limit definition of the derivative to find f′(x) for f(x) = 1/(x + ${a}).`,
           pts: 5,
+          ch: 'deriv',
           ref: `For x ≠ −${a}: f′(x) = lim<sub>h→0</sub> [1/(x + h + ${a}) − 1/(x + ${a})]/h.
 Combine the fractions: [(x + ${a}) − (x + h + ${a})]/(h(x + h + ${a})(x + ${a})) = −h/(h(x + h + ${a})(x + ${a})) = −1/((x + h + ${a})(x + ${a})) for h ≠ 0.
 So f′(x) = lim<sub>h→0</sub> −1/((x + h + ${a})(x + ${a})) = −1/(x + ${a})², since the denominator is continuous in h and nonzero at h = 0.`
@@ -329,6 +335,7 @@ So f′(x) = lim<sub>h→0</sub> −1/((x + h + ${a})(x + ${a})) = −1/(x + ${a
         {
           q: `Use the limit definition of the derivative to find f′(x) for f(x) = √(x + ${a}).`,
           pts: 5,
+          ch: 'deriv',
           ref: `For x &gt; −${a}: f′(x) = lim<sub>h→0</sub> [√(x + h + ${a}) − √(x + ${a})]/h.
 Multiply by the conjugate: [(x + h + ${a}) − (x + ${a})]/(h(√(x + h + ${a}) + √(x + ${a}))) = 1/(√(x + h + ${a}) + √(x + ${a})) for h ≠ 0.
 So f′(x) = lim<sub>h→0</sub> 1/(√(x + h + ${a}) + √(x + ${a})) = 1/(2√(x + ${a})), since √ is continuous and the denominator is positive at h = 0.`
@@ -341,6 +348,7 @@ So f′(x) = lim<sub>h→0</sub> 1/(√(x + h + ${a}) + √(x + ${a})) = 1/(2√
       return {
         q: `Find all values of k that make f continuous everywhere, where f(x) = kx + ${b} for x &lt; ${a} and f(x) = x² − k for x ≥ ${a}. Justify.`,
         pts: 5,
+        ch: 'cont',
         ref: `On x &lt; ${a}, f(x) = kx + ${b} and on x &gt; ${a}, f(x) = x² − k are polynomials, so f is continuous there for every k. So f is continuous everywhere exactly when it is continuous at x = ${a}.
 f(${a}) = ${a * a} − k. lim<sub>x→${a}⁺</sub> f(x) = ${a * a} − k and lim<sub>x→${a}⁻</sub> f(x) = ${wCoef(a, 'k')} + ${b} (limits of polynomials).
 Continuity at ${a} needs both one-sided limits to equal f(${a}): ${wCoef(a, 'k')} + ${b} = ${a * a} − k, so ${a + 1}k = ${wNum(a * a - b)}.
@@ -353,6 +361,7 @@ So k = ${frac2(a * a - b, a + 1)}, and this is the only value.`
       return {
         q: `Find the linear approximation L(x) of f(x) = √x at a = ${s}, and use it to estimate √${s + dx}.`,
         pts: 4,
+        ch: 'approx',
         ref: `f(x) = √x is differentiable for x &gt; 0, with f′(x) = 1/(2√x). At a = ${s}: f(${s}) = ${Math.sqrt(s)} and f′(${s}) = 1/${2 * Math.sqrt(s)}.
 L(x) = f(a) + f′(a)(x − a) = ${Math.sqrt(s)} + (x − ${s})/${2 * Math.sqrt(s)}.
 √${s + dx} ≈ L(${s + dx}) = ${Math.sqrt(s)} ${dx > 0 ? '+' : '−'} ${frac2(Math.abs(dx), 2 * Math.sqrt(s))} = ${frac2(2 * s + dx, 2 * Math.sqrt(s))}.`
@@ -364,6 +373,7 @@ L(x) = f(a) + f′(a)(x − a) = ${Math.sqrt(s)} + (x − ${s})/${2 * Math.sqrt(
       return {
         q: `Let a₁ = 1 and a<sub>n+1</sub> = √(${c} + a<sub>n</sub>). Prove that the sequence is increasing and bounded above, and find its limit.`,
         pts: 8,
+        ch: 'seq',
         ref: `Positive: a₁ = 1 &gt; 0, and each later term is a square root, so a<sub>n</sub> &gt; 0 for every n.
 Bounded above by ${L} (induction): a₁ = 1 &lt; ${L}. If a<sub>n</sub> &lt; ${L}, then a<sub>n+1</sub> = √(${c} + a<sub>n</sub>) &lt; √(${c} + ${L}) = √${c + L} = ${L}. So a<sub>n</sub> &lt; ${L} for every n.
 Increasing: since both sides are positive, a<sub>n+1</sub> &gt; a<sub>n</sub> ⟺ ${c} + a<sub>n</sub> &gt; a<sub>n</sub>² ⟺ a<sub>n</sub>² − a<sub>n</sub> − ${c} &lt; 0 ⟺ (a<sub>n</sub> − ${L})(a<sub>n</sub> + ${L - 1}) &lt; 0, which holds because 0 &lt; a<sub>n</sub> &lt; ${L}.
@@ -375,6 +385,7 @@ Since ℓ ≥ 1 &gt; 0, the limit is ℓ = ${L}.`
     () => ({
       q: 'Use the Mean Value Theorem to prove that |sin a − sin b| ≤ |a − b| for all real a and b.',
       pts: 5,
+      ch: 'mvt',
       ref: `Let a, b ∈ ℝ. If a = b, both sides are 0. Otherwise, since both sides are symmetric in a and b, assume a &lt; b.
 f(x) = sin x is continuous on [a, b] and differentiable on (a, b), with f′(x) = cos x, so the hypotheses of the Mean Value Theorem hold.
 By the MVT there is c ∈ (a, b) with sin b − sin a = cos c · (b − a).
@@ -399,6 +410,7 @@ So |sin a − sin b| = |cos c| · |a − b| ≤ 1 · |a − b| = |a − b|, sinc
       return {
         q: `Find the absolute maximum and minimum of f(x) = x³ − ${3 * a * a}x on [${minus(lo)}, ${hi}]. Justify.`,
         pts: 6,
+        ch: 'mvt',
         ref: `f is a polynomial, so it is continuous on the closed interval [${wNum(lo)}, ${hi}]. By the Extreme Value Theorem it has an absolute maximum and minimum there, and they occur at critical points or endpoints (Closed Interval Method).
 f′(x) = 3x² − ${3 * a * a} = 3(x − ${a})(x + ${a}), which exists everywhere, so the critical points are x = ${a} and x = −${a}.${out.length ? ` x = ${out.map(wNum).join(' and ')} ${out.length > 1 ? 'are' : 'is'} not in the interval.` : ''}
 Values: ${pts.map(x => `f(${wNum(x)}) = ${wNum(f(x))}`).join(', ')}.
@@ -408,11 +420,12 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
   ],
   phys: [
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const h = R(10, 40),
         v = R(10, 25),
         th = pick([20, 30, 40, 50]);
       return {
-        q: `A ball is launched from the top of a ${h} m cliff at ${v} m/s, ${th}° above the horizontal. Ignore air resistance. Find (a) the time until it lands on the flat ground below, (b) how far from the base of the cliff it lands, and (c) its speed just before landing.`,
+        q: `A ball is launched from the top of ${art(h, 'a')} ${h} m cliff at ${v} m/s, ${th}° above the horizontal. Ignore air resistance. Find (a) the time until it lands on the flat ground below, (b) how far from the base of the cliff it lands, and (c) its speed just before landing.`,
         pts: 15,
         ref: (() => {
           const vx = v * Math.cos((th * Math.PI) / 180),
@@ -430,12 +443,13 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const th = pick([20, 25, 30, 35]),
         mu = R(10, 30) / 100,
         d = R(2, 8);
       const a = 9.8 * (Math.sin((th * Math.PI) / 180) - mu * Math.cos((th * Math.PI) / 180));
       return {
-        q: `A block is released from rest on a ${th}° ramp with coefficient of kinetic friction ${mu}. Draw a free-body diagram, then find (a) its acceleration and (b) its speed after sliding ${d} m.`,
+        q: `A block is released from rest on ${art(th, 'a')} ${th}° ramp with coefficient of kinetic friction ${mu}. Draw a free-body diagram, then find (a) its acceleration and (b) its speed after sliding ${d} m.`,
         pts: 15,
         ref: [
           'FBD: weight mg straight down; normal force N perpendicular to the ramp; kinetic friction μₖN up the slope (opposite the motion). Axes: x down the slope, y perpendicular to it.',
@@ -462,11 +476,12 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const m = R(1, 5) / 2,
         k = R(200, 900),
         h = R(5, 30) / 10;
       return {
-        q: `A ${m} kg block is pressed against a spring (k = ${k} N/m) on a frictionless track. When released, it slides up a ramp and reaches a maximum height of ${h} m. How far was the spring compressed? State the system and the energy principle you use.`,
+        q: `${art(m, 'A')} ${m} kg block is pressed against a spring (k = ${k} N/m) on a frictionless track. When released, it slides up a ramp and reaches a maximum height of ${h} m. How far was the spring compressed? State the system and the energy principle you use.`,
         pts: 15,
         ref: [
           'System: block + spring + Earth. No friction and no external work, so ΔE_tot = ΔK + ΔU_s + ΔU_g = 0.',
@@ -476,13 +491,14 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const m1 = R(5, 20) / 10,
         m2 = R(5, 30) / 10,
         v = R(3, 12),
         mu = R(20, 50) / 100;
       const vf = (m1 * v) / (m1 + m2);
       return {
-        q: `A ${m1} kg puck moving at ${v} m/s hits a ${m2} kg puck at rest, and they stick together. They then slide across a rough floor (μₖ = ${mu}). Find (a) their speed right after the collision and (b) how far they slide before stopping.`,
+        q: `${art(m1, 'A')} ${m1} kg puck moving at ${v} m/s hits ${art(m2, 'a')} ${m2} kg puck at rest, and they stick together. They then slide across a rough floor (μₖ = ${mu}). Find (a) their speed right after the collision and (b) how far they slide before stopping.`,
         pts: 15,
         ref: [
           'Two stages. The collision is brief, so momentum is conserved (but not kinetic energy). Then friction stops the pucks.',
@@ -520,6 +536,7 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       };
     },
     () => {
+      const art = (n, a) => (/^8/.test(String(Math.floor(n))) || /^1[18]$/.test(String(Math.floor(n))) ? a + 'n' : a);
       const L = R(2, 6),
         M = R(10, 40),
         W = R(20, 80),
@@ -528,10 +545,10 @@ Absolute maximum ${wNum(mx)} at x = ${at(mx)}; absolute minimum ${wNum(mn)} at x
       const Hx = T * Math.cos((th * Math.PI) / 180),
         Vy = (M + W) * 9.8 - T * Math.sin((th * Math.PI) / 180);
       return {
-        q: `A uniform ${M} kg beam, ${L} m long, is hinged to a wall and held horizontal by a cable from its far end to the wall, at ${th}° to the beam. A ${W} kg sign hangs from the far end. Find the tension in the cable.`,
+        q: `A uniform ${M} kg beam, ${L} m long, is hinged to a wall and held horizontal by a cable from its far end to the wall, at ${th}° to the beam. ${art(W, 'A')} ${W} kg sign hangs from the far end. Find the tension in the cable.`,
         pts: 15,
         ref: [
-          'FBD (beam): weight Mg at the middle (L/2); the sign’s weight Wg at the far end; cable tension T at the far end, at θ above the beam toward the wall; hinge force (H horizontal, V vertical) at the wall.',
+          'FBD (beam): weight Mg at the middle (L/2); the sign’s rope pulling straight down on the far end with a force equal to the sign’s weight, Wg; cable tension T at the far end, at θ above the beam toward the wall; hinge force (H horizontal, V vertical) at the wall.',
           'Torques about the hinge (the hinge force has no torque there): T sin θ · L = Mg·L/2 + Wg·L.',
           `T = g(M/2 + W)/sin θ = 9.8(${M / 2} + ${W})/sin ${th}° = ${sig(T, 3)} N (the length cancels).`,
           `Hinge, if asked: H = T cos θ = ${sig(Hx, 3)} N away from the wall; V = (M + W)g − T sin θ = ${sig(Vy, 3)} N.`

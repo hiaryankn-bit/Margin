@@ -232,13 +232,13 @@ function m7bigOLim() {
       `ln(1 + ${a}x) = ${a}x − ${m7mono(a * a, 2, 2)} + O(x³), so the top is −${m7mono(a * a, 2, 2)} + O(x³).`
     ],
     [
-      `(e<sup>${a}x</sup> − 1)/sin(${b}x)`,
+      `(e<sup>${a}x</sup> − 1)/${b === 1 ? 'sin x' : `sin(${b}x)`}`,
       a / b,
       [b / a, a, a * b],
       `Top = ${a}x + O(x²) and bottom = ${b}x + O(x³), so the ratio is (${a} + O(x))/(${b} + O(x²)).`
     ],
     [
-      `(1 − cos(${a}x))/(x sin(${b}x))`,
+      `(1 − cos(${a}x))/(x ${b === 1 ? 'sin x' : `sin(${b}x)`})`,
       (a * a) / (2 * b),
       [(a * a) / b, a / (2 * b), (a * a) / 2],
       `Top = ${m7mono(a * a, 2, 2)} + O(x⁴) and bottom = x(${b}x + O(x³)) = ${b}x² + O(x⁴).`
@@ -637,9 +637,9 @@ function m7ivtTrap() {
     k = R(1, 9);
   if (Math.random() < 0.5)
     return tf(
-      `f(x) = ${k}/(${m7u(c)}) has f(${a}) &lt; 0 &lt; f(${b}), so by the IVT f has a root in (${a}, ${b}).`,
+      minus(`f(x) = ${k}/(${m7u(c)}) has f(${a}) &lt; 0 &lt; f(${b}), so by the IVT f has a root in (${a}, ${b}).`),
       false,
-      `f is not continuous at x = ${c}, so the IVT does not apply. In fact ${k}/(${m7u(c)}) is never 0.`,
+      `f is not continuous at x = ${minus(c)}, so the IVT does not apply. In fact ${k}/(${m7u(c)}) is never 0.`,
       'Check the continuity hypothesis.'
     );
   const p = R(1, 5);
@@ -650,7 +650,7 @@ function m7ivtTrap() {
       [1, 3],
       [p, 1],
       [-c, 0]
-    ])} has f(${a}) = ${minus(f(a))} and f(${b}) = ${minus(f(b))}, so by the IVT f has a root in (${a}, ${b}).`,
+    ])} has f(${minus(a)}) = ${minus(f(a))} and f(${minus(b)}) = ${minus(f(b))}, so by the IVT f has a root in (${minus(a)}, ${minus(b)}).`,
     lo,
     lo
       ? 'f is a polynomial, so continuous on the closed interval, and its endpoint values have opposite signs: the IVT gives a root.'
@@ -913,7 +913,7 @@ function m7mvtRoots() {
       [c, 0]
     ])} have?`,
     'Exactly one',
-    ['Exactly three', 'None', `Exactly ${deg}`, 'At least two'],
+    [`Exactly ${deg === 3 ? 5 : 3}`, 'None', `Exactly ${deg}`, 'At least two'],
     [
       `Existence: f(x) → −∞ as x → −∞ and → ∞ as x → ∞, and f is continuous, so the IVT gives a root.`,
       `Uniqueness: f′(x) = ${deg}x<sup>${deg - 1}</sup> + ${k} &gt; 0. Two roots would give f′(c) = 0 by Rolle's Theorem, which is impossible.`
@@ -1188,7 +1188,9 @@ function m7dLin() {
   const am = Math.abs(m),
     Lv = m * a + b,
     f = m7lin(m, b);
-  const head = `To prove lim<sub>x→${minus(a)}</sub> (${f}) = ${minus(Lv)} from the definition, note |(${f}) − ${par(Lv)}| = ${am}|${m7u(a)}|.`;
+  const head = minus(
+    `To prove lim<sub>x→${minus(a)}</sub> (${f}) = ${minus(Lv)} from the definition, note |(${f}) − ${par(Lv)}| = ${am}|${m7u(a)}|.`
+  );
   const r = R(0, 2);
   if (r === 0)
     return mc(
@@ -1410,7 +1412,7 @@ function m7newtFail() {
     [c, 0]
   ]);
   const bad = pick([a, -a]);
-  const w = shuffle([0, a + 1, -a - 1, 2 * a, -2 * a, a + 2].filter(x => Math.abs(x) !== a)).slice(0, 3);
+  const w = shuffle(uniq([0, a + 1, -a - 1, 2 * a, -2 * a, a + 2]).filter(x => Math.abs(x) !== a)).slice(0, 3);
   return mc(
     `For f(x) = ${s}, which starting value x₁ makes Newton's Method fail at the very first step?`,
     `x₁ = ${minus(bad)}`,
@@ -1504,7 +1506,7 @@ function m7linBound() {
   const h = x - a;
   B = (M / 2) * h * h;
   return nq(
-    `Use the linear approximation of f(x) = ${f} at a = ${a} to estimate f(${round(x, 2)}). On [${a}, ${round(x, 2)}], ${f2}. What error bound does |error| ≤ (M/2)(x − a)² give?`,
+    `Use the linear approximation of f(x) = ${f} at a = ${a} to estimate f(${round(x, 2)}). On [${a}, ${round(x, 2)}], ${f2}. Take M = ${Ms}. What error bound does |error| ≤ (M/2)(x − a)² give?`,
     B,
     {
       fmt: v => sig(v, 3),
@@ -1696,7 +1698,9 @@ function m7proofQ(P) {
   const k = 1 + Math.floor(Math.random() * (n - 2));
   const nat = P.bad.filter(b => b.at === k);
   const b1 = nat.length ? pick(nat) : pick(P.bad);
-  const later = L.slice(k + 2).map(l => l.t);
+  const later = L.slice(k + 2)
+    .filter(l => !/^(Algebra|Triangle inequality|Bound on the other factor|Differentiation rules)$/.test(l.why))
+    .map(l => l.t);
   parts.push(
     mc(
       `<div class="pf-l">Proof so far</div>${ol(L.slice(0, k).map(l => l.t))}Which line comes next?`,
@@ -1812,7 +1816,11 @@ m7pf(
     ['So a<sub>n</sub> &gt; L − L/2 = L/2 &gt; 0 for all n &gt; N.', 'Algebra']
   ],
   [
-    ['Take ε = 2L.', 'With ε = 2L the bound only gives aₙ &gt; −L, which does not force aₙ &gt; 0.', 1],
+    [
+      'Take ε = 2L; then L − ε &gt; 0.',
+      'L − 2L = −L &lt; 0, and with ε = 2L the bound only gives aₙ &gt; −L, which does not force aₙ &gt; 0.',
+      1
+    ],
     [
       'There is N such that |a<sub>n</sub> − L| &lt; L/2 for every n ≥ 1.',
       'The definition gives the bound only for n &gt; N, not for every n.',
@@ -1835,7 +1843,11 @@ m7pf(
     ['So 0 &lt; |x − 2| &lt; δ implies |(3x − 1) − 5| &lt; ε, and the limit is 5.', 'Definition of the limit']
   ],
   [
-    ['Choose δ = 3ε.', 'Then 3|x − 2| can be close to 9ε, which is not below ε.', 1],
+    [
+      'Choose δ = 3ε, so 3δ ≤ ε.',
+      '3δ = 9ε, which is bigger than ε, so 3|x − 2| can be close to 9ε: δ = 3ε is too big.',
+      1
+    ],
     ['Choose δ = ε/(3x).', 'δ cannot depend on x; it may depend only on ε (and the point 2).', 1],
     ['Suppose |(3x − 1) − 5| &lt; ε.', 'That assumes the conclusion; the hypothesis is 0 &lt; |x − 2| &lt; δ.', 2],
     ['|(3x − 1) − 5| = |3x − 6| = 3|x + 2|.', '3x − 6 = 3(x − 2), not 3(x + 2).', 3]
@@ -1892,7 +1904,11 @@ m7pf(
       '√x ≥ 0 gives √x + 2 ≥ 2: the inequality is reversed, and a lower bound is useless here.',
       4
     ],
-    ['|x − 4|/2 &lt; 2δ ≤ ε.', 'Halving gives δ/2, not 2δ, and 2δ ≤ ε does not follow from δ ≤ 2ε.', 5]
+    [
+      '|x − 4|/2 &lt; 2δ ≤ ε.',
+      '|x − 4|/2 &lt; 2δ is true but too weak: 2δ ≤ ε needs δ ≤ ε/2, and we only know δ ≤ 2ε.',
+      5
+    ]
   ]
 );
 // ---- MVT ----
@@ -1926,7 +1942,7 @@ m7pf(
   'Prove: if f′(x) = 0 for every x in an interval I, then f is constant on I.',
   [
     ['Assume f′(x) = 0 for all x in I.', 'Assumption'],
-    ['Let x &lt; y be any two points of I.', 'Cases'],
+    ['Let x &lt; y be any two points of I.', 'Assumption'],
     [
       'f is differentiable on I, so it is continuous on [x, y] and differentiable on (x, y).',
       'Differentiable ⇒ continuous'

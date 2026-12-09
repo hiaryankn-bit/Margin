@@ -1619,7 +1619,7 @@ function gSplit() {
       return tf(
         `x² ≡ 1 ${MOD(p * q)} has exactly two solutions, x ≡ ±1.`,
         false,
-        `Split: x ≡ ±1 mod ${p} and x ≡ ±1 mod ${q} give ${sols(x => x * x - 1, p).length} × ${sols(x => x * x - 1, q).length} = ${sols(x => x * x - 1, p * q).length} solutions: ${sols(x => x * x - 1, p * q).join(', ')}.`
+        `Split: x² ≡ 1 ${MOD(p)} has solutions x ≡ ${sols(x => x * x - 1, p).join(', ')} and x² ≡ 1 ${MOD(q)} has x ≡ ${sols(x => x * x - 1, q).join(', ')}, so there are ${sols(x => x * x - 1, p).length} × ${sols(x => x * x - 1, q).length} = ${sols(x => x * x - 1, p * q).length} solutions ${MOD(p * q)}: ${sols(x => x * x - 1, p * q).join(', ')}.`
       );
     }
   ]);

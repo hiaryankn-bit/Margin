@@ -1147,8 +1147,8 @@ function g135cpoly() {
         `z = ${cs(a, 2 * b)} or z = ${cs(a, -2 * b)}`
       ],
       [
-        `Quadratic formula: z = (${-p} ± √(${p * p} − ${4 * q}))/2 = (${-p} ± √(${p * p - 4 * q}))/2.`,
-        `√(${p * p - 4 * q}) = ${2 * b}i, so z = ${a} ± ${b}i.`
+        `Quadratic formula: the discriminant is ${minus(p * p)} − ${4 * q} = ${minus(p * p - 4 * q)} = (${2 * b}i)².`,
+        `So z = (${minus(-p)} ± ${2 * b}i)/2 = ${cs(a, b)} or ${cs(a, -b)}.`
       ],
       'Discriminant negative ⇒ complex conjugate roots.'
     );

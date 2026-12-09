@@ -408,7 +408,7 @@
       q: `(a) Show that the equation cos x = ${t1(k, 'x')} has a solution in (0, π/2). Name the theorem you use and check its hypotheses. (b) Show the solution in (0, π/2) is unique. ${partC}`,
       pts: 7,
       ch: 'cont',
-      ref: `(a) Let g(x) = cos x − ${t1(k, 'x')}, continuous on [0, π/2]. g(0) = 1 &gt; 0 and g(π/2) = −${k === 1 ? '' : k}π/2 ≈ ${d4((-k * Math.PI) / 2)} &lt; 0. By the IVT there is c ∈ (0, π/2) with g(c) = 0, i.e. cos c = ${t1(k, 'c')}. (b) g′(x) = −sin x − ${k} &lt; 0 on (0, π/2) (sin x &gt; 0 there), so g is strictly decreasing and has at most one zero. ${evt}`
+      ref: `(a) Let g(x) = cos x − ${t1(k, 'x')}, continuous on [0, π/2]. g(0) = 1 &gt; 0 and g(π/2) = −${k % 2 ? (k === 1 ? '' : k) + 'π/2' : (k === 2 ? '' : k / 2) + 'π'} ≈ ${d4((-k * Math.PI) / 2)} &lt; 0. By the IVT there is c ∈ (0, π/2) with g(c) = 0, i.e. cos c = ${t1(k, 'c')}. (b) g′(x) = −sin x − ${k} &lt; 0 on (0, π/2) (sin x &gt; 0 there), so g is strictly decreasing and has at most one zero. ${evt}`
     };
   });
 
@@ -472,12 +472,13 @@
     }
     if (v === 'xexp') {
       const k = R(1, 4),
-        ex = k === 1 ? 'e<sup>−x</sup>' : `e<sup>−x/${k}</sup>`;
+        ex = k === 1 ? 'e<sup>−x</sup>' : `e<sup>−x/${k}</sup>`,
+        xk = k === 1 ? 'x' : `x/${k}`;
       return {
         q: `Let f(x) = x${ex}. Find (a) all asymptotes, (b) the critical points, intervals of increase and decrease and local extrema, (c) the intervals of concavity and inflection points. Then sketch the graph.`,
         pts: 8,
         ch: 'mvt',
-        ref: `(a) f is continuous on ℝ, so there are no vertical asymptotes. As x → ∞, x/e<sup>x/${k}</sup> is ∞/∞; L’Hôpital gives 1/((1/${k})e<sup>x/${k}</sup>) → 0, so y = 0 is a horizontal asymptote on the right. As x → −∞, f(x) → −∞ (no asymptote). (b) f′(x) = ${ex}(1 − x/${k}). Critical point x = ${k}. f′ &gt; 0 on (−∞, ${k}) (increasing), f′ &lt; 0 on (${k}, ∞) (decreasing). Local (and absolute) max f(${k}) = ${k}/e ≈ ${d4(k / Math.E)}. (c) f″(x) = ${ex}(x − ${2 * k})/${k * k}. Concave down on (−∞, ${2 * k}), concave up on (${2 * k}, ∞). Inflection point (${2 * k}, ${2 * k}/e²) ≈ (${2 * k}, ${d4((2 * k) / Math.E ** 2)}). Intercept (0, 0).`
+        ref: `(a) f is continuous on ℝ, so there are no vertical asymptotes. As x → ∞, x/e<sup>${xk}</sup> is ∞/∞; L’Hôpital gives 1/(${k === 1 ? '' : `(1/${k})`}e<sup>${xk}</sup>) → 0, so y = 0 is a horizontal asymptote on the right. As x → −∞, f(x) → −∞ (no asymptote). (b) f′(x) = ${ex}(1 − ${xk}). Critical point x = ${k}. f′ &gt; 0 on (−∞, ${k}) (increasing), f′ &lt; 0 on (${k}, ∞) (decreasing). Local (and absolute) max f(${k}) = ${k}/e ≈ ${d4(k / Math.E)}. (c) f″(x) = ${ex}(x − ${2 * k})${k === 1 ? '' : '/' + k * k}. Concave down on (−∞, ${2 * k}), concave up on (${2 * k}, ∞). Inflection point (${2 * k}, ${2 * k}/e²) ≈ (${2 * k}, ${d4((2 * k) / Math.E ** 2)}). Intercept (0, 0).`
       };
     }
     const b = R(1, 4),
@@ -600,17 +601,18 @@
       A = R(1, 5),
       c = pick([-4, -3, -2, -1, 1, 2, 3, 4]),
       k = R(2, 5);
-    const pn = p < 0 ? `(${num(p)})<sup>n</sup>` : p === 1 ? '1' : `${p}<sup>n</sup>`;
+    const pn = p < 0 ? `(${num(p)})<sup>n</sup>` : p === 1 ? '' : `${p}<sup>n</sup>`;
+    const top = pn ? `${A === 1 ? '' : A + '·'}${pn}` : `${A}`;
     const xc = `x${cst(-c)}`;
     const da = R(1, 6),
       db = R(1, 9),
       dc = R(1, 6),
       dd = R(1, 9);
     return {
-      q: `(a) Find the sum of ∑<sub>n=1</sub><sup>∞</sup> ${fr(`${A === 1 ? '' : A + '·'}${pn}`, `${q}<sup>n+1</sup>`)}. (b) Find all x for which ∑<sub>n=0</sub><sup>∞</sup> ((${xc})/${k})<sup>n</sup> converges, and its sum for those x. (c) Show that ∑<sub>n=1</sub><sup>∞</sup> (${t1(da, 'n')} + ${db})/(${t1(dc, 'n')} + ${dd}) diverges.`,
+      q: `(a) Find the sum of ∑<sub>n=1</sub><sup>∞</sup> ${fr(top, `${q}<sup>n+1</sup>`)}. (b) Find all x for which ∑<sub>n=0</sub><sup>∞</sup> ((${xc})/${k})<sup>n</sup> converges, and its sum for those x. (c) Show that ∑<sub>n=1</sub><sup>∞</sup> (${t1(da, 'n')} + ${db})/(${t1(dc, 'n')} + ${dd}) diverges.`,
       pts: 7,
       ch: 'series',
-      ref: `(a) Geometric: first term (n = 1) ${fq(A * p, q * q)}, ratio r = ${fq(p, q)}, |r| &lt; 1, so the sum is (${fq(A * p, q * q)})/(1 − (${fq(p, q)})) = ${fq(A * p, q * (q - p))}. (b) Geometric with r = (${xc})/${k}; converges iff |r| &lt; 1, i.e. |${xc}| &lt; ${k}, i.e. ${num(c - k)} &lt; x &lt; ${num(c + k)} (diverges at both endpoints, where |r| = 1). Sum = 1/(1 − r) = ${k}/(${k + c} − x). (c) aₙ → ${fq(da, dc)} ≠ 0 (divide top and bottom by n), so the series diverges by the Divergence Test.`
+      ref: `(a) Geometric: first term (n = 1) ${fq(A * p, q * q)}, ratio r = ${fq(p, q)}, |r| &lt; 1, so the sum is (${fq(A * p, q * q)})/(1 − (${fq(p, q)})) = ${fq(A * p, q * (q - p))}. (b) Geometric with r = (${xc})/${k}; converges iff |r| &lt; 1, i.e. |${xc}| &lt; ${k}, i.e. ${num(c - k)} &lt; x &lt; ${num(c + k)} (diverges at both endpoints, where |r| = 1). Sum = 1/(1 − r) = ${k + c === 0 ? `−${k}/x` : `${k}/(${k + c} − x)`}. (c) aₙ → ${fq(da, dc)} ≠ 0 (divide top and bottom by n), so the series diverges by the Divergence Test.`
     };
   });
 
@@ -676,11 +678,12 @@
       m = R(1, 3),
       M = m + R(1, 4),
       w = hi - lo;
+    const lin = s => (v === 0 ? t1(s, lo ? `(${xm(lo)})` : 'x') : num(v) + tn(s, lo ? `(${xm(lo)})` : 'x'));
     return {
       q: `Suppose f is differentiable on ℝ, f(${lo}) = ${num(v)} and ${m} ≤ f′(x) ≤ ${M} for all x. Use the Mean Value Theorem to find the smallest and largest possible values of f(${hi}). Are these values attained?`,
       pts: 4,
       ch: 'mvt',
-      ref: `f is differentiable on ℝ, hence continuous on [${lo}, ${hi}] and differentiable on (${lo}, ${hi}). By the MVT, f(${hi}) − f(${lo}) = f′(c)(${hi} − ${lo}) = ${w}f′(c) for some c ∈ (${lo}, ${hi}). Since ${m} ≤ f′(c) ≤ ${M}: ${num(v)} + ${m * w} ≤ f(${hi}) ≤ ${num(v)} + ${M * w}, i.e. ${num(v + m * w)} ≤ f(${hi}) ≤ ${num(v + M * w)}. Both are attained, by f(x) = ${num(v)} + ${m}(x − ${lo}) and f(x) = ${num(v)} + ${M}(x − ${lo}).`
+      ref: `f is differentiable on ℝ, hence continuous on [${lo}, ${hi}] and differentiable on (${lo}, ${hi}). By the MVT, f(${hi}) − f(${lo}) = f′(c)(${hi} − ${lo}) = ${w}f′(c) for some c ∈ (${lo}, ${hi}). Since ${m} ≤ f′(c) ≤ ${M}: ${num(v)} + ${m * w} ≤ f(${hi}) ≤ ${num(v)} + ${M * w}, i.e. ${num(v + m * w)} ≤ f(${hi}) ≤ ${num(v + M * w)}. Both are attained, by f(x) = ${lin(m)} and f(x) = ${lin(M)}.`
     };
   });
 
@@ -706,7 +709,7 @@
       q: `Let f(x) = ${a}x + sin x. (a) Show that f has an inverse function. (b) Find (f<sup>−1</sup>)′(0) and (f<sup>−1</sup>)′(${a}π).`,
       pts: 5,
       ch: 'deriv',
-      ref: `(a) f′(x) = ${a} + cos x ≥ ${a - 1} &gt; 0, so f is strictly increasing, hence one-to-one. (b) f(0) = 0 and f(π) = ${a}π, so f<sup>−1</sup>(0) = 0 and f<sup>−1</sup>(${a}π) = π. f′ is never 0, so by the Inverse Function Theorem (f<sup>−1</sup>)′(0) = 1/f′(0) = 1/${a + 1} and (f<sup>−1</sup>)′(${a}π) = 1/f′(π) = 1/${a - 1}.`
+      ref: `(a) f′(x) = ${a} + cos x ≥ ${a - 1} &gt; 0, so f is strictly increasing, hence one-to-one. (b) f(0) = 0 and f(π) = ${a}π, so f<sup>−1</sup>(0) = 0 and f<sup>−1</sup>(${a}π) = π. f′ is never 0, so by the Inverse Function Theorem (f<sup>−1</sup>)′(0) = 1/f′(0) = 1/${a + 1} and (f<sup>−1</sup>)′(${a}π) = 1/f′(π) = ${fq(1, a - 1)}.`
     };
   });
 
@@ -750,7 +753,7 @@
       q: `(a) Solve |x${cst(-p)}| + |x${cst(-q)}| ≤ ${c}. Write the answer as an interval. (b) Prove that ||x| − |y|| ≤ |x − y| for all real x and y.`,
       pts: 6,
       ch: 'abs',
-      ref: `(a) Split at x = ${num(p)} and x = ${num(q)}. x &lt; ${num(p)}: (${num(p)} − x) + (${num(q)} − x) ≤ ${c} ⇔ x ≥ ${fq(p + q - c, 2)}. ${num(p)} ≤ x ≤ ${num(q)}: (${xm(p)}) + (${num(q)} − x) = ${q - p} ≤ ${c}, always true. x &gt; ${num(q)}: 2x − ${num(p + q)} ≤ ${c} ⇔ x ≤ ${fq(p + q + c, 2)}. Union: [${fq(p + q - c, 2)}, ${fq(p + q + c, 2)}]. (b) Triangle inequality: |x| = |(x − y) + y| ≤ |x − y| + |y|, so |x| − |y| ≤ |x − y|. Swapping x and y: |y| − |x| ≤ |y − x| = |x − y|. Since ||x| − |y|| is one of |x| − |y| or |y| − |x|, ||x| − |y|| ≤ |x − y|.`
+      ref: `(a) Split at x = ${num(p)} and x = ${num(q)}. x &lt; ${num(p)}: (${num(p)} − x) + (${num(q)} − x) ≤ ${c} ⇔ x ≥ ${fq(p + q - c, 2)}. ${num(p)} ≤ x ≤ ${num(q)}: (${xm(p)}) + (${num(q)} − x) = ${q - p} ≤ ${c}, always true. x &gt; ${num(q)}: 2x${cst(-(p + q))} ≤ ${c} ⇔ x ≤ ${fq(p + q + c, 2)}. Union: [${fq(p + q - c, 2)}, ${fq(p + q + c, 2)}]. (b) Triangle inequality: |x| = |(x − y) + y| ≤ |x − y| + |y|, so |x| − |y| ≤ |x − y|. Swapping x and y: |y| − |x| ≤ |y − x| = |x − y|. Since ||x| − |y|| is one of |x| − |y| or |y| − |x|, ||x| − |y|| ≤ |x − y|.`
     };
   });
 

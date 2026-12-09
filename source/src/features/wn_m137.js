@@ -21,7 +21,7 @@
       'To show a limit does not exist, give two explicit sequences xₙ → a with xₙ ≠ a, compute the limits of f(xₙ) and f(yₙ), and show they differ. Name the Sequential Characterization of Limits in your conclusion.'
     ],
     disc: [
-      'Classify with one-sided limits: removable if the limit exists but differs from f(a) (or f(a) does not exist), jump if both one-sided limits are finite and different, infinite if one is ±∞. Compute the one-sided limits; a sketch alone gets part marks.'
+      'Classify with one-sided limits: removable if the limit exists but differs from f(a) (or f(a) does not exist), jump if both one-sided limits are finite and different, infinite if one is ±∞, oscillating if f keeps swinging with no one-sided limit (e.g. sin(1/(x − a))). Compute the one-sided limits; a sketch alone gets part marks.'
     ],
     bisect: [
       'State that f is continuous on [a, b] and check the sign of f at both endpoints. At each step evaluate the midpoint and keep the half with the sign change. After n steps the root is within (b − a)/2ⁿ of the midpoint.'

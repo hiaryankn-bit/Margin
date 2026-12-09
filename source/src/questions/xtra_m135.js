@@ -7,11 +7,13 @@
 
 // ---------- small helpers ----------
 // Write negative numbers with a real minus sign everywhere in a generated question (prompt, options, steps).
+// "3√2i" reads as 3√(2i): put a space before i after a root
+const xm5sqi = h => String(h).replace(/(√\d+)i\b/g, '$1 i');
 const xm5neg = q => {
   for (const p of q.multi || [q]) {
-    p.prompt = negFix(p.prompt);
-    p.steps = (p.steps || []).map(negFix);
-    for (const o of p.options || []) o.html = negFix(o.html);
+    p.prompt = xm5sqi(negFix(p.prompt));
+    p.steps = (p.steps || []).map(x => xm5sqi(negFix(x)));
+    for (const o of p.options || []) o.html = xm5sqi(negFix(o.html));
   }
   return q;
 };
@@ -141,7 +143,7 @@ function xm5TrapCrt() {
     );
   const M = Math.random() < 0.5 ? m1 * m2 : m1 + m2;
   return tf(
-    `The system ${sys} has exactly one solution modulo ${M}.`,
+    `The system ${sys} has a unique solution modulo ${M}${M === m1 * m2 ? ` = ${m1}·${m2}` : ` = ${m1} + ${m2}`}.`,
     M === m1 * m2,
     M === m1 * m2
       ? `gcd(${m1}, ${m2}) = 1, so by CRT the solution is unique modulo ${m1}·${m2} = ${M}.`
@@ -192,7 +194,11 @@ function xm5TrapFltInv() {
     `In ${Z(p)}, ${INV(a)} = ${C(xm5sup(a, k))}.`,
     t,
     t
-      ? `${p} is prime and ${p} ∤ ${a}, so by FℓT ${a}·${xm5sup(a, k)} = ${xm5sup(a, p - 1)} ≡ 1 (mod ${p}).`
+      ? `${a}·${xm5sup(a, k)} = ${xm5sup(a, k + 1)}. ${p} is prime and ${p} ∤ ${a}, so by FℓT ${xm5sup(a, p - 1)} ≡ 1 (mod ${p})${
+          k + 1 === p - 1
+            ? ''
+            : `, and ${xm5sup(a, k + 1)} = ${xm5sup(a, p - 1)}·${xm5sup(a, k + 2 - p)} ≡ ${xm5sup(a, k + 2 - p)} = ${a ** (k + 2 - p)} ≡ 1 (mod ${p})`
+        }. So the product is ≡ 1.`
       : `${a}·${xm5sup(a, k)} = ${xm5sup(a, k + 1)} ≡ ${powmod(a, k + 1, p)} (mod ${p}), not 1. FℓT gives ${INV(a)} = ${C(xm5sup(a, p - 2))}.`,
     xm5H
   );
@@ -240,7 +246,10 @@ const xm5angP = k => {
   if (k > 12) k -= 24;
   return k < 0 ? '−' + xm5ang(-k) : xm5ang(k);
 };
-const xm5cis = (r, a) => (String(r) === '1' ? `cos ${a} + i sin ${a}` : `${r}(cos ${a} + i sin ${a})`);
+const xm5cis = (r, a) => {
+  if (a[0] === '−') a = `(${a})`;
+  return String(r) === '1' ? `cos ${a} + i sin ${a}` : `${r}(cos ${a} + i sin ${a})`;
+};
 // a nice modulus for angle k (exact components)
 function xm5nice(k) {
   if (k % 6 === 0) {
@@ -981,7 +990,7 @@ function xm5proofQ(P) {
 
 // ---- GCD theory ----
 const xm5PfGcdWR = xm5pf(
-  'Prove: if a = qb + r with a, b, q, r ∈ ℤ, then gcd(a, b) = gcd(b, r).',
+  'Prove: if a = qb + r with a, b, q, r ∈ ℤ and a, b not both 0, then gcd(a, b) = gcd(b, r).',
   [
     ['Assume a = qb + r, where a, b, q, r are integers.', 'Assumption'],
     [
@@ -1035,7 +1044,7 @@ const xm5PfCopProd = xm5pf(
     ['Multiplying by c: c = ax + bcy.', 'Only the second term got multiplied by c; it should be c = cax + cby.'],
     ['ab(ℓx + ky) = c, so c | ab.', 'The divisibility is backwards: c = ab·(integer) means ab | c.']
   ],
-  ['PAD', 'CCT', 'FℓT', 'TD', 'Inductive hypothesis', 'Definition of congruence']
+  ['PAD', 'CRT', 'FℓT', 'TD', 'Inductive hypothesis', 'LCT']
 );
 const xm5PfDivGcd = xm5pf(
   'Prove: if gcd(a, b) = d with a, b not both 0, then gcd(a/d, b/d) = 1.',
@@ -1304,8 +1313,10 @@ const xm5PfRealQuad = xm5pf(
   [
     ['Write z = a + bi with a, b ∈ ℝ.', 'Standard form'],
     ['(x − z)(x − z̄) = x² − (z + z̄)x + z·z̄.', 'Algebra'],
-    ['z + z̄ = (a + bi) + (a − bi) = 2a.', 'Definition of conjugate'],
-    ['z·z̄ = (a + bi)(a − bi) = a² − b²i² = a² + b².', 'i² = −1'],
+    [
+      'z + z̄ = (a + bi) + (a − bi) = 2a, and z·z̄ = (a + bi)(a − bi) = a² − b²i² = a² + b².',
+      'Definition of conjugate and i² = −1'
+    ],
     ['So (x − z)(x − z̄) = x² − 2ax + (a² + b²), and −2a and a² + b² are real.', 'Conclusion']
   ],
   [

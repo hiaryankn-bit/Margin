@@ -53,7 +53,9 @@
   // rounded to n figures, and no other option may equal it.
   const checkSF = (q, expected, n, unit = '') => {
     if (!Number.isFinite(expected) || expected <= 0) return `expected value is ${expected}`;
-    const want = +expected.toPrecision(n),
+    // Recompute one-figure rounding from decimal digits, including exact halfway cases.
+    const [mantissa, exponent] = expected.toExponential(12).split('e');
+    const want = n === 1 ? Number(Math.floor(+mantissa + 0.5) + 'e' + exponent) : +expected.toPrecision(n),
       e = +expected.toPrecision(4),
       os = options(q).filter(o => o.key !== 'nota'),
       eq = o => Math.abs(o.value - want) <= 1e-9 * Math.abs(want),

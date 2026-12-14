@@ -14,3 +14,11 @@ const nb=merge3NoBase({xp:50,srs:{a:1}},{xp:80,srs:{b:2}});ok(nb.xp===80&&nb.srs
 // both changed same srs topic: newer wins per field, timestamps max
 const C={...base,srs:{a:{n:2,due:8}},updatedAt:30},D={...base,srs:{a:{n:3,due:6}},updatedAt:25};const m4=sbMerge(base,C,D);ok(m4.srs.a.due===8&&m4.srs.a.n===2,'conflict on same topic '+JSON.stringify(m4.srs.a));
 console.log(fails?'FAILURES '+fails:'merge tests passed');
+const left={srs:{x:{h:[1,1,0],m:[0,4,0],attemptIds:['1-a','2-a','4-a']}}};
+const right={srs:{x:{h:[1,1],m:[0,1],attemptIds:['1-a','3-b']}}};
+for (const merged of [sbMerge(null,left,right),merge3NoBase(right,left)]) {
+  const x=merged.srs.x;
+  ok(x.h.join()==='1,1,1,0' && x.m.join()==='0,4,1,0','preserve repeated scores and assistance flags');
+  ok(sbMerge(null,merged,right).srs.x.h.length===4,'sync retry is idempotent');
+}
+if(fails) process.exitCode=1;

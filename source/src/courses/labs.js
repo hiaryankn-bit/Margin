@@ -824,7 +824,13 @@ const PL_UNC = [
     e: 'Standard least-squares fits assume the uncertainty is in y.'
   }
 ];
-const u1 = v => minus(String(Number(Number(v).toPrecision(1))));
+// Round decimal ties half up, allowing for binary error in the preceding calculation.
+const u1 = v => {
+  if (!v) return '0';
+  const place = Math.floor(Math.log10(Math.abs(v)));
+  const digit = Math.round(Math.abs(v) / 10 ** place + 1e-12);
+  return minus(String(Math.sign(v) * Number(digit + 'e' + place)));
+};
 function plStats() {
   const v = R(0, 2);
   const N = pick([4, 5, 6]);

@@ -60,7 +60,9 @@ const PROV = {
     get: 'Any service with an OpenAI-style /chat/completions endpoint: Groq, DeepSeek, Mistral, a local server and others. Use its base URL and a model name from its docs. The server has to allow requests from web pages (CORS), or the request is blocked.'
   }
 };
+let sessionAI = null;
 function aiCfg() {
+  if (sessionAI) return sessionAI;
   let c = null;
   try {
     c = JSON.parse(localStorage.getItem(AICFG) || 'null');
@@ -1137,8 +1139,8 @@ function aiSettings() {
    <p class="help" id="ainote" style="margin:0">${esc(PROV[p].get)}</p>
   </div>
   <p class="help aitest" id="aitest" role="status" aria-live="polite"></p>
-  <div class="stack" style="margin-top:12px"><button class="btn btn-primary btn-block" data-act="aikeysave">Save</button><button class="btn btn-secondary btn-block" data-act="aitest">Test key</button>${c ? '<button class="btn btn-ghost btn-block" data-act="aikeydel" style="color:var(--bad)">Remove key</button>' : ''}<button class="btn btn-ghost btn-block" data-act="notes">${ic('book', 16)} Your notes</button><button class="btn btn-ghost btn-block" data-act="settings">Back to settings</button></div>
-  <p class="help" style="margin:12px 0 0">Your key is stored only on this device. It is sent only to the provider you pick, and it is never synced to your account, backed up or included in progress codes. On a new device, add your own key again.</p>`);
+  <div class="stack" style="margin-top:12px"><button class="btn btn-primary btn-block" data-act="aikeysave">Use until reload</button><button class="btn btn-secondary btn-block" data-act="aitest">Test key</button>${c ? '<button class="btn btn-ghost btn-block" data-act="aikeydel" style="color:var(--bad)">Remove key</button>' : ''}<button class="btn btn-ghost btn-block" data-act="notes">${ic('book', 16)} Your notes</button><button class="btn btn-ghost btn-block" data-act="settings">Back to settings</button></div>
+  <p class="help" style="margin:12px 0 0">New keys stay in memory until reload. Saving replaces any previously stored key on this device. It is sent only to the provider you pick, and it is never synced to your account, backed up or included in progress codes. On a new device, add your own key again.</p>`);
 }
 function aiSetProv(p, auto) {
   const sel = $('#aiprov'),
@@ -1164,6 +1166,9 @@ function aiForm() {
     return null;
   };
   if (!key) return bad('Paste a key first.');
+  if (AIS.saved && key === AIS.saved.key &&
+      (prov !== AIS.saved.prov || (prov === 'custom' && base !== normBase(AIS.saved.base))))
+    return bad('Use a separate key for the new provider or server.');
   if (/\s/.test(key)) return bad('That key has spaces in it. Copy it again.');
   if (!model) return bad('Enter a model name.');
   if (prov === 'custom' && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base))
@@ -1174,17 +1179,19 @@ function aiKeySave() {
   const c = aiForm();
   if (!c) return;
   try {
-    localStorage.setItem(AICFG, JSON.stringify(c));
+    localStorage.removeItem(AICFG);
     localStorage.removeItem(AIKEY);
   } catch (e) {
     toast('Couldn’t save on this device', 'x');
     return;
   }
-  toast(`Saved · ${PROV[c.prov].s}`, 'check');
+  sessionAI = c;
+  toast(`Connected · ${PROV[c.prov].s}`, 'check');
   closeModal(true);
   askRefresh();
 }
 function aiKeyDel() {
+  sessionAI = null;
   try {
     localStorage.removeItem(AICFG);
     localStorage.removeItem(AIKEY);
@@ -1304,7 +1311,7 @@ function gradeView() {
      )
      .join('')}</div>
    <label class="lbl" for="gq">The question <span class="optl">optional, or include it in the photo</span></label><textarea id="gq" rows="3" placeholder="e.g. Prove that if a | b and a | c then a | (2b − 3c).">${esc(g.q)}</textarea>
-   <div class="grow"><label class="lbl" for="gout">Out of <span class="optl">optional</span></label><input id="gout" class="textin" inputmode="numeric" placeholder="e.g. 5" value="${esc(g.outOf)}" style="max-width:110px"></div>
+   <div class="grow"><label class="lbl" for="gout">Out of <span class="optl">optional</span></label><input id="gout" class="textin" inputmode="decimal" placeholder="e.g. 5" value="${esc(g.outOf)}" style="max-width:110px"></div>
    <label class="gchk"><input type="checkbox" id="ggraded"${g.graded ? ' checked' : ''}><span>This is for a graded assignment <span class="optl">(hints only, no full solution)</span></span></label>
    <div class="lbl">Your work</div><div class="atts" id="atts"${TUT.atts.length ? '' : ' hidden'}>${attsHtml(false)}</div>
    <div class="gbtns2"><label class="btn btn-secondary filebtn">${ic('clip', 18)} Add photos<input type="file" id="askfile" accept="${attAccept()}" multiple aria-label="Add photos of your work"></label><button class="btn btn-primary" data-act="gradesend" id="gsend"${g.busy ? ' disabled' : ''}>${g.busy ? 'Marking…' : 'Mark my work'}</button></div>
@@ -1327,15 +1334,22 @@ function askTabs() {
 }
 function gradeResHtml(r) {
   if (r.err) return `<div class="msg ai err">${esc(r.err)}</div>`;
-  const sc = parseScore(r.text);
-  return `<div class="gcard">${sc ? `<div class="gscore"><span class="num">${sc.s}<small>/${sc.t}</small></span><span class="gbar"><i style="width:${Math.round((100 * sc.s) / sc.t)}%"></i></span></div>` : ''}<div class="mdx">${md(r.text.replace(/^\*\*Score:\*\*[^\n]*\n?/, '')) || '<span class="thinking">Marking…</span>'}</div>${r.done ? `<div class="gbtns"><button class="btn btn-ghost btn-sm" data-act="gradeask">Ask a follow-up</button><button class="btn btn-ghost btn-sm" data-act="gradenew">Mark something else</button></div>` : ''}</div>`;
+  const sc = r.done ? parseScore(r.text, r.expected) : null;
+  const notice = r.done && !sc
+    ? 'Score unavailable. Check the total and feedback before retrying. No mark was saved.'
+    : 'AI estimate · Check the transcription and rubric before using this feedback.';
+  return `<div class="gcard"><p class="help">${notice}</p>${sc ? `<div class="gscore"><span class="num">${sc.s}<small>/${sc.t}</small></span><span class="gbar"><i style="width:${Math.round((100 * sc.s) / sc.t)}%"></i></span></div>` : ''}<div class="mdx">${md(r.text.replace(/^\*\*Score:\*\*[^\n]*\n?/, '')) || '<span class="thinking">Marking…</span>'}</div>${r.done ? `<div class="gbtns"><button class="btn btn-ghost btn-sm" data-act="gradeask">Ask a follow-up</button><button class="btn btn-ghost btn-sm" data-act="gradenew">Mark something else</button></div>` : ''}</div>`;
 }
-function parseScore(t) {
-  const m = String(t || '').match(/\*\*Score:\*\*\s*([\d.]+)\s*\/\s*([\d.]+)/);
-  if (!m) return null;
-  const s = +m[1],
-    T = +m[2];
-  return T > 0 && s >= 0 && s <= T ? { s, t: T } : null;
+function validTotal(value) {
+  return /^\d+(?:\.\d+)?$/.test(value) && Number.isFinite(+value) && +value > 0;
+}
+function parseScore(t, expected = '') {
+  const lines = String(t || '').trim().split(/\r?\n/);
+  const m = lines[0].match(/^\*\*Score:\*\*[ \t]*(\d+(?:\.\d+)?)[ \t]*\/[ \t]*(\d+(?:\.\d+)?)\s*$/);
+  if (!m || lines.slice(1).some(line => /^\s*\*\*Score:\*\*/.test(line))) return null;
+  const earned = +m[1], total = +m[2];
+  if (!validTotal(m[2]) || earned > total || (expected !== '' && +expected !== total)) return null;
+  return { s: earned, t: total };
 }
 function gradeRead() {
   const g = gradeState();
@@ -1343,13 +1357,15 @@ function gradeRead() {
     o = $('#gout'),
     c = $('#ggraded');
   if (q) g.q = q.value;
-  if (o) g.outOf = o.value.replace(/[^\d.]/g, '');
+  if (o) g.outOf = o.value.trim();
   if (c) g.graded = c.checked;
   return g;
 }
 async function gradeSend() {
   const g = gradeRead();
   if (g.busy) return;
+  const expected = g.outOf;
+  if (expected && !validTotal(expected)) return toast('Enter a positive point total or leave it blank.', 'x');
   await Promise.all(TUT.atts.map(a => a.p).filter(Boolean));
   const atts = TUT.atts.filter(a => !a.err && !a.busy);
   const imgs = atts.filter(a => a.kind === 'image'),
@@ -1359,7 +1375,7 @@ async function gradeSend() {
     return;
   }
   g.busy = true;
-  g.res = { text: '', done: false };
+  g.res = { text: '', done: false, expected };
   const box = $('#gres');
   const paint = () => {
     const b = $('#gres');
@@ -1380,7 +1396,7 @@ async function gradeSend() {
       ]
     : [];
   const fileBlock = docs.map(a => `ATTACHED FILE: ${a.name}\n${docPick(a, qText || a.name, 20000).t}`).join('\n\n');
-  const content = `${hits.length ? `COURSE MATERIAL\n${ctxBlock(hits)}\n\n` : ''}QUESTION: ${qText || '(shown in the photo)'}\nOUT OF: ${g.outOf || '(choose a sensible total)'}\n${imgs.length ? `(${imgs.length} photo${imgs.length > 1 ? 's' : ''} of the student's work attached.)` : ''}${fileBlock ? '\n\n' + fileBlock : ''}\n\nMark this work now, in the required format.`;
+  const content = `${hits.length ? `COURSE MATERIAL\n${ctxBlock(hits)}\n\n` : ''}QUESTION: ${qText || '(shown in the photo)'}\nOUT OF: ${expected || '(choose a sensible total)'}\n${imgs.length ? `(${imgs.length} photo${imgs.length > 1 ? 's' : ''} of the student's work attached.)` : ''}${fileBlock ? '\n\n' + fileBlock : ''}\n\nMark this work now, in the required format.`;
   const messages = [
     { role: 'user', content, imgs: imgs.map(a => ({ mime: a.mime, b64: a.b64 })), blobs: imgs.map(a => a.blob) }
   ];
@@ -1398,12 +1414,14 @@ async function gradeSend() {
     if (!g.res.text) g.res = { err: 'No marking came back. Try again.' };
     else {
       g.res.done = true;
-      const sc = parseScore(g.res.text);
-      S.graded = [
-        { at: Date.now(), c: g.course, q: qText.slice(0, 90), s: sc ? sc.s : null, t: sc ? sc.t : null },
-        ...(S.graded || [])
-      ].slice(0, 30);
-      save();
+      const sc = parseScore(g.res.text, expected);
+      if (sc) {
+        S.graded = [
+          { at: Date.now(), c: g.course, q: qText.slice(0, 90), s: sc.s, t: sc.t },
+          ...(S.graded || [])
+        ].slice(0, 30);
+        save();
+      }
       TUT.gctx = { content, imgs: messages[0].imgs, blobs: messages[0].blobs, reply: g.res.text };
       TUT.atts = [];
       renderAtts();

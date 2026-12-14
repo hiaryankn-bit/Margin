@@ -69,7 +69,7 @@ const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
 const sbEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sbKeyOf = it =>
   isObj(it)
-    ? it.id != null
+    ? it.mid != null ? 'mid:' + it.mid : it.id != null
       ? 'id:' + it.id
       : it.key != null
         ? 'k:' + it.key
@@ -77,6 +77,31 @@ const sbKeyOf = it =>
           ? 'a:' + it.nk + '|' + it.at
           : 'j:' + JSON.stringify(it)
     : 'j:' + JSON.stringify(it);
+// Scores and assistance flags are ordered pairs. A set union of binary scores
+// collapses repeated answers and can attach a hint to the wrong attempt.
+function mergeAttempts(out, l, r, path, preferLeft) {
+  if (!/^srs\.[^.]+$/.test(path) || !Array.isArray(l.h) || !Array.isArray(r.h)) return out;
+  const valid = s => Array.isArray(s.attemptIds) && s.attemptIds.length === s.h.length;
+  if (!valid(l) || !valid(r)) {
+    const keep = preferLeft ? l : r;
+    out.h = keep.h;
+    out.m = keep.m || [];
+    if (valid(keep)) out.attemptIds = keep.attemptIds;
+    else delete out.attemptIds;
+    return out;
+  }
+  const pairs = new Map();
+  for (const s of [l, r]) {
+    const flags = s.m || [];
+    s.attemptIds.forEach((id, i) => pairs.set(id, [s.h[i], flags[i + flags.length - s.h.length] || 0]));
+  }
+  const time = id => parseInt(id, 10) || 0;
+  out.attemptIds = [...pairs.keys()].sort((a, b) => time(a) - time(b) ||
+    String(a).localeCompare(String(b), 'en', {numeric:true})).slice(-12);
+  out.h = out.attemptIds.map(id => pairs.get(id)[0]);
+  out.m = out.attemptIds.map(id => pairs.get(id)[1]);
+  return out;
+}
 function merge3(b, l, r, path, lNewer) {
   if (sbEq(l, r)) return l;
   if (b !== undefined && sbEq(b, l)) return r;
@@ -118,7 +143,7 @@ function merge3(b, l, r, path, lNewer) {
       const v = merge3(bo ? bo[k] : undefined, l[k], r[k], path ? path + '.' + k : k, lNewer);
       if (v !== undefined) o[k] = v;
     }
-    return o;
+    return mergeAttempts(o, l, r, path, lNewer);
   }
   return lNewer ? l : r;
 }
@@ -142,7 +167,7 @@ function mergeMax(l, r, path) {
     const o = {};
     for (const k of new Set([...Object.keys(l), ...Object.keys(r)]))
       o[k] = mergeMax(l[k], r[k], path ? path + '.' + k : k);
-    return o;
+    return mergeAttempts(o, l, r, path, true);
   }
   return l && r && typeof l === typeof r ? l : (l ?? r);
 }
@@ -280,9 +305,7 @@ async function sbWrite(doc, expectRev) {
 } // null = someone else wrote first
 function sbAdoptLocal(doc) {
   S = merge(doc);
-  try {
-    localStorage.setItem(LS, JSON.stringify(S));
-  } catch (e) {}
+  persistProgress();
   if (typeof applyAppearance === 'function') applyAppearance();
   if (VIEW && VIEW.main) go(VIEW.name);
 }
@@ -297,7 +320,8 @@ async function sbSync(why) {
   sbBadge();
   try {
     await sbEnsureFresh();
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; ; attempt++) {
+      if (attempt === 5) throw new Error('Sync is busy. Your changes are still on this device. Retry sync.');
       const row = await sbGet();
       const local = sbDoc();
       if (!row) {
@@ -332,17 +356,19 @@ async function sbSync(why) {
           merged.updatedAt = Math.max(local.updatedAt || 0, row.doc.updatedAt || 0);
         }
       } else merged = sbMerge(SB.base, local, row.doc);
+      // Never apply a speculative merge. A rejected write must retry from
+      // the original local state, or remote increments will be added twice.
+      if (!sbEq(local, sbDoc())) continue;
       const changedHere = !sbEq(merged, row.doc);
-      if (!sbEq(merged, local)) sbAdoptLocal(merged);
-      if (changedHere) {
-        const w = await sbWrite(sbDoc(), row.rev);
-        if (!w) continue;
-        SB.rev = w.rev;
-        SB.base = sbDoc();
-      } else {
-        SB.rev = row.rev;
-        SB.base = row.doc;
-      }
+      const accepted = changedHere ? await sbWrite(merged, row.rev) : row;
+      if (!accepted) continue;
+      SB.rev = accepted.rev;
+      SB.base = merged;
+      const current = sbDoc();
+      const editedDuringWrite = !sbEq(current, local);
+      const next = editedDuringWrite ? sbMerge(local, current, merged) : merged;
+      if (!sbEq(current, next)) sbAdoptLocal(next);
+      if (editedDuringWrite) SB.again = true;
       if (why !== 'quiet' && !sbEq(row.doc, local) && row.device && row.device !== sbDevice())
         toast('Synced with your ' + row.device, 'check');
       break;

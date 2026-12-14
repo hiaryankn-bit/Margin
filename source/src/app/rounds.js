@@ -22,6 +22,23 @@ const single = (k, extra) => {
   const a = mk(k, extra);
   return a.length > 1 ? a[Math.floor(Math.random() * a.length)] : a[0];
 };
+function mistakeQueue(cid, now = Date.now()) {
+  const all = S.mistakes.filter(m => REG[m.nk] && REG[m.nk].course.id === cid && qUsable(m));
+  const due = all.filter(m => m.recheckAt && m.recheckAt <= now).sort((a,b) => a.recheckAt - b.recheckAt);
+  const open = all.filter(m => !m.recheckAt);
+  const waiting = all.filter(m => m.recheckAt > now);
+  return { due, open, waiting, ready: [...due, ...open] };
+}
+function recheckQuestion(m) {
+  if (!m.recheckAt) return { ...m, fromMistake: true };
+  for (let i = 0; i < 8; i++) {
+    const fresh = single(m.nk);
+    if (qUsable(fresh) && fresh.prompt !== m.prompt)
+      return { ...fresh, recheckId: m.mid, gtag: 'Delayed check' };
+  }
+  // Single-prompt topics can demonstrate delayed recall, but not transfer.
+  return { ...m, recheckId: m.mid, recallOnly: true, gtag: 'Delayed recall' };
+}
 function startRound(type, id, skipLesson) {
   closeModal(true);
   ac();
@@ -90,11 +107,11 @@ function startRound(type, id, skipLesson) {
     queue = DOCQ.qs.map(q => ({ ...q }));
     if (!queue.length) return go('today');
   } else if (type === 'fix') {
-    queue = S.mistakes
-      .filter(m => REG[m.nk] && REG[m.nk].course.id === C.id && qUsable(m))
-      .slice(0, 6)
-      .map(q => ({ ...q, fromMistake: true }));
-    if (!queue.length) return go('today');
+    queue = mistakeQueue(C.id).ready.slice(0, 6).map(recheckQuestion);
+    if (!queue.length) {
+      toast('No corrections due yet');
+      return go('today');
+    }
   }
   queue = queue.filter(qUsable);
   if (!queue.length) {
@@ -156,6 +173,7 @@ function renderQ() {
   const q = RD.queue[RD.i];
   RD.locked = false;
   RD.hinted = false;
+  RD.reduced = false;
   RD.qt0 = Date.now();
   if (RD.mock) mockPersist();
   const n = REG[q.nk],
@@ -167,7 +185,7 @@ function renderQ() {
     : q.retry
       ? 'Similar question'
       : q.fromMistake
-        ? 'From your mistakes'
+        ? (q.recheckAt ? 'Corrected · awaiting a fresh problem' : 'From your mistakes')
         : q.partOf
           ? `Part ${q.partOf[0]} of ${q.partOf[1]}`
           : '';
@@ -190,7 +208,7 @@ function renderQ() {
   if (RD.test || q.nohint)
     h += `<div class="tools"><span class="t-label">${q.nohint ? 'On your own: no hints for this one' : RD.mock ? 'Exam conditions: answers and solutions come at the end' : 'Chapter test: no hints or power-ups'}</span></div><div id="hintbox"></div></div>`;
   else
-    h += `<div class="tools" ${S.focus ? 'style="opacity:.6"' : ''}><button class="tool" data-act="hint" id="hintbtn">${ic('hint', 16)} Hint <span class="c">${RD.freeHint ? 'free' : '3 gems'}</span></button><button class="tool" data-act="fifty" ${S.inv.fifty && can50 ? '' : 'disabled'}>${ic('half', 16)} Remove two <span class="c num">${S.inv.fifty}</span></button><button class="tool ${RD.shield ? 'on' : ''}" data-act="shield" ${S.inv.shield || RD.shield ? '' : 'disabled'} aria-pressed="${RD.shield}">${ic('shield', 16)} Shield <span class="c num">${RD.shield ? 'on' : S.inv.shield}</span></button><button class="tool" data-act="skip" ${S.inv.skip ? '' : 'disabled'}>${ic('skip', 16)} Skip <span class="c num">${S.inv.skip}</span></button></div><div id="hintbox"></div></div>`;
+    h += `<div class="tools" ${S.focus ? 'style="opacity:.6"' : ''}><button class="tool" data-act="hint" id="hintbtn">${ic('hint', 16)} Hint <span class="c">free</span></button><button class="tool" data-act="fifty" ${S.inv.fifty && can50 ? '' : 'disabled'}>${ic('half', 16)} Remove two <span class="c num">${S.inv.fifty}</span></button><button class="tool ${RD.shield ? 'on' : ''}" data-act="shield" ${S.inv.shield || RD.shield ? '' : 'disabled'} aria-pressed="${RD.shield}">${ic('shield', 16)} Shield <span class="c num">${RD.shield ? 'on' : S.inv.shield}</span></button><button class="tool" data-act="skip" ${S.inv.skip ? '' : 'disabled'}>${ic('skip', 16)} Skip <span class="c num">${S.inv.skip}</span></button></div><div id="hintbox"></div></div>`;
   focusView(h);
   if (typed) {
     const t = $('#tin');
@@ -206,13 +224,7 @@ function renderQ() {
 function useHint() {
   if (RD.locked || RD.hinted) return;
   const q = RD.queue[RD.i];
-  if (!RD.freeHint) {
-    if (S.gems < 3) {
-      toast('Not enough gems for a hint');
-      return;
-    }
-    S.gems -= 3;
-  } else RD.freeHint = false;
+  if (RD.test || q.nohint) return;
   RD.hinted = true;
   $('#hintbox').innerHTML = fixM(
     `<div class="hintbox">${q.hint || 'Which definition or theorem does this question depend on?'}</div>`
@@ -226,6 +238,7 @@ function usePup(kind) {
   if (kind === 'fifty') {
     if (!S.inv.fifty || q.options.length < 4) return;
     S.inv.fifty--;
+    RD.reduced = true;
     const wrong = shuffle([...document.querySelectorAll('.opt')].filter(o => o.dataset.k !== q.answer)).slice(
       0,
       q.options.length - 2
@@ -285,7 +298,7 @@ function submitTyped() {
   answer(ok ? q.answer : '__wrong__', true);
 }
 function addMistake(q) {
-  if (S.mistakes.some(m => m.prompt === q.prompt)) return;
+  if (S.mistakes.some(m => m.nk === q.nk && m.prompt === q.prompt)) return;
   S.mistakes.push({
     mid: Date.now() + '-' + Math.floor(Math.random() * 1e6),
     nk: q.nk,
@@ -298,13 +311,17 @@ function addMistake(q) {
     grid: q.grid || false,
     sel: !!q.sel
   });
-  if (S.mistakes.length > 40) S.mistakes.shift();
+
 }
-function srsPush(k, ok) {
+function srsPush(k, ok, assisted = false) {
   const s = srs(k);
+  if (!Array.isArray(s.attemptIds) || s.attemptIds.length !== s.h.length)
+    s.attemptIds = s.h.map((v, i) => 'legacy-' + i + '-' + v);
+  s.attemptIds.push(Date.now() + '-' + Math.random().toString(36).slice(2));
+  if (s.attemptIds.length > 12) s.attemptIds.shift();
   s.h.push(ok ? 1 : 0);
   if (s.h.length > 12) s.h.shift();
-  if (RD && RD.touched) (RD.touched[k] = RD.touched[k] || []).push(ok ? 1 : 0);
+  if (RD && RD.touched && !(assisted && ok)) (RD.touched[k] = RD.touched[k] || []).push(ok ? 1 : 0);
   const h = hist();
   h.q++;
   if (ok) h.c++;
@@ -361,7 +378,8 @@ function answer(key, typed = false) {
       } else o.classList.add('dim');
     });
   S.stats.ans++;
-  if (!q.aiq) srsPush(q.nk, ok);
+  const assisted = !!(RD.hinted || RD.reduced || q.retry || q.fromMistake);
+  if (!q.aiq) srsPush(q.nk, ok, assisted);
   RD.lastOk = ok;
   RD.lastQ = q;
   if (!q.aiq)
@@ -369,6 +387,7 @@ function answer(key, typed = false) {
       lpRecord(q, ok, {
         ms: Date.now() - (RD.qt0 || Date.now()),
         hint: RD.hinted,
+        assisted,
         hard: typed || !!q.sel,
         rt: RD.type
       });
@@ -409,8 +428,17 @@ function answer(key, typed = false) {
       gained = x;
       RD.xp += x;
       addXp(x);
-      if (q.fromMistake) {
-        S.mistakes = S.mistakes.filter(m => m.mid !== q.mid);
+      const pending = S.mistakes.find(m => m.mid === q.mid && q.fromMistake);
+      if (pending && !RD.hinted && !RD.reduced && !pending.recheckAt) {
+        pending.recheckAt = Date.now() + 48 * 3600000;
+        notes.push('Corrected · confirm on a different problem in 2 days');
+      }
+      const verified = !assisted && !q.aiq && S.mistakes.find(m =>
+        m.nk === q.nk && (q.recheckId ? q.recheckId === m.mid : m.prompt !== q.prompt) &&
+        m.recheckAt && m.recheckAt <= Date.now());
+      if (verified) {
+        S.mistakes = S.mistakes.filter(m => m.mid !== verified.mid);
+        notes.push(q.recallOnly ? 'Delayed recall confirmed' : 'Past mistake verified');
         S.stats.fixed++;
         d.fixed++;
       }
@@ -422,7 +450,9 @@ function answer(key, typed = false) {
         shielded = true;
         notes.push('Shield used: your run and lives are safe');
       } else RD.combo = 0;
-      if (!q.fromMistake) addMistake(q);
+      if (!q.fromMistake && !q.recheckId) addMistake(q);
+      const missed = S.mistakes.find(m => q.recheckId ? m.mid === q.recheckId : m.nk === q.nk && m.prompt === q.prompt);
+      if (missed) delete missed.recheckAt;
       if (RD.boss && !shielded) RD.hearts--;
       else if (RD.type === 'node' && RD.retries < 2) {
         RD.retries++;
@@ -697,7 +727,7 @@ function endRound() {
             ? 'Keep preparing'
             : 'Practise again';
   if (RD.type === 'fix') {
-    const left = S.mistakes.filter(m => REG[m.nk].course.id === S.course).length;
+    const left = mistakeQueue(S.course).ready.length;
     nextLbl = left ? 'Correct more' : 'Start a review';
     if (!left) nextT = 'review';
   } else if (RD.type === 'node' && stars === 3) {

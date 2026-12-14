@@ -166,11 +166,35 @@ let S = (() => {
 })();
 let cloudReady = false;
 // Saves made while Margin is still connecting to sync (on launch) don't count as new progress, so they can't beat the other device
-function save() {
-  if (cloudReady) S.updatedAt = Date.now();
+function persistProgress() {
+  let failed = false;
   try {
     localStorage.setItem(LS, JSON.stringify(S));
-  } catch (e) {}
+  } catch (e) {
+    failed = true;
+  }
+  if (typeof document === 'undefined' || !document.body || !document.getElementById) return;
+  const warning = document.getElementById('save-warning');
+  if (!failed) {
+    if (warning) warning.remove();
+    return;
+  }
+  if (warning) return;
+  const bar = document.createElement('div');
+  bar.id = 'save-warning';
+  bar.setAttribute('role', 'alert');
+  bar.style.cssText = 'position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:99999;background:#762824;color:white;padding:12px;text-align:center';
+  bar.textContent = 'Progress isn’t saved on this device. Keep this tab open. Free up space or export your progress. ';
+  const retry = document.createElement('button');
+  retry.textContent = 'Retry save';
+  retry.style.cssText = 'background:white;color:#762824;padding:6px 12px;border-radius:8px';
+  retry.onclick = persistProgress;
+  bar.append(retry);
+  document.body.append(bar);
+}
+function save() {
+  if (cloudReady) S.updatedAt = Date.now();
+  persistProgress();
   scheduleCloud();
 }
 let dbRef = null,
@@ -203,9 +227,7 @@ function scheduleCloud() {
 function cloudAdopt(st, quiet) {
   S = merge(st);
   applyAppearance();
-  try {
-    localStorage.setItem(LS, JSON.stringify(S));
-  } catch (e) {}
+  persistProgress();
   setCloudAt(S.updatedAt);
   if (VIEW.main) go(VIEW.name);
   if (!quiet) toast('Synced from your other device', 'check');
@@ -308,9 +330,7 @@ async function initCloud0() {
       const o = await db.doc('data/users/' + id + '/progress').get();
       if (o.exists && o.data() && o.data().state) {
         S = merge(migrate(o.data().state));
-        try {
-          localStorage.setItem(LS, JSON.stringify(S));
-        } catch (e) {}
+        persistProgress();
         if (VIEW.main) go(VIEW.name);
         toast('Your earlier progress was carried over');
       }

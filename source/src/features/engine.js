@@ -265,7 +265,7 @@ function lpRecord(q, ok, o) {
   }
   const s = srs(k);
   s.m = s.m || [];
-  s.m.push((o.hint ? 1 : 0) | (o.hard ? 2 : 0));
+  s.m.push((o.hint ? 1 : 0) | (o.hard ? 2 : 0) | (o.assisted ? 4 : 0));
   while (s.m.length > s.h.length) s.m.shift();
   const ev = {
     t: now,
@@ -348,7 +348,7 @@ function lpMastery(k) {
   for (let i = 0; i < h.length; i++) {
     const w = Math.pow(0.85, h.length - 1 - i);
     const f = i >= off ? m[i - off] : 0;
-    const hint = f & 1,
+    const hint = f & 5,
       hard = f & 2;
     if (h[i]) {
       const cr = (hint ? 0.5 : 1) * (hard ? 1.25 : 1);

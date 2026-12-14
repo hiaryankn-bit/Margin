@@ -16,7 +16,7 @@ READY: C1 · Today, ready for Codex review
 
 - The requested folder (`.../outputs/Margin-Claude`, branch `claude/today`, base `235e6d4`) was not reachable from this cloud session, and `235e6d4` does not exist on the remote.
 - Instead: the session's checkout of `main` at `3f778e2`, branch `claude/fervent-bohr-fkajtr`, with the owner's `Margin-baseline.patch` applied **uncommitted** on top. The patch applied cleanly. It holds the baseline changes to rounds, state, engine, tutor, sbsync, labs, tests and today.js.
-- Nothing was pushed. Only scoped files are committed. The baseline changes to shared files stay uncommitted in this checkout.
+- The C1 commits were pushed to `origin/claude/fervent-bohr-fkajtr` at the owner's request. Only scoped files are committed. The baseline changes to shared files stay uncommitted in this checkout.
 - For the main checkout there is a patch relative to that baseline: `Margin-Claude-C1.patch`, handed to the owner with this handoff. Checked here: applying the baseline patch and then this patch to a clean `3f778e2` reproduces the committed `today.js` and `claude_today.cjs` byte for byte. Apply it with `git apply` on `claude/today`.
 
 ### Source commits for review

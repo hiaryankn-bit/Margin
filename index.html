@@ -749,6 +749,232 @@ details.ga{border:1px solid var(--line);border-radius:12px;padding:10px 12px}det
 .t-label,.nav .cnt,.chip,.btn-sm,.seg button{letter-spacing:.005em}
 .t-title,.read h1,.lh,.t-big{font-weight:var(--fw-semibold)}
 .nav,.tab,.t-label,.btn,.row .t,.seg button,.chip{font-weight:var(--fw-medium)}
+/* Margin study views */
+:root {
+ --bg:#fcfcfd;--ink:#20212d;--ink-2:#47495b;--muted:#6b6e80;--line:#e5e5ed;
+ --rail:#f6f6fa;--violet:#594ace;--soft:#eae8fc;--mist:#efedff;--chart:#c9c5f6;
+ --tone-m135:#6253d4;--tone-m137:#167c76;--tone-chem:#b5532f;--tone-phys:#396ab9;
+ --panel-shadow:0 2px 4px #15172a04,0 1px 1px #15172a03;
+}
+:root:is([data-theme=graphite],[data-theme=midnight]){
+ --bg:#14151d;--surface:#1b1d28;--rail:#181922;--line:#303240;--ink:#f2f1fc;--muted:#afb0c4;--ink-2:#d6d6ea;
+ --violet:#b1a5ff;--soft:#322e51;--mist:#27253f;--chart:#5d5791;
+ --tone-m135:#b1a5ff;--tone-m137:#6bd8c8;--tone-chem:#ffad83;--tone-phys:#8dbdfa;
+}
+#side{width:228px;background:var(--rail);padding:0 15px 18px;gap:4px;overflow:auto}
+.ui-logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:650;letter-spacing:-1.15px;height:82px;padding:0 10px;flex:none}
+#side .nav{min-height:41px;gap:13px;padding:0 13px;border-radius:9px;letter-spacing:-.15px}
+#side .nav svg{color:var(--muted)}
+#side .nav[aria-current=page],#side .nav[aria-current=page] svg{color:var(--violet);background:var(--soft);box-shadow:none;font-weight:600}
+#side .ui-short{font-size:13px;min-height:36px}
+.ui-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tone);flex:none}
+.ui-short .ui-dot{margin-inline:5px;border-radius:3px;width:10px;height:10px}
+.ui-group{display:flex;align-items:center;justify-content:space-between;padding:23px 5px 4px 13px;color:var(--muted);font-size:11px;letter-spacing:1.15px;text-transform:uppercase;font-weight:600}
+.ui-group button,.ui-head button,.ui-icon,.ui-collapse,.ui-search,.ui-manage,.ui-back,.ui-more,.ui-streak,.ui-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:500}
+.ui-group button{width:32px;height:32px}
+.ui-foot{margin-top:auto;padding-top:28px}
+.ui-foot .nav{width:100%}
+.ui-user{display:flex;align-items:center;width:100%;gap:10px;border-top:1px solid var(--line);margin-top:12px;padding:18px 10px 4px;font-size:14px;font-weight:600}
+.ui-user b{display:grid;place-items:center;background:var(--soft);color:var(--violet);width:35px;height:35px;border-radius:50%}
+.ui-user small{display:block;font-weight:400;color:var(--muted)}
+.ui-user svg{margin-left:auto}
+.ui-hidden #side{display:none}
+.page:has(.ui-wrap){padding:0 0 60px;max-width:none;animation:none}
+.ui-header{display:flex;align-items:center;gap:14px;height:64px;border-bottom:1px solid var(--line);padding:0 35px;font-size:14px;font-weight:500;background:var(--surface)}
+.ui-header .ui-logo,.ui-icon.mob-only{display:none}
+.ui-collapse,.ui-icon,.ui-head button,.ui-group button{color:var(--muted);border-radius:8px;min-height:34px;min-width:34px}
+.ui-crumb{border-left:1px solid var(--line);padding-left:18px}
+.ui-search{margin-left:auto;border:1px solid var(--line);border-radius:9px;font-size:13px;background:var(--bg);height:34px;color:var(--muted);padding:0 7px 0 10px;gap:8px;font-weight:400}
+.ui-search kbd{margin-left:40px;background:var(--surface);padding:1px 5px;border:1px solid var(--line);font:11px var(--font-sans);border-radius:4px}
+.ui-inner{max-width:1170px;margin:auto;padding:38px clamp(30px,4.4vw,68px)}
+.ui-intro{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:26px}
+.ui-intro p,.ui-intro h1,.ui-wrap h2{margin:0}
+.ui-intro p{font-size:14px;color:var(--muted);font-weight:450;letter-spacing:-.15px;margin-bottom:5px}
+.ui-intro h1{font-size:clamp(29px,2.6vw,40px);font-weight:600;line-height:1.23;letter-spacing:-.052em}
+.ui-streak,.ui-manage{gap:0;background:var(--surface);border:1px solid var(--line);box-shadow:var(--panel-shadow);height:36px;border-radius:22px;padding:0 14px;font-size:13px;font-weight:550;white-space:nowrap}
+.ui-streak svg{color:#e47930;fill:#ffdfad;margin-right:7px}
+.ui-manage{border-radius:9px;height:40px}
+.ui-manage svg{margin-right:7px}
+.ui-manage span{white-space:pre}
+.ui-layout,.ui-grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr);gap:24px;align-items:start}
+.ui-column{display:grid;gap:22px;min-width:0;grid-template-columns:100%}
+.ui-card,.ui-feature,.ui-course{background:var(--surface);box-shadow:var(--panel-shadow);border-radius:17px;border:1px solid var(--line);min-width:0}
+.ui-feature{position:relative;overflow:hidden;isolation:isolate;background:var(--mist);border:0;display:flex;align-items:center;min-height:232px;padding:30px 32px}
+.ui-feature .valley{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+:root:is([data-theme=graphite],[data-theme=midnight]) .valley{filter:brightness(.73) saturate(1.2)}
+.ui-feature>.ui-icon{position:absolute;right:14px;top:14px;color:#2b2747;background:#ffffff70;border-radius:50%;width:32px;min-height:32px}
+.ui-kicker{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:650;letter-spacing:1.1px;text-transform:uppercase;color:var(--violet)}
+.ui-kicker i{width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 12%,transparent);margin-left:3px}
+.ui-feature h2{font-size:clamp(28px,2.4vw,36px);font-weight:600;letter-spacing:-.05em;margin-top:13px;line-height:1.13;max-width:13em}
+.ui-feature p{font-size:14px;color:var(--ink-2);margin:7px 0 24px}
+.ui-feature p>span:first-child{margin:0 3px}
+.ui-primary{color:white;background:#594ad1;font-size:14px;gap:15px;border-radius:10px;min-height:44px;padding:0 18px;box-shadow:0 2px 5px #1a115f21,inset 0 1px 1px #ffffff29}
+.ui-primary:hover{background:#4939be}
+.ui-card{padding:19px 23px 0}
+.ui-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ui-head h2{font-size:17px;font-weight:600;letter-spacing:-.55px}
+.ui-head button{margin-right:-7px;font-size:13px}
+.ui-plan .ui-head button{padding:0 8px;color:var(--ink-2)}
+.ui-track{display:block;height:5px;background:var(--rail);border-radius:6px;margin:13px 0 7px;overflow:hidden}
+.ui-track i{display:block;height:100%;border-radius:6px;background:var(--tone,var(--violet))}
+.ui-sub,.ui-taskbody small,.ui-duration,.ui-chart,.ui-time span,.ui-details{font-size:13px;color:var(--muted);font-weight:400}
+.ui-sub{margin-bottom:12px}
+.ui-task,.ui-exam{display:flex;align-items:center;gap:14px;width:100%;min-height:77px;text-align:left;padding:10px 0}
+.ui-task+.ui-task,.ui-exam+.ui-exam{border-top:1px solid var(--line)}
+.ui-task::before{content:"";flex:none;width:3px;height:36px;border-radius:2px;background:var(--tone)}
+.ui-taskbody{display:grid;gap:3px;line-height:1.4;min-width:0}
+.ui-taskbody strong{font-size:15px;letter-spacing:-.25px;font-weight:550}
+.ui-taskbody small span{padding:0 3px}
+.ui-duration{margin-left:auto;white-space:nowrap}
+.ui-task>svg,.ui-details svg{color:var(--muted)}
+.ui-more{width:100%;min-height:49px;border-top:1px solid var(--line);color:var(--violet);font-size:13px}
+.ui-time{font-size:28px;font-weight:600;letter-spacing:-1.25px;margin:15px 0 3px}
+.ui-time span{letter-spacing:0;margin-left:6px}
+.ui-chart{display:flex;align-items:end;justify-content:space-between;gap:6px;padding:0 0 19px;min-height:138px;font-size:12px}
+.ui-chart div{display:grid;justify-items:center;gap:9px;flex:1}
+.ui-chart i{width:65%;max-width:25px;border-radius:5px 5px 2px 2px;background:var(--chart)}
+.ui-chart div:last-child{color:var(--violet);font-weight:600}
+.ui-chart div:last-child i{background:var(--violet)}
+.ui-exams{padding-bottom:7px}
+.ui-exam{gap:13px;min-height:82px}
+.ui-exam .ui-dot{margin-right:6px;width:7px;height:7px}
+.ui-date{background:var(--rail);border-radius:10px;font-size:10px;line-height:1.2;text-transform:uppercase;letter-spacing:.6px;font-weight:600;color:var(--muted);width:44px;height:50px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ui-date b{font-size:19px;letter-spacing:-.6px;color:var(--ink)}
+.ui-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ui-course{overflow:hidden;padding-bottom:20px;transition:box-shadow .18s}
+.ui-cover{display:flex;flex-direction:column;gap:9px;justify-content:center;position:relative;min-height:162px;padding:22px 25px;background:color-mix(in srgb,var(--tone) 11%,var(--surface));overflow:hidden}
+.ui-cover span{color:var(--tone);font-size:12px;font-weight:600;letter-spacing:1.15px}
+.ui-cover strong{font-weight:600;font-size:28px;letter-spacing:-1.1px;line-height:1.16;max-width:65%;position:relative}
+.motif{position:absolute;width:46%;right:-2%;top:50%;transform:translateY(-50%);color:var(--tone);opacity:.82}
+.ui-details{display:flex;align-items:center;gap:10px;padding:20px 23px 0;color:var(--ink-2)}
+.ui-details b{margin-left:auto;color:var(--tone);font-weight:500}
+.ui-course .ui-track{margin:12px 23px 0}
+.ui-back{margin-bottom:22px;font-size:14px;color:var(--violet)}
+#ui-query{width:100%}
+#ui-results{margin-top:15px}
+.ui-icon:hover,.ui-search:hover,.ui-head button:hover,.ui-collapse:hover,.ui-group button:hover{background:var(--soft);color:var(--violet)}
+.ui-task:hover strong,.ui-exam:hover strong,.ui-back:hover,.ui-more:hover{color:var(--violet);text-decoration:underline}
+.ui-course:hover{box-shadow:0 0 0 2px var(--tone)}
+.ui-wrap :focus-visible,#side :focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.ui-wrap h1:focus-visible{outline:none}
+@media(max-width:1120px){
+ .ui-layout,.ui-grid,.ui-column{gap:16px}
+ .ui-layout{grid-template-columns:minmax(0,1.7fr) minmax(262px,1fr)}
+ .ui-inner{padding:30px 24px}
+ .ui-feature{padding:24px;min-height:211px}
+ .ui-card{padding-inline:17px}
+ .ui-header{padding:0 20px}
+ .ui-feature .valley{width:100%;left:0;mask-image:linear-gradient(to right,transparent 10%,black 85%)}
+ .ui-feature p{font-size:13px}
+}
+@media(max-width:899px){
+ .ui-header{gap:8px;height:60px;padding:0 16px}
+ .ui-header .ui-logo{display:flex;padding:0;height:auto;font-size:20px;gap:7px}
+ .ui-logo svg{width:24px}
+ .ui-icon.mob-only{display:inline-flex}
+ .ui-crumb,.ui-collapse,.ui-search span,.ui-search kbd{display:none}
+ .ui-search,.ui-icon,.ui-head button{min-height:40px;min-width:40px}
+ .ui-search{border:0;background:transparent;padding:0}
+ .tabbar .tab[aria-current=page]{color:var(--violet)}
+ .page:has(.ui-wrap){padding-bottom:100px}
+}
+@media(max-width:740px){
+ .ui-layout,.ui-grid{grid-template-columns:100%}
+ .ui-inner{padding:23px 16px}
+ .ui-intro{margin-bottom:18px}
+ .ui-intro p{font-size:13px;margin-bottom:4px}
+ .ui-intro h1{font-size:clamp(22px,6.55vw,30px)}
+ .ui-streak,.ui-manage{padding:0 10px;font-size:12px;height:34px}
+ .ui-streak span,.ui-manage span{display:none}
+ .ui-feature{min-height:192px;padding:21px 19px;border-radius:15px}
+ .ui-feature .valley{width:100%;mask-image:linear-gradient(to right,transparent 0%,#0002 20%,#000 83%)}
+ .ui-feature>.ui-icon{right:9px;top:8px}
+ .ui-kicker{font-size:10px;letter-spacing:.65px}
+ .ui-feature h2{font-size:26px}
+ .ui-feature p{margin:5px 0 18px;font-size:12px}
+ .ui-primary{font-size:13px;padding-inline:14px;gap:11px}
+ .ui-card{padding:12px 16px 0;border-radius:15px}
+ .ui-head h2{font-size:16px}
+ .ui-task{min-height:68px;gap:9px}
+ .ui-taskbody strong{font-size:14px}
+ .ui-taskbody small,.ui-sub,.ui-duration,.ui-head button,.ui-details{font-size:12px}
+ .ui-chart i{max-width:28px}
+ .ui-cover{min-height:119px;padding:18px}
+ .ui-cover strong{font-size:23px}
+ .ui-details{padding:15px 17px 0}
+ .ui-course .ui-track{margin:10px 17px 0}
+ .ui-course{padding-bottom:16px}
+}
+@media(max-width:365px){
+ .ui-header{gap:1px;padding-inline:12px}
+ .ui-inner{padding-inline:11px}
+ .ui-task>svg,.ui-head button .ico:last-child{display:none}
+ .ui-streak{padding:0 7px}
+ .ui-feature p{max-width:160px}
+ .ui-card{padding-inline:13px}
+}
+
+/* Reading room */
+:root{--bg:#fbfaf7;--rail:#f3f2ef;--line:#e4e2de;--mist:#f0ebfc;--muted:#646477}
+.ui-inner{padding-block:26px}
+.ui-intro{margin-bottom:18px}
+.ui-intro h1,.ui-cover strong,.ui-head h2{font-family:'STIX Two Text',Georgia,serif;font-weight:400;letter-spacing:-.038em;line-height:1.1}
+.ui-intro h1{font-size:clamp(40px,4vw,59px)}
+.ui-intro h1 em{color:var(--violet)}
+.ui-intro p,.ui-cover span,.ui-kicker{font:500 11px 'Geist Mono',monospace;letter-spacing:1.2px;text-transform:uppercase}
+.ui-intro p{margin-bottom:9px}
+.ui-streak{box-shadow:none;background:transparent}
+.ui-feature{margin-bottom:30px;min-height:220px;padding:27px 36px;border-radius:18px}
+.ui-feature .valley{left:auto;width:76%;mask-image:linear-gradient(90deg,transparent,#000 28%)}
+.ui-feature h2{font-size:34px}
+.ui-feature p{margin-bottom:21px}
+.ui-primary{background:#252240;border-radius:30px;padding-inline:21px}
+.night-stars{display:none}
+[data-theme=graphite] .night-stars{display:block}
+[data-theme=graphite] #sky stop:first-child{stop-color:#121635}
+[data-theme=graphite] #sky stop:nth-child(2){stop-color:#756ab0}
+[data-theme=graphite] .ui-primary{background:#c5bcff;color:#17142d}
+[data-theme=graphite] .valley>circle{fill:white}
+.ui-card{border-radius:0;border:none;box-shadow:none;background:transparent;padding:0}
+.ui-layout{column-gap:5%}
+.ui-head h2{font-size:26px}
+.ui-head button{margin-right:0}
+.ui-plan .ui-track{margin-top:14px;background:var(--line)}
+.ui-chart{min-height:112px;padding-bottom:7px}
+.ui-chart i{max-width:22px}
+.ui-time{margin:3px 0}
+.ui-exams{border-top:1px solid var(--line);padding-top:14px}
+.ui-exam{min-height:68px}
+.ui-date{height:45px}
+.ui-cover strong{font-size:clamp(30px,3vw,46px)}
+.ui-cover{min-height:206px}
+.ui-course{border-radius:14px}
+.ui-course .motif{transition:transform .45s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .ui-course:hover .motif{transform:translateY(-50%) rotate(8deg) scale(1.08)}
+ .ui-task:hover strong,.ui-exam:hover strong{color:var(--violet)}
+}
+@media(max-width:1100px){
+ .ui-feature .valley{width:86%}
+ .ui-layout{column-gap:4%}
+ .ui-cover{min-height:155px}
+ .ui-cover strong{font-size:28px}
+}
+@media(max-width:740px){
+ .ui-inner{padding-block:22px}
+ .ui-intro h1{font-size:clamp(25px,7.8vw,40px)}
+ .ui-intro p,.ui-kicker{font-size:10px;letter-spacing:.75px}
+ .ui-feature{padding:21px 17px;min-height:202px;margin-bottom:19px}
+ .ui-feature .valley{width:100%;mask-image:linear-gradient(to right,transparent 14%,#0002 40%,#000 79%)}
+ .ui-feature h2{font-size:26px;max-width:65vw}
+ .ui-feature p{font-size:12px;margin-bottom:19px}
+ .ui-primary{font-size:13px;padding-inline:15px}
+ .ui-head h2{font-size:23px}
+ .ui-cover{min-height:128px}
+ .ui-cover strong{font-size:30px}
+ .ui-course .motif{width:43%}
+ .ui-activity{padding-top:13px;border-top:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
@@ -51792,6 +52018,256 @@ document.addEventListener('keydown', e => {
     if (o && !o.disabled) o.click();
   }
 });
+
+;(() => {
+// Original vector artwork. Seeded geometry keeps the landscape steady on redraw.
+function valley() {
+  let seed = 1234;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pine = (x,y,h,color) => {
+    let d = 'M0 0';
+    for (const side of [1,-1]) {
+      d += 'M0 0';
+      for (let i=1;i<=13;i++) {
+        const t=i/14;
+        d += 'L'+(side*t*(12+9*rnd())).toFixed(1)+' '+(t*96).toFixed(1)+'l'+(-side*t*10).toFixed(1)+' -3';
+      }
+      d+='L0 91Z';
+    }
+    return `<path fill="${color}" transform="translate(${x} ${y-h}) scale(${h/100})" d="${d}M-1.5 28h3v74h-3Z"/>`;
+  };
+  function ridge(pts,fill,rough,trees) {
+    let d='', forest='';
+    for(let i=1;i<pts.length;i++) {
+      const [x0,y0]=pts[i-1],[x1,y1]=pts[i];
+      for(let x=x0;x<x1;x+=2) {
+        const y=Math.round(y0+(y1-y0)*(x-x0)/(x1-x0)+rough*(rnd()-.5+Math.sin(x*.17)*.45+Math.sin(x*.66)*.18));
+        d+=(d?'L':'M')+x+' '+y;
+        if(trees && rnd()>.33) forest+=pine(x,y+2,Math.round(trees*(.25+.85*rnd())),fill);
+      }
+    }
+    return `<path fill="${fill}" d="${d}V260H${pts[0][0]}Z"/>`+forest;
+  }
+  return `<svg class="valley" aria-hidden="true" viewBox="0 0 660 250" preserveAspectRatio="xMaxYMid slice">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bab9f4"/><stop offset=".54" stop-color="#f9d7ce"/><stop offset="1" stop-color="#a9acf1"/></linearGradient>
+      <linearGradient id="haze"><stop stop-color="var(--mist)"/><stop offset=".27" stop-color="var(--mist)" stop-opacity=".97"/><stop offset=".7" stop-color="var(--mist)" stop-opacity="0"/></linearGradient>
+      <filter id="paper"><feTurbulence baseFrequency=".76" numOctaves="3" stitchTiles="stitch"/></filter>
+    </defs>
+    <path fill="url(#sky)" d="M0 0H660V250H0Z"/>
+    <g class="night-stars" fill="white">${Array.from({length:68},(_,i)=>`<circle cx="${250+i*137%410}" cy="${i*59%111}" r="${.35+i%4*.25}"/>`).join("")}</g>
+    <circle fill="#fff4d4" cx="500" cy="87" r="35"/>
+    <path fill="#fff" opacity=".38" d="M336 64l106-2-27 3zm153 28 136-3-41 4H462zm3-12-81 3h-91l52-4zM610 32l50-3v4h-80z"/>
+    ${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}
+    ${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}
+    ${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}
+    <path fill="#cdc5ee" d="M0 171H660V250H0Z"/>
+    <path fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
+    ${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}
+    ${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}
+    ${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}
+    ${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}
+    ${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}
+    <path fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
+    <path filter="url(#paper)" opacity=".15" d="M0 0H660V250H0Z"/>
+    <path fill="url(#haze)" d="M0 0H660V250H0Z"/>
+  </svg>`;
+}
+function subjectArt(id) {
+  const lines=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const motifs={
+    m135:()=>lines(32,i=>`<ellipse rx="78" ry="33" transform="rotate(${i*5.625})"/>`),
+    m137:()=>lines(25,i=>`<path d="M-145 ${30+i*2} Q-81 ${15-i*7} -15 ${i*4-30} T136 ${-85+i*3}"/>`),
+    chem:()=>lines(6,i=>`<g transform="rotate(${60*i}) translate(36 -21)"><path d="M-36-21V21L0 42 36 21V-21L0-42Z"/><circle cx="36" cy="21" r="7" fill="currentColor"/><circle cy="-42" r="4" fill="currentColor"/></g>`),
+    phys:()=>lines(13,i=>`<ellipse rx="${96-i*4}" ry="${24+i*2}" transform="rotate(${i*8-65})"/>`)+ '<circle r="9" fill="currentColor"/><circle cx="43" cy="-58" r="5" fill="currentColor"/>'
+  };
+  return `<svg class="motif" viewBox="-110 -90 220 180" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${id==='chem'?1.5:1}">${(motifs[id]||motifs.m135)()}</svg>`;
+}
+// Keep the Phase 5 routes and actions available behind the new entry points.
+const original = {shell, go, viewCourses, viewToday};
+const titles={m135:'Algebra',m137:'Calculus I',chem:'Chemistry',phys:'Mechanics'};
+const subject = id => titles[id] || CREG[id].full || CREG[id].name;
+const tint = id => `style="--tone:var(--tone-${id},var(--violet))"`;
+const logo = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="var(--violet)"><path d="M2 25V8l7-4v18zm10 2V8l7-4v19zm10 1V9l7-4v19z"/></svg>`;
+const iconPath = {
+  moon:'M20.7 15A9 9 0 0 1 9 3.3 9 9 0 1 0 20.7 15Z',
+  panel:'M3 5Q3 3 5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19ZM9 3V21',
+  arrow:'M4 12H20M13 5L20 12 13 19',
+  dots:'M4 12h.4m7.4 0h.4m7.4 0h.4',
+  calendar:'M4 5h16v16H4ZM8 3v4M16 3v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+  tune:'M3 7h5m4 0h9M3 17h9m4 0h5M8 5h4v4H8zm4 10h4v4h-4z',
+  sparkle:'M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM18 2v6m-3-3h6'
+};
+function glyph(name,size=18) {
+  if(!iconPath[name]) return ic(name,size);
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name==='dots'?3:1.7}" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPath[name]}"/></svg>`;
+}
+let overviewRequested=false, detail=false, extended=false, timerHandle;
+const action = (key,label,icon) => `<button class="ui-icon" data-ui="${key}" title="${label}" aria-label="${label}">${glyph(icon,19)}</button>`;
+function courseDot(id) {
+  return `<i class="ui-dot" ${tint(id)}></i>`;
+}
+shell = function() {
+  original.shell();
+  $('#side').innerHTML=`<button class="ui-logo" data-act="nav" data-id="today">${logo}Margin</button>
+    ${NAV.map(([id,label,icon])=>`<button class="nav" data-act="nav" data-id="${id}" ${VIEW.name===id?'aria-current="page"':''}>${glyph(id==='ask'?'sparkle':icon,19)}${label}</button>`).join('')}
+    <div class="ui-group">My courses<button data-act="ccmanage" aria-label="Manage courses">${ic('plus',16)}</button></div>
+    ${myCourses().map(c=>`<button class="nav ui-short" data-act="course" data-id="${c.id}" ${detail&&VIEW.name==='courses'&&S.course===c.id?'aria-current="page"':''}>${courseDot(c.id)}${esc(c.name)}</button>`).join('')}
+    <div class="ui-foot"><button class="nav" data-act="settings">${ic('settings',19)}Settings</button>
+    <button class="ui-user" data-act="level"><b>${esc((S.name||'S')[0])}</b><span>${esc(S.name||'Student')}<small>Level ${lvlInfo(S.xp).n}</small></span>${ic('chev',16)}</button></div>`;
+};
+go = function(name) {
+  clearInterval(timerHandle);
+  if(name!=='today' && name!=='courses') document.body.classList.remove('ui-hidden');
+  detail=name==='courses' && !overviewRequested;
+  overviewRequested=false;
+  if(name!=='today') extended=false;
+  original.go(name);
+  if (name==='today' && $('#ui-time') && Number($('#ui-time').dataset.end)>Date.now()) timerHandle=setInterval(()=>{
+    const el=$('#ui-time');
+    if(!el) return clearInterval(timerHandle);
+    if(Number(el.dataset.end)<=Date.now()) return go('today');
+    el.textContent = Math.ceil((Number(el.dataset.end)-Date.now())/60000)+' min left';
+  },10000);
+};
+function barTitle(label) {
+  const dark=['graphite','midnight'].includes(S.appearance);
+  return `<div class="ui-header">
+    <button class="ui-collapse" data-ui="collapse" aria-label="Toggle sidebar">${glyph('panel')}</button>
+    <button class="ui-logo" data-act="nav" data-id="today">${logo}Margin</button>
+    <span class="ui-crumb">${label}</span>
+    <button class="ui-search" data-ui="search" aria-label="Search topics">${ic('search',17)} <span>Search topics</span><kbd>⌘ K</kbd></button>
+    ${action('theme',dark?'Use light theme':'Use dark theme',dark?'today':'moon')}
+    <button class="ui-icon mob-only" data-act="settings" aria-label="Settings">${ic('settings',19)}</button>
+    </div>`;
+}
+function feature(m,item) {
+  const time=m?.deadline, expired=time&&time<=Date.now(), marking=m?.wstage && m.wstage!=='write';
+  const status = marking?'Marking':expired?'Time up':m?'In progress':item?'Up next':'All clear';
+  const course=m?.sp.cid || (item && REG[item.k].course.id);
+  const title=m?m.sp.title:item?REG[item.k].name:'Plan complete';
+  const body=m?`${(m.log||[]).length} of ${m.base} answered <span>·</span> ${marking?'Written section':expired?'Time is up':time?`<span id="ui-time" data-end="${time}">${Math.ceil((time-Date.now())/60000)} min left</span>`:'Untimed'}`:
+    item?`${KIND_LBL[item.kind]} · ${item.min} min`:'Explore courses or come back tomorrow.';
+  const run=m?'data-act="mockresume"':item?planAction(item):'data-act="nav" data-id="courses"';
+  return `<section class="ui-feature">${valley()}<div class="ui-copy">
+     <div class="ui-kicker"><i></i>${status}${course?' &nbsp; · &nbsp; '+esc(CREG[course].name):''}</div>
+     <h2>${esc(title)}</h2><p>${body}</p>
+     <button class="ui-primary" ${run}>${m?marking?'Continue marking':expired?'Open exam':'Resume exam':item?'Start studying':'View courses'} ${glyph('arrow')}</button>
+    </div>${m?action('options','Exam options','dots'):''}</section>`;
+}
+const planAction = i=>`data-act="plango" data-id="${i.k}" data-t="${i.kind}"`;
+function planList(plan) {
+  const {items,remaining,budget,spent}=plan;
+  return `<section class="ui-card ui-plan"><div class="ui-head"><h2>Today’s plan</h2>
+    <button data-ui="budget" aria-label="Change daily time goal">${ic('clock',16)} ${remaining} min left ${ic('down',15)}</button></div>
+    <div class="ui-track" role="progressbar" aria-label="Minutes studied" aria-valuemin="0" aria-valuemax="${budget}" aria-valuenow="${Math.min(spent,budget)}"><i style="width:${Math.min(100,100*spent/(budget||1))}%"></i></div>
+    <div class="ui-sub">${spent} of ${budget} min studied</div>
+    ${items.map(i=>{
+      const n=REG[i.k],id=n.course.id;
+      return `<button class="ui-task" ${tint(id)} ${planAction(i)}>
+       <span class="ui-taskbody"><strong>${esc(n.name)}</strong><small>${esc(n.course.name)} <span>·</span> ${KIND_LBL[i.kind]}</small></span>
+       <span class="ui-duration">${i.min} min</span>${ic('chev',16)}</button>`;
+    }).join('')||'<p class="ui-sub">Nothing else scheduled today.</p>'}
+    ${typeof mistakeQueue==='function' && mistakeQueue(S.course).waiting.length ? '<p class="ui-sub">Corrected mistakes awaiting recheck</p>':''}
+    <button class="ui-more" data-ui="extended">All study tools ${glyph('arrow',16)}</button></section>`;
+}
+function activity() {
+  const values=Array.from({length:7},(_,i)=>{const day=dayOffset(i-6);return [day,Math.round((S.hist[dayStr(day)]?.ms||0)/60000)]});
+  const sum=values.reduce((s,v)=>s+v[1],0), peak=Math.max(...values.map(v=>v[1]),60);
+  return `<section class="ui-card ui-activity"><div class="ui-head"><h2>Study activity</h2><button data-act="nav" data-id="stats" aria-label="View statistics">${ic('chev',18)}</button></div>
+    <div class="ui-time">${Math.floor(sum/60)}h ${sum%60}m <span>Last 7 days</span></div>
+    <div class="ui-chart">${values.map(([d,v],i)=>`<div title="${v} minutes"><span class="sr">${d.toLocaleDateString('en',{weekday:'long'})}, ${v} minutes</span><i style="height:${Math.max(2,Math.round(87*v/peak))}px"></i><span aria-hidden="true">${d.toLocaleDateString('en',{weekday:'short'})}</span></div>`).join('')}</div></section>`;
+}
+function datesPanel() {
+  return `<section class="ui-card ui-exams"><div class="ui-head"><h2>Upcoming exams</h2>
+   <button data-act="exams" aria-label="Manage exams">${ic('plus',19)}</button></div>
+   ${upcoming().slice(0,4).map(e=>{
+     const day=daysUntil(e.date), d=dayOffset(day);
+     return `<button class="ui-exam" data-act="guide" data-id="${esc(e.id)}" ${tint(e.course)}>
+      <span class="ui-date">${d.toLocaleDateString('en',{month:'short'})}<b>${d.getDate()}</b></span>
+      <span class="ui-taskbody"><strong>${esc(e.title)}</strong><small>${courseDot(e.course)}${esc(CREG[e.course]?.name||'Exam')} · ${day===0?'Today':day===1?'Tomorrow':day+' days'}</small></span></button>`;
+   }).join('')||'<button class="ui-more" data-act="exams">Add an exam</button>'}</section>`;
+}
+viewToday = function() {
+  if(extended) return '<button class="ui-back" data-ui="extended">'+ic('back')+' Today</button>'+original.viewToday();
+  const plan=planToday(), m=mockSaved();
+  // Older builds return only the daily target and proposed tasks.
+  if(plan.remaining == null){
+    plan.spent=Math.max(0,Math.ceil((hist().ms||0)/60000));
+    plan.remaining=Math.max(0,plan.budget-plan.spent);
+    const next=plan.items.find(i=>!i.done && myCourseIds().includes(REG[i.k].course.id));
+    let left=plan.remaining;
+    plan.items=plan.items.filter(item=>{
+      if(item.done || !myCourseIds().includes(REG[item.k].course.id) || item.min>left) return false;
+      left-=item.min;
+      return true;
+    });
+    if(next && !plan.items.length && left>0) plan.items=[{...next,min:left}];
+  }
+  return `<div class="ui-wrap">${barTitle('Today')}<div class="ui-inner">
+    <div class="ui-intro"><div><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
+    <h1>${greet()}${S.name?', <em>'+esc(S.name)+'</em>':''}</h1></div>
+    <button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button></div>
+    ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}</div>
+     <aside class="ui-column">${activity()}${datesPanel()}</aside></div></div></div>`;
+};
+viewCourses = function() {
+  if(detail) return '<button class="ui-back" data-ui="overview">'+ic('back')+' All courses</button>'+original.viewCourses();
+  return `<div class="ui-wrap">${barTitle('Courses')}<div class="ui-inner">
+    <div class="ui-intro"><div><p>Study library</p><h1>My <em>courses</em></h1></div>
+    <button class="ui-manage" data-act="ccmanage">${ic('plus',17)} Manage<span> courses</span></button></div>
+    <div class="ui-grid">${myCourses().map(c=>{
+      const nodes=allNodes(c.id), due=nodes.filter(n=>isDue(n.key)).length,
+        started=nodes.filter(n=>S.srs[n.key]?.h?.length).length;
+      return `<button class="ui-course" data-act="course" data-id="${c.id}" ${tint(c.id)}>
+        <span class="ui-cover">${subjectArt(c.id)}<span>${esc(c.name)}</span><strong>${esc(subject(c.id))}</strong></span>
+        <span class="ui-details"><span>${started} of ${nodes.length} topics started</span><b>${due?due+' due':'Up to date'}</b>${ic('chev',16)}</span>
+        <span class="ui-track"><i style="width:${started*100/(nodes.length||1)}%"></i></span></button>`;
+    }).join('')}</div></div></div>`;
+};
+function uiModal(title,body){
+  modal(`<div class="box-h"><h2 class="t-title">${title}</h2><button class="icon-btn" data-act="close" aria-label="Close">${ic('x')}</button></div>${body}`);
+}
+function uiSearch(){
+  uiModal('Search topics','<input id="ui-query" class="textin" placeholder="Try limits or vectors" aria-label="Search topics"><div id="ui-results" aria-live="polite"></div>');
+  const input=$('#ui-query');
+  input.oninput=()=>{
+    const hits=searchHits(input.value);
+    $('#ui-results').innerHTML = hits.map(({n,c})=>`<button class="row" data-ui="hit" data-id="${n.key}">${courseDot(c.id)}<span class="main-t"><span class="t">${esc(n.name)}</span><span class="s">${esc(c.name)}</span></span>${ic('chev')}</button>`).join('') || (input.value.trim().length>1?'<p>No matching topics.</p>':'');
+  };
+  input.onkeydown=e=>{if(e.key==='Enter') $('#ui-results button')?.click()};
+  input.focus();
+}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&VIEW.main&&!$('#modal.show')){
+    e.preventDefault();uiSearch();
+  }
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  const {act,id,ui}=b.dataset;
+  if(act==='nav') {overviewRequested=id==='courses';extended=false}
+  if(act==='course') detail=true;
+  if(act==='ccmanage') detail=true;
+  if(act==='nav'||act==='course')document.body.classList.remove('ui-hidden');
+  switch(ui){
+    case 'collapse':document.body.classList.toggle('ui-hidden');break;
+    case 'theme':
+      S.appearance=['graphite','midnight'].includes(S.appearance)?'paper':'graphite';
+      overviewRequested=VIEW.name==='courses'&&!detail;save();go(VIEW.name);$('[data-ui=theme]').focus({preventScroll:true});break;
+    case 'search':uiSearch();break;
+    case 'hit':closeModal(true);S.course=REG[id].course.id;detail=true;go('courses');openNode(id);break;
+    case 'budget':
+      uiModal('Daily study goal',`<div class="group">${[20,30,45,60,90,120].map(n=>`<button class="row" data-ui="set" data-id="${n}">${n} minutes ${n===S.dailyMin?ic('check'):''}</button>`).join('')}</div>`);break;
+    case 'set':S.dailyMin=Number(id);save();go('today');break;
+    case 'options':uiModal('Saved exam',mockResumeHtml());break;
+    case 'overview':overviewRequested=true;go('courses');break;
+    case 'extended':extended=!extended;go('today');break;
+  }
+},true);
+
+})();
 
 // ================= BOOT =================
 try {

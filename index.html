@@ -36347,6 +36347,32 @@ function mxLine(src) {
   if (!raw) return null;
   if (raw.length > 1500) throw new Error('That line is too long to check');
   if (/^d\s*\/\s*d[a-z]$/.test(raw)) throw new Error('Write what to differentiate after d/dx');
+  // second derivative: d²/dx² f, d^2/dx^2 f, \frac{d^2}{dx^2} f, or d/dx d/dx f
+  {
+    const pre = mxPre(raw);
+    const m =
+      pre.match(/^\s*d\s*\^\s*\(?\s*2\s*\)?\s*\/\s*d\s*([a-z])\s*\^\s*\(?\s*2\s*\)?\s*(.*)$/) ||
+      pre.match(/^\s*\(\(\s*d\s*\^\s*\(?\s*2\s*\)?\s*\)\s*\/\s*\(\s*d\s*([a-z])\s*\^\s*\(?\s*2\s*\)?\s*\)\)\s*(.*)$/) ||
+      pre.match(/^\s*d\s*\/\s*d([a-z])\s*d\s*\/\s*d([a-z])\s*(.*)$/);
+    if (m) {
+      const dv = m[1],
+        body = m[m.length - 1];
+      if (m.length === 4 && m[2] !== dv) throw new Error('Mixed variables: use the same d/dx twice');
+      if (!body.trim()) throw new Error(`Write what to differentiate after d²/d${dv}²`);
+      const inner = mxParse(body);
+      return {
+        kind: 'expr',
+        E: mxDiff(mxDiff(inner, dv), dv),
+        dOf: inner,
+        dv,
+        vars: mxVars(inner),
+        src: raw,
+        label: null,
+        isD: true,
+        ord: 2
+      };
+    }
+  }
   {
     const c = mxCongParse(raw.replace(/\\equiv/g, '≡').replace(/\\pmod\{([^}]+)\}/g, '(mod $1)'));
     if (c) {
@@ -36398,14 +36424,20 @@ function mxLine(src) {
 }
 function mxLineHtml(l) {
   if (l.kind === 'cong') return `${mxHtml(l.L)} ≡ ${mxHtml(l.R)} (mod ${l.n})`;
-  if (l.isD) return `<span class="mx-fr"><span>d</span><span>d<i>${l.dv}</i></span></span>[${mxHtml(l.dOf)}]`;
+  if (l.isD)
+    return l.ord === 2
+      ? `<span class="mx-fr"><span>d<sup>2</sup></span><span>d<i>${l.dv}</i><sup>2</sup></span></span>[${mxHtml(l.dOf)}]`
+      : `<span class="mx-fr"><span>d</span><span>d<i>${l.dv}</i></span></span>[${mxHtml(l.dOf)}]`;
   if (l.kind === 'expr')
     return (l.label ? `${l.label.replace(/^(\w)\((\w)\)$/, '<i>$1</i>(<i>$2</i>)')} = ` : '') + mxHtml(l.E);
   return `${mxHtml(l.L)} ${l.op === '≤' || l.op === '≥' ? l.op : l.op} ${mxHtml(l.R)}`;
 }
 function mxLineTex(l) {
   if (l.kind === 'cong') return `${mxTex(l.L)} \\equiv ${mxTex(l.R)} \\pmod{${l.n}}`;
-  if (l.isD) return `\\frac{d}{d${l.dv}}\\left[${mxTex(l.dOf)}\\right]`;
+  if (l.isD)
+    return l.ord === 2
+      ? `\\frac{d^2}{d${l.dv}^2}\\left[${mxTex(l.dOf)}\\right]`
+      : `\\frac{d}{d${l.dv}}\\left[${mxTex(l.dOf)}\\right]`;
   if (l.kind === 'expr') return (l.label ? `${l.label} = ` : '') + mxTex(l.E);
   return `${mxTex(l.L)} ${{ '=': '=', '<': '<', '>': '>', '≤': '\\le', '≥': '\\ge', '≠': '\\neq' }[l.op]} ${mxTex(l.R)}`;
 }
@@ -36505,8 +36537,16 @@ function mxCheck(A, B) {
   if (A.kind === 'cong' || B.kind === 'cong') return null;
   // a d/dx line is an operation on the line above, not an equal step: confirm it differentiates that line, otherwise it starts something new
   if (B.isD && A.kind === 'expr') {
-    const r = mxCheck({ kind: 'expr', E: A.E, vars: mxVars(A.E) }, { kind: 'expr', E: B.dOf, vars: mxVars(B.dOf) });
-    return r && r.s === 'ok' ? { s: 'ok', msg: 'Differentiates the line above' } : null;
+    const same = (X, Y) => {
+      const r = mxCheck({ kind: 'expr', E: X, vars: mxVars(X) }, { kind: 'expr', E: Y, vars: mxVars(Y) });
+      return r && r.s === 'ok';
+    };
+    // d²/dx² f under d/dx f: the same function, one derivative further
+    if (B.ord === 2 && A.isD && A.ord !== 2 && A.dv === B.dv && same(A.dOf, B.dOf))
+      return { s: 'ok', msg: 'Second derivative of the same function' };
+    return same(A.E, B.dOf)
+      ? { s: 'ok', msg: B.ord === 2 ? 'Differentiates the line above twice' : 'Differentiates the line above' }
+      : null;
   }
   if (A.kind === 'expr' && B.kind === 'expr') {
     const vs = [...new Set([...A.vars, ...B.vars])];
@@ -36854,6 +36894,246 @@ MX_FN.sech = x => 1 / Math.cosh(x);
 function mxDiff(E, v = 'x') {
   let r = mxD(E, v);
   for (let i = 0; i < 4; i++) r = mxSimp(r);
+  return mxTidy(r);
+}
+
+// ---- tidy a derivative for display ----
+// Second derivatives come out of the rules as things like 3·(2·(x²+1)·(2x))·(2x) or −(2·1/(2√x))/(2√x)².
+// This collects each term into one rational coefficient times factors with integer powers (so equal factors merge
+// and cancel across a fraction bar), then adds like terms: 24x²(x²+1) + 6(x²+1)², −1/(4x√x).
+// Integer powers only, so nothing like √(x²) = x is ever assumed. Anything it can't read (degrees-mode factors,
+// decimals) leaves the expression as it was, and so does any result that doesn't evaluate the same.
+const MX_TIDY_BAIL = {};
+let MX_TIDY_MISS = 0; // times the check below caught a wrong tidy (tests expect 0)
+function mxKey(n) {
+  switch (n.k) {
+    case 'n':
+      return 'n' + n.v;
+    case 'c':
+    case 'v':
+      return n.k + n.v;
+    case 'p':
+      return mxKey(n.a);
+    case 'neg':
+      return '-(' + mxKey(n.a) + ')';
+    case 'fact':
+      return '!(' + mxKey(n.a) + ')';
+    case 'f':
+      return n.f + '(' + mxKey(n.a) + ')';
+    case 'b':
+      return '(' + mxKey(n.a) + n.o + mxKey(n.b) + ')';
+  }
+  throw MX_TIDY_BAIL;
+}
+// a term: coefficient p/q (q > 0) times factors, kept as key -> {b: base node, e: integer power}
+const mxTT = {
+  one: () => ({ p: 1, q: 1, fs: new Map() }),
+  norm(t) {
+    if (!Number.isSafeInteger(t.p) || !Number.isSafeInteger(t.q) || Math.abs(t.p) > 1e9 || t.q > 1e9) throw MX_TIDY_BAIL;
+    if (!t.q) throw MX_TIDY_BAIL;
+    if (t.q < 0) {
+      t.p = -t.p;
+      t.q = -t.q;
+    }
+    const g = gcdI(t.p, t.q) || 1;
+    t.p /= g;
+    t.q /= g;
+    return t;
+  },
+  addF(t, b, e) {
+    const k = mxKey(b),
+      f = t.fs.get(k);
+    if (f) f.e += e;
+    else t.fs.set(k, { b, e });
+    if (t.fs.get(k).e === 0) t.fs.delete(k);
+  },
+  mul(s, t, sign = 1) {
+    const r = { p: s.p * (sign > 0 ? t.p : t.q), q: s.q * (sign > 0 ? t.q : t.p), fs: new Map() };
+    for (const f of s.fs.values()) mxTT.addF(r, f.b, f.e);
+    for (const f of t.fs.values()) mxTT.addF(r, f.b, sign * f.e);
+    return mxTT.norm(r);
+  },
+  pow(t, k) {
+    if (!t.p && k < 0) throw MX_TIDY_BAIL;
+    const r = { p: 1, q: 1, fs: new Map() };
+    for (let i = 0; i < Math.abs(k); i++) {
+      r.p *= t.p;
+      r.q *= t.q;
+      mxTT.norm(r);
+    }
+    if (k < 0) [r.p, r.q] = [r.q, r.p];
+    for (const f of t.fs.values()) mxTT.addF(r, f.b, f.e * k);
+    return mxTT.norm(r);
+  },
+  factor(b) {
+    const t = mxTT.one();
+    mxTT.addF(t, b, 1);
+    return t;
+  }
+};
+const mxIntOf = n => {
+  const x = n.k === 'p' ? n.a : n;
+  if (x.k === 'n' && Number.isInteger(x.v)) return x.v;
+  if (x.k === 'neg' && x.a.k === 'n' && Number.isInteger(x.a.v)) return -x.a.v;
+  return null;
+};
+function mxTerm(n) {
+  if (n.dk != null) throw MX_TIDY_BAIL;
+  switch (n.k) {
+    case 'p':
+      return mxTerm(n.a);
+    case 'n':
+      if (!Number.isInteger(n.v)) throw MX_TIDY_BAIL;
+      return mxTT.norm({ p: n.v, q: 1, fs: new Map() });
+    case 'neg': {
+      const t = mxTerm(n.a);
+      t.p = -t.p;
+      return t;
+    }
+    case 'v':
+    case 'c':
+      return mxTT.factor(n);
+    case 'f':
+      return mxTT.factor(mF(n.f, mxTidyN(n.a)));
+    case 'fact':
+      return mxTT.factor({ k: 'fact', a: mxTidyN(n.a) });
+    case 'b':
+      if (n.o === '*') return mxTT.mul(mxTerm(n.a), mxTerm(n.b));
+      if (n.o === '/') return mxTT.mul(mxTerm(n.a), mxTerm(n.b), -1);
+      if (n.o === '^') {
+        const k = mxIntOf(n.b);
+        if (k != null && Math.abs(k) <= 12) return mxTT.pow(mxTerm(n.a), k);
+        return mxTT.factor(mB('^', mxTidyN(n.a), mxTidyN(n.b)));
+      }
+      {
+        // a sum inside a product: tidy it, and if that leaves a single term, use that term
+        const s = mxTidyN(n);
+        if (s.k === 'b' && (s.o === '+' || s.o === '-')) return mxTT.factor(s);
+        return mxTerm(s);
+      }
+  }
+  throw MX_TIDY_BAIL;
+}
+// (√u)^k -> u^(k/2) for even k, u^((k∓1)/2)·√u for odd k, so x·√x·... reads as powers of x
+function mxTermRoots(t) {
+  let r = { p: t.p, q: t.q, fs: new Map() };
+  for (const f of t.fs.values()) {
+    if (f.b.k === 'f' && f.b.f === 'sqrt' && Math.abs(f.e) > 1) {
+      const whole = Math.trunc(f.e / 2);
+      r = mxTT.mul(r, mxTT.pow(mxTerm(f.b.a), whole));
+      if (f.e - 2 * whole) mxTT.addF(r, f.b, f.e - 2 * whole);
+    } else mxTT.addF(r, f.b, f.e);
+  }
+  return r;
+}
+function mxTermsOf(n, sign, out) {
+  if (n.k === 'p') return mxTermsOf(n.a, sign, out);
+  if (n.k === 'neg') return mxTermsOf(n.a, -sign, out);
+  if (n.k === 'b' && (n.o === '+' || n.o === '-')) {
+    mxTermsOf(n.a, sign, out);
+    return mxTermsOf(n.b, n.o === '-' ? -sign : sign, out);
+  }
+  const t = mxTermRoots(mxTerm(n));
+  t.p *= sign;
+  out.push(t);
+  return out;
+}
+// order factors the way they are usually written: constants, then x², then (sums), then functions
+const mxFRank = b => (b.k === 'c' ? 0 : b.k === 'v' ? 1 : b.k === 'b' && (b.o === '+' || b.o === '-') ? 2 : 3);
+function mxProd(c, fs) {
+  const nodes = fs.map(f => (f.e === 1 ? f.b : mB('^', f.b, mN(f.e))));
+  let r = c === 1 && nodes.length ? null : mN(c),
+    prev = r;
+  for (const x of nodes) {
+    if (!r) r = x;
+    else {
+      r = mB('*', r, x);
+      // write 2x² and 6(x² + 1)², but keep the dot next to a function: 2x · sin x, sin x · cos x
+      const fn = y =>
+        (y.k === 'f' && y.f !== 'sqrt' && y.f !== 'abs') || (y.k === 'b' && y.o === '^' && y.a.k === 'f' && y.a.f !== 'sqrt' && y.a.f !== 'abs');
+      if (!fn(prev) && !fn(x)) r.im = true;
+    }
+    prev = x;
+  }
+  return r;
+}
+function mxTermNode(t) {
+  const fs = [...t.fs.values()].sort((a, b) => mxFRank(a.b) - mxFRank(b.b));
+  const up = fs.filter(f => f.e > 0),
+    dn = fs.filter(f => f.e < 0).map(f => ({ b: f.b, e: -f.e }));
+  const neg = t.p < 0,
+    p = Math.abs(t.p);
+  let top;
+  if (!dn.length && t.q === 1) {
+    // a negative number in front reads as −2x; with no number, negate the first factor: −x sin x
+    if (neg && (p !== 1 || !up.length)) return mxProd(-p, up);
+    top = mxProd(p, up);
+    if (!neg) return top;
+    if (top.k === 'b' && top.o === '*') {
+      let l = top;
+      while (l.a.k === 'b' && l.a.o === '*') l = l.a;
+      l.a = { k: 'neg', a: l.a };
+      return top;
+    }
+    return { k: 'neg', a: top };
+  }
+  const fr = mB('/', mxProd(p, up), mxProd(t.q, dn));
+  return neg ? { k: 'neg', a: fr } : fr;
+}
+function mxTidyN(n) {
+  if (n.dk != null) throw MX_TIDY_BAIL;
+  if (n.k === 'n' || n.k === 'c' || n.k === 'v') return n;
+  if (n.k === 'p') return mxTidyN(n.a);
+  if (n.k === 'f') return mF(n.f, mxTidyN(n.a));
+  if (n.k === 'fact') return { k: 'fact', a: mxTidyN(n.a) };
+  // like terms: same factors with the same powers
+  const ts = [],
+    by = new Map();
+  for (const t of mxTermsOf(n, 1, [])) {
+    const key = [...t.fs.entries()]
+      .map(([k, f]) => k + '^' + f.e)
+      .sort()
+      .join('*');
+    const s = by.get(key);
+    if (s) {
+      const c = mxTT.norm({ p: s.p * t.q + t.p * s.q, q: s.q * t.q, fs: s.fs });
+      s.p = c.p;
+      s.q = c.q;
+    } else {
+      by.set(key, t);
+      ts.push(t);
+    }
+  }
+  const live = ts.filter(t => t.p !== 0);
+  if (!live.length) return mN(0);
+  let r = mxTermNode(live[0]);
+  for (const t of live.slice(1)) {
+    const neg = t.p < 0;
+    r = mB(neg ? '-' : '+', r, mxTermNode(neg ? { ...t, p: -t.p } : t));
+  }
+  return r;
+}
+function mxTidy(E) {
+  let r;
+  try {
+    r = mxTidyN(E);
+  } catch (e) {
+    if (e === MX_TIDY_BAIL) return E;
+    throw e;
+  }
+  // belt and braces: the tidy form must evaluate the same as the original wherever both are defined
+  const vs = [...mxVars(E)],
+    xs = [-2.7, -1.3, -0.45, 0.35, 0.8, 1.6, 2.9, 4.1];
+  for (let i = 0; i < xs.length; i++) {
+    const env = {};
+    vs.forEach((v, j) => (env[v] = xs[(i + 3 * j) % xs.length]));
+    const a = mxEval(E, env),
+      b = mxEval(r, env);
+    if (isFinite(a) && isFinite(b) && !(Math.abs(a - b) <= 1e-9 * (1 + Math.abs(a) + Math.abs(b)))) {
+      MX_TIDY_MISS++;
+      return E;
+    }
+  }
   return r;
 }
 
@@ -37211,7 +37491,10 @@ function wsDiff() {
     const l = mxLine(last);
     const E = l.kind === 'expr' ? l.E : l.kind === 'eq' && l.L.k === 'v' ? l.R : null;
     if (!E) return toast('d/dx works on an expression or y = …');
-    w.lines.push('d/dx ' + mxPlain(l.isD ? l.E : E));
+    // after d/dx f, write d²/dx² f rather than d/dx of the whole first derivative
+    w.lines.push(
+      l.isD && l.ord !== 2 ? `d²/d${l.dv}² ${mxPlain(l.dOf)}` : 'd/dx ' + mxPlain(l.isD ? l.E : E)
+    );
     save();
     wsRender();
   } catch (e) {
@@ -37319,7 +37602,7 @@ function wsFns() {
       return;
     }
     try {
-      let l = mxLine(f.includes('=') || /^\s*(d\s*\/\s*d|\\[dt]?frac\{d\})/.test(f) ? f : 'f(x)=' + f);
+      let l = mxLine(f.includes('=') || /^\s*(d\s*(\^\s*2|²)?\s*\/\s*d|\\[dt]?frac\{d(\^\{?2\}?)?\})/.test(f) ? f : 'f(x)=' + f);
       if (l.label === 'f(x)' && !f.includes('=')) l = { kind: 'expr', E: l.E, vars: l.vars };
       const fn = mxPlotFn(l.kind === 'expr' && !l.label ? { ...l, label: 'f' } : l);
       if (!fn) throw new Error('Use x as the only variable');
@@ -39643,7 +39926,6 @@ async function docTagNew(before) {
 const _importNotes = importNotes;
 importNotes = async function (files) {
   const before = new Set((await idbAll('docs').catch(() => [])).map(d => d.id));
-  TUT.notesHold = true;
   await _importNotes(files);
   await docTagNew(before);
   TUT.notes = null;
@@ -50346,8 +50628,9 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.07.3';
+const APP_VER = '2026.12.14.1';
 const WHATS_NEW = [
+  'Second derivatives in the Workspace: write d²/dx² f (or d^2/dx^2, or d/dx d/dx), and “d/dx of last step” after a d/dx line now writes d²/dx² of the same function. Derivatives come out tidier too: −1/(4x√x) instead of −(2·1/(2√x))/(2√x)², and like terms are added up.',
   'New users set their own name and program on first launch, and start with that program’s first-term courses. Change both any time in Settings.',
   'Workspace reads nested absolute values: |2|x|| is |2·|x||, and an unclosed bar says so. In the units tool, “1 m in” with nothing after it asks for the unit to convert to instead of multiplying by inches.',
   'PDFs open in more places: if the PDF reader can’t load next to the app (some installed copies), Margin loads it from the web app or a CDN instead.',

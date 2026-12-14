@@ -316,8 +316,9 @@ document.addEventListener('input', e => {
     if (x) x.textContent = '';
   }
 });
-const APP_VER = '2026.12.07.3';
+const APP_VER = '2026.12.14.1';
 const WHATS_NEW = [
+  'Second derivatives in the Workspace: write d²/dx² f (or d^2/dx^2, or d/dx d/dx), and “d/dx of last step” after a d/dx line now writes d²/dx² of the same function. Derivatives come out tidier too: −1/(4x√x) instead of −(2·1/(2√x))/(2√x)², and like terms are added up.',
   'New users set their own name and program on first launch, and start with that program’s first-term courses. Change both any time in Settings.',
   'Workspace reads nested absolute values: |2|x|| is |2·|x||, and an unclosed bar says so. In the units tool, “1 m in” with nothing after it asks for the unit to convert to instead of multiplying by inches.',
   'PDFs open in more places: if the PDF reader can’t load next to the app (some installed copies), Margin loads it from the web app or a CDN instead.',

@@ -109,7 +109,6 @@ async function docTagNew(before) {
 const _importNotes = importNotes;
 importNotes = async function (files) {
   const before = new Set((await idbAll('docs').catch(() => [])).map(d => d.id));
-  TUT.notesHold = true;
   await _importNotes(files);
   await docTagNew(before);
   TUT.notes = null;

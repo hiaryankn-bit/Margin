@@ -198,7 +198,10 @@ function wsDiff() {
     const l = mxLine(last);
     const E = l.kind === 'expr' ? l.E : l.kind === 'eq' && l.L.k === 'v' ? l.R : null;
     if (!E) return toast('d/dx works on an expression or y = …');
-    w.lines.push('d/dx ' + mxPlain(l.isD ? l.E : E));
+    // after d/dx f, write d²/dx² f rather than d/dx of the whole first derivative
+    w.lines.push(
+      l.isD && l.ord !== 2 ? `d²/d${l.dv}² ${mxPlain(l.dOf)}` : 'd/dx ' + mxPlain(l.isD ? l.E : E)
+    );
     save();
     wsRender();
   } catch (e) {
@@ -306,7 +309,7 @@ function wsFns() {
       return;
     }
     try {
-      let l = mxLine(f.includes('=') || /^\s*(d\s*\/\s*d|\\[dt]?frac\{d\})/.test(f) ? f : 'f(x)=' + f);
+      let l = mxLine(f.includes('=') || /^\s*(d\s*(\^\s*2|²)?\s*\/\s*d|\\[dt]?frac\{d(\^\{?2\}?)?\})/.test(f) ? f : 'f(x)=' + f);
       if (l.label === 'f(x)' && !f.includes('=')) l = { kind: 'expr', E: l.E, vars: l.vars };
       const fn = mxPlotFn(l.kind === 'expr' && !l.label ? { ...l, label: 'f' } : l);
       if (!fn) throw new Error('Use x as the only variable');

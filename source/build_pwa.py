@@ -18,7 +18,7 @@ head='''<meta name="viewport" content="width=device-width, initial-scale=1, view
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <title>Margin</title>
 '''+preload_tags()
-h=sh
+h=sh.replace('</style>',open('reading-room.css',encoding='utf-8').read()+'</style>',1)
 h=h.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',head,1)
 h=re.sub(r'<title>[^<]*</title>\n?','',h.replace(head,'@@HEAD@@'),count=1).replace('@@HEAD@@',head)
 h=re.sub(r'<link rel="preconnect"[^>]*>\n?','',h)

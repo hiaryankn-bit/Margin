@@ -7,7 +7,7 @@ V=time.strftime('%Y%m%d%H%M')
 from fonts import font_css,preload_tags
 ff=font_css()
 head='''<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F5F2">
+<meta name="theme-color" content="#0E131D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,7 +18,7 @@ head='''<meta name="viewport" content="width=device-width, initial-scale=1, view
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <title>Margin</title>
 '''+preload_tags()
-h=sh.replace('</style>',open('reading-room.css',encoding='utf-8').read()+'</style>',1)
+h=sh.replace('</style>',open('reading-room.css',encoding='utf-8').read()+open('night-shift.css',encoding='utf-8').read()+'</style>',1)
 h=h.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',head,1)
 h=re.sub(r'<title>[^<]*</title>\n?','',h.replace(head,'@@HEAD@@'),count=1).replace('@@HEAD@@',head)
 h=re.sub(r'<link rel="preconnect"[^>]*>\n?','',h)
@@ -43,7 +43,7 @@ h=h.replace('/*BUNDLE*/','\n'.join(open(f'src/{f}.js',encoding='utf-8').read() f
 i=h.rindex('</body>');h=h[:i]+sw_reg+h[i+7:]
 out=os.path.abspath(os.environ.get('OUT',os.path.join(BASE,'..')))
 open(f'{out}/index.html','w').write(h)
-man={"name":"Margin","short_name":"Margin","description":"Study MATH 135, MATH 137, CHEM 120 and PHYS 121.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#F5F5F2","theme_color":"#F5F5F2",
+man={"name":"Margin","short_name":"Margin","description":"Study MATH 135, MATH 137, CHEM 120 and PHYS 121.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0E131D","theme_color":"#0E131D",
  "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
 open(f'{out}/manifest.webmanifest','w').write(json.dumps(man,indent=1))
 assets=['./','index.html','manifest.webmanifest']+['icons/'+f for f in sorted(os.listdir(f'{out}/icons'))]+['fonts/'+f for f in sorted(os.listdir(f'{out}/fonts'))]

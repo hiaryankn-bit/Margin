@@ -35,19 +35,19 @@ function valley() {
     </defs>
     <path fill="url(#sky)" d="M0 0H660V250H0Z"/>
     <g class="night-stars" fill="white">${Array.from({length:68},(_,i)=>`<circle cx="${250+i*137%410}" cy="${i*59%111}" r="${.35+i%4*.25}"/>`).join("")}</g>
-    <circle fill="#fff4d4" cx="500" cy="87" r="35"/>
+    <circle class="v-sun" fill="#fff4d4" cx="500" cy="87" r="35"/>
     <path fill="#fff" opacity=".38" d="M336 64l106-2-27 3zm153 28 136-3-41 4H462zm3-12-81 3h-91l52-4zM610 32l50-3v4h-80z"/>
-    ${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}
-    ${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}
-    ${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}
-    <path fill="#cdc5ee" d="M0 171H660V250H0Z"/>
-    <path fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
-    ${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}
-    ${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}
-    ${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}
-    ${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}
-    ${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}
-    <path fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
+    <g class="v-r1">${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}</g>
+    <g class="v-r2">${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}</g>
+    <g class="v-r3">${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}</g>
+    <path class="v-water" fill="#cdc5ee" d="M0 171H660V250H0Z"/>
+    <path class="v-glint" fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
+    <g class="v-r4">${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}</g>
+    <g class="v-r5">${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}</g>
+    <g class="v-r6">${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}</g>
+    <g class="v-r7">${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}</g>
+    <g class="v-pines">${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}</g>
+    <path class="v-birds" fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
     <path filter="url(#paper)" opacity=".15" d="M0 0H660V250H0Z"/>
     <path fill="url(#haze)" d="M0 0H660V250H0Z"/>
   </svg>`;
@@ -110,7 +110,7 @@ go = function(name) {
   },10000);
 };
 function barTitle(label) {
-  const dark=['graphite','midnight'].includes(S.appearance);
+  const dark=DARK_THEMES.includes(S.appearance);
   return `<div class="ui-header">
     <button class="ui-collapse" data-ui="collapse" aria-label="Toggle sidebar">${glyph('panel')}</button>
     <button class="ui-logo" data-act="nav" data-id="today">${logo}Margin</button>
@@ -122,16 +122,19 @@ function barTitle(label) {
 }
 function feature(m,item) {
   const time=m?.deadline, expired=time&&time<=Date.now(), marking=m?.wstage && m.wstage!=='write';
-  const status = marking?'Marking':expired?'Time up':m?'In progress':item?'Up next':'All clear';
+  // A student with no history has nothing completed, so don't tell them the plan is done.
+  const fresh=!m && !item && !(S.xp>0) && !Object.keys(S.srs||{}).length && Object.values(S.hist||{}).every(d=>!(d&&d.q>0));
+  const status = marking?'Marking':expired?'Time up':m?'In progress':item?'Up next':fresh?'Getting started':'All clear';
   const course=m?.sp.cid || (item && REG[item.k].course.id);
-  const title=m?m.sp.title:item?REG[item.k].name:'Plan complete';
+  const title=m?m.sp.title:item?REG[item.k].name:fresh?'Start your first topic':'Plan complete';
   const body=m?`${(m.log||[]).length} of ${m.base} answered <span>·</span> ${marking?'Written section':expired?'Time is up':time?`<span id="ui-time" data-end="${time}">${Math.ceil((time-Date.now())/60000)} min left</span>`:'Untimed'}`:
-    item?`${KIND_LBL[item.kind]} · ${item.min} min`:'Explore courses or come back tomorrow.';
+    item?`${KIND_LBL[item.kind]} · ${item.min} min`:fresh?'Import your LEARN dates so Margin can plan around them, or pick a topic.':'Explore courses or come back tomorrow.';
   const run=m?'data-act="mockresume"':item?planAction(item):'data-act="nav" data-id="courses"';
   return `<section class="ui-feature">${valley()}<div class="ui-copy">
      <div class="ui-kicker"><i></i>${status}${course?' &nbsp; · &nbsp; '+esc(CREG[course].name):''}</div>
      <h2>${esc(title)}</h2><p>${body}</p>
-     <button class="ui-primary" ${run}>${m?marking?'Continue marking':expired?'Open exam':'Resume exam':item?'Start studying':'View courses'} ${glyph('arrow')}</button>
+     <div class="ui-ctas"><button class="ui-primary" ${run}>${m?marking?'Continue marking':expired?'Open exam':'Resume exam':item?'Start studying':fresh?'Pick a topic':'View courses'} ${glyph('arrow')}</button>
+     ${fresh&&!(S.uni)?'<button class="ui-secondary" data-uni="open">Connect university</button>':''}</div>
     </div>${m?action('options','Exam options','dots'):''}</section>`;
 }
 const planAction = i=>`data-act="plango" data-id="${i.k}" data-t="${i.kind}"`;
@@ -156,6 +159,44 @@ function activity() {
   return `<section class="ui-card ui-activity"><div class="ui-head"><h2>Study activity</h2><button data-act="nav" data-id="stats" aria-label="View statistics">${ic('chev',18)}</button></div>
     <div class="ui-time">${Math.floor(sum/60)}h ${sum%60}m <span>Last 7 days</span></div>
     <div class="ui-chart">${values.map(([d,v],i)=>`<div title="${v} minutes"><span class="sr">${d.toLocaleDateString('en',{weekday:'long'})}, ${v} minutes</span><i style="height:${Math.max(2,Math.round(87*v/peak))}px"></i><span aria-hidden="true">${d.toLocaleDateString('en',{weekday:'short'})}</span></div>`).join('')}</div></section>`;
+}
+function notebookCard() {
+  const n=(S.mistakes||[]).length;
+  if(!n) return '';
+  const counts={};
+  for(const m of S.mistakes) counts[m.nk]=(counts[m.nk]||0)+1;
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  return `<section class="ui-card"><div class="ui-head"><h2>Mistake notebook</h2><button data-uni="notebook" aria-label="Open mistake notebook">${ic('chev',18)}</button></div>
+   <p class="ui-sub">${n} saved mistake${n===1?'':'s'}${top&&REG[top[0]]?`. Most often: ${esc(REG[top[0]].name)} (${top[1]})`:''}.</p>
+   <button class="ui-more" data-uni="notebook">Open notebook ${glyph('arrow',16)}</button></section>`;
+}
+function countdownCard() {
+  if(typeof examCountdown!=='function') return '';
+  const e=upcoming().find(x=>daysUntil(x.date)<=60);
+  const P=e&&examCountdown(e);
+  if(!P||!P.total) return '';
+  const now=P.days[0], pips=P.days.slice(0,14);
+  const dropped=P.days.length>pips.length;
+  if(dropped) pips[pips.length-1]=P.days[P.days.length-1];
+  const startAttrs=now.kind==='learn'||now.kind==='mixed'
+    ? `data-act="start" data-type="node" data-id="${esc(now.keys[0])}"`
+    : `data-act="start" data-type="exam" data-id="${esc(e.id)}"`;
+  const headline=P.dl===0?'Exam today':P.dl===1?'1 day left':`${P.dl} days left`;
+  const missed=typeof missedStudyDays==='function'&&!studiedOn(dayStr())?missedStudyDays(e):[];
+  const canNotify='Notification' in window&&Notification.permission==='default';
+  const alert=missed.length?`<div class="cd-missed" role="status"><span><b>You missed ${esc(missedLabel(missed))}</b><small>Its topics are now spread over the ${P.dl} day${P.dl===1?'':'s'} left. A session today catches you up.</small></span>
+     <span class="cd-missed-acts"><button class="cd-go" ${startAttrs}>Catch up ${ic('chev',16)}</button><button class="cd-dismiss" data-ui="cdack" data-id="${esc(e.id)}">Dismiss</button></span></div>`:'';
+  return `<section class="ui-card ui-countdown" ${tint(e.course)}><div class="ui-head"><h2>Exam countdown</h2><button data-act="guide" data-id="${esc(e.id)}" aria-label="Open the full countdown plan">${ic('chev',18)}</button></div>
+   <div class="cd-top"><span class="cd-big">${headline}</span><small>${courseDot(e.course)}${esc(e.title)}</small></div>${alert}
+   <div class="cd-ready"><div class="cd-bar" role="progressbar" aria-label="Topics ready" aria-valuemin="0" aria-valuemax="${P.total}" aria-valuenow="${P.ready}"><i style="width:${Math.round(P.ready*100/P.total)}%"></i></div><small>${P.ready} of ${P.total} topics ready</small></div>
+   <ol class="cd-pips" aria-label="Days until the exam">${pips.map((d,i)=>{
+     const dt=dayOffset(d.off);
+     return `${dropped&&i===pips.length-1?'<li class="cd-gap" aria-hidden="true">…</li>':''}<li class="cd-pip cd-${d.kind}${d.off===0?' cd-now':''}" title="${dt.toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})}: ${COUNTDOWN_LBL[d.kind]}"><i></i><span>${dt.toLocaleDateString('en',{weekday:'narrow'})}</span></li>`;
+   }).join('')}</ol>
+   <div class="cd-today"><span><b>Today: ${COUNTDOWN_LBL[now.kind]}</b>${now.keys.length?`<small>${now.keys.map(k=>esc(REG[k].name)).join(', ')}</small>`:''}</span>
+   <button class="cd-go" ${startAttrs}>Start ${ic('chev',16)}</button></div>
+   ${canNotify?'<button class="cd-notify" data-ui="cdnotify">Remind me if I miss a study day</button>':''}
+   <button class="ui-more" data-act="guide" data-id="${esc(e.id)}">Full countdown plan ${glyph('arrow',16)}</button></section>`;
 }
 function datesPanel() {
   return `<section class="ui-card ui-exams"><div class="ui-head"><h2>Upcoming exams</h2>
@@ -186,9 +227,9 @@ viewToday = function() {
   return `<div class="ui-wrap">${barTitle('Today')}<div class="ui-inner">
     <div class="ui-intro"><div><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
     <h1>${greet()}${S.name?', <em>'+esc(S.name)+'</em>':''}</h1></div>
-    <button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button></div>
-    ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}</div>
-     <aside class="ui-column">${activity()}${datesPanel()}</aside></div></div></div>`;
+    ${liveStreak()>0?`<button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button>`:''}</div>
+    ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}${notebookCard()}</div>
+     <aside class="ui-column">${countdownCard()}${activity()}${datesPanel()}${typeof uniCardHtml==='function'?uniCardHtml():''}</aside></div></div></div>`;
 };
 viewCourses = function() {
   if(detail) return '<button class="ui-back" data-ui="overview">'+ic('back')+' All courses</button>'+original.viewCourses();
@@ -233,7 +274,7 @@ document.addEventListener('click',e=>{
   switch(ui){
     case 'collapse':document.body.classList.toggle('ui-hidden');break;
     case 'theme':
-      S.appearance=['graphite','midnight'].includes(S.appearance)?'paper':'graphite';
+      S.appearance=DARK_THEMES.includes(S.appearance)?'paper':'night';
       overviewRequested=VIEW.name==='courses'&&!detail;save();go(VIEW.name);$('[data-ui=theme]').focus({preventScroll:true});break;
     case 'search':uiSearch();break;
     case 'hit':closeModal(true);S.course=REG[id].course.id;detail=true;go('courses');openNode(id);break;
@@ -243,6 +284,12 @@ document.addEventListener('click',e=>{
     case 'options':uiModal('Saved exam',mockResumeHtml());break;
     case 'overview':overviewRequested=true;go('courses');break;
     case 'extended':extended=!extended;go('today');break;
+    case 'cdack':{
+      const ex=(S.exams||[]).find(x=>x.id===id);
+      if(ex){countdownTrack(ex).ack=dayStr(dayOffset(-1));save();}
+      go('today');break;
+    }
+    case 'cdnotify':cdEnableReminders();break;
   }
 },true);
 

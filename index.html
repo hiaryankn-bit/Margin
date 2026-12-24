@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F5F2">
+<meta name="theme-color" content="#0E131D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -58,6 +58,7 @@ input,textarea,select{font-size:16px}
   color-scheme:light}
 :root[data-theme="graphite"]{--bg:#111214;--surface:#191A1D;--surface-2:#202124;--surface-3:#28292D;--line:#2A2B2F;--line-2:#3A3B40;--ink:#ECECE8;--ink-2:#BDBEC2;--muted:#8D8E94;--faint:#606167;--primary:#ECECE8;--on-primary:#111214;--gold:#E1AE45;--gold-soft:#2C2413;--gold-line:#6B5422;--good:#45B985;--good-soft:#14281F;--bad:#EC6B57;--bad-soft:#2E1A16;--c-m135:#7C9BF0;--c-m137:#F0805F;--c-chem:#4CC59B;--c-phys:#E2A640;--c-chlab:#3CC2B4;--c-phlab:#A889F0;--shadow-pop:0 1px 2px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.5);color-scheme:dark}
 :root[data-theme="midnight"]{--bg:#0D1117;--surface:#141A23;--surface-2:#1A212C;--surface-3:#222A36;--line:#232B37;--line-2:#323C4A;--ink:#E6EAF0;--ink-2:#B4BCC8;--muted:#8691A1;--faint:#5A6575;--primary:#E6EAF0;--on-primary:#0D1117;--gold:#E2B04B;--gold-soft:#2A2414;--gold-line:#6E5624;--good:#4BBE8A;--good-soft:#132A21;--bad:#EE705C;--bad-soft:#2E1B18;--c-m135:#86A6F5;--c-m137:#F28B6B;--c-chem:#55CBA2;--c-phys:#E5AB48;--c-chlab:#45C9BA;--c-phlab:#B096F2;--shadow-pop:0 16px 40px rgba(0,0,0,.55);color-scheme:dark}
+:root[data-theme="blueprint"]{--bg:#0E2A47;--surface:#123255;--surface-2:#173B62;--surface-3:#1E4670;--line:#23507E;--line-2:#336398;--ink:#EAF2FC;--ink-2:#BFD2EA;--muted:#93ADCD;--faint:#6283A9;--primary:#EAF2FC;--on-primary:#0E2A47;--gold:#F2C14E;--gold-soft:#2B3240;--gold-line:#7A6430;--good:#5FD3A0;--good-soft:#123D3B;--bad:#FF8A73;--bad-soft:#3A2A3A;--c-m135:#9DBBFF;--c-m137:#FF9C7E;--c-chem:#6EDDB4;--c-phys:#F2C14E;--c-chlab:#5FD8CB;--c-phlab:#C2ACFF;--shadow-pop:0 16px 40px rgba(3,12,24,.55);color-scheme:dark}
 :root[data-theme="chalk"]{--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F2;--surface-3:#E8E8E8;--line:#DADADA;--line-2:#C4C4C4;--ink:#000000;--ink-2:#262626;--muted:#595959;--faint:#8C8C8C;--gold:#8A6100;--good:#0F6B3F;--bad:#A12A1C}
 :root[data-theme="fog"]{--bg:#ECEEF0;--surface:#F8F9FA;--surface-2:#E3E6E9;--surface-3:#D9DDE1;--line:#D5D9DE;--line-2:#C3C8CE;--ink:#1B2026;--ink-2:#434A53;--muted:#5A626C;--faint:#9AA1A9}
 
@@ -382,7 +383,7 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
 
 /* ===== Overlays ===== */
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:var(--s4);background:rgba(10,10,12,.32)}
-:root[data-theme="graphite"] .modal,:root[data-theme="midnight"] .modal{background:rgba(0,0,0,.55)}
+:root[data-theme="graphite"] .modal,:root[data-theme="midnight"] .modal,:root[data-theme="blueprint"] .modal{background:rgba(0,0,0,.55)}
 .modal.show{display:flex;animation:fade 160ms var(--ease)}
 @keyframes fade{from{opacity:0}}
 .modal .box{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);padding:var(--s5);animation:pop 220ms var(--ease)}
@@ -761,6 +762,30 @@ details.ga{border:1px solid var(--line);border-radius:12px;padding:10px 12px}det
  --violet:#b1a5ff;--soft:#322e51;--mist:#27253f;--chart:#5d5791;
  --tone-m135:#b1a5ff;--tone-m137:#6bd8c8;--tone-chem:#ffad83;--tone-phys:#8dbdfa;
 }
+:root[data-theme=blueprint]{
+ --rail:#0B2440;--violet:#F2C14E;--soft:#1E4670;--mist:#173B62;--chart:#4F7DB3;
+ --tone-m135:#9DBBFF;--tone-m137:#6EDDB4;--tone-chem:#FF9C7E;--tone-phys:#F2C14E;
+}
+[data-theme=blueprint] body{background-image:linear-gradient(#EAF2FC0B 1px,transparent 1px),linear-gradient(90deg,#EAF2FC0B 1px,transparent 1px);background-size:24px 24px;background-attachment:fixed}
+[data-theme=blueprint] #side{border-right:1px solid var(--line)}
+[data-theme=blueprint] #side .nav[aria-current=page],[data-theme=blueprint] #side .nav[aria-current=page] svg{color:var(--ink)}
+[data-theme=blueprint] .ui-primary{background:#F2C14E;color:#0E2A47;box-shadow:none;font-weight:600}
+[data-theme=blueprint] .ui-primary:hover{background:#F6D27A}
+[data-theme=blueprint] .valley{filter:none}
+[data-theme=blueprint] .night-stars{display:none}
+[data-theme=blueprint] #sky stop:first-child{stop-color:#2E6DB0}
+[data-theme=blueprint] #sky stop:nth-child(2){stop-color:#24588F}
+[data-theme=blueprint] #sky stop:last-child{stop-color:#1B4672}
+[data-theme=blueprint] .v-sun,[data-theme=blueprint] .v-glint{fill:#F2C14E}
+[data-theme=blueprint] .v-r1 path{fill:#3F7DBF}
+[data-theme=blueprint] .v-r2 path{fill:#336CA8}
+[data-theme=blueprint] .v-r3 path{fill:#295B90}
+[data-theme=blueprint] .v-water{fill:#4A8AC9}
+[data-theme=blueprint] .v-r4 path{fill:#1F4A78}
+[data-theme=blueprint] .v-r5 path{fill:#183D65}
+[data-theme=blueprint] .v-r6 path{fill:#123254}
+[data-theme=blueprint] .v-r7 path,[data-theme=blueprint] .v-pines path{fill:#0B2440}
+[data-theme=blueprint] .v-birds{stroke:#EAF2FC}
 #side{width:228px;background:var(--rail);padding:0 15px 18px;gap:4px;overflow:auto}
 .ui-logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:650;letter-spacing:-1.15px;height:82px;padding:0 10px;flex:none}
 #side .nav{min-height:41px;gap:13px;padding:0 13px;border-radius:9px;letter-spacing:-.15px}
@@ -974,6 +999,134 @@ details.ga{border:1px solid var(--line);border-radius:12px;padding:10px 12px}det
  .ui-cover strong{font-size:30px}
  .ui-course .motif{width:43%}
  .ui-activity{padding-top:13px;border-top:1px solid var(--line)}
+}
+.ui-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ui-secondary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:500;color:inherit;background:transparent;border:1px solid currentColor;opacity:.85}
+.ui-secondary:hover{opacity:1}
+.ui-uni .ui-sub{margin-bottom:4px}
+.uni-status{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin:4px 0 8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;line-height:1.5}
+.uni-status span{color:var(--muted)}
+.uni-status.on b{color:var(--good)}
+.uni-h{font-size:15px;font-weight:600;margin:18px 0 8px}
+.uni-steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.uni-note{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0}
+.uni-note b{color:var(--ink-2)}
+.uni-pick{cursor:pointer;gap:12px}
+.uni-pick input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+.uni-mlist{margin:8px 0 12px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.ui-countdown{display:flex;flex-direction:column;gap:14px}
+.cd-top{display:flex;flex-direction:column;gap:4px}
+.cd-big{font-size:28px;font-weight:600;letter-spacing:-1.25px;line-height:1.1}
+.cd-top small,.cd-ready small,.cd-today small{font-size:13px;color:var(--muted);line-height:1.5}
+.cd-top small .ui-dot{margin-right:6px}
+.cd-ready{display:flex;flex-direction:column;gap:6px}
+.cd-bar{height:6px;border-radius:99px;background:var(--rail);overflow:hidden}
+.cd-bar i{display:block;height:100%;background:var(--tone,var(--violet));border-radius:inherit}
+.cd-pips{display:flex;align-items:flex-end;gap:5px;list-style:none;margin:0;padding:0}
+.cd-pip{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.cd-pip i{display:block;width:100%;height:8px;border-radius:3px;background:var(--rail)}
+.cd-pip.cd-learn i{background:color-mix(in srgb,var(--tone,var(--violet)) 45%,var(--rail))}
+.cd-pip.cd-review i{background:var(--tone,var(--violet));height:14px}
+.cd-pip.cd-exam i{background:var(--ink);height:20px}
+.cd-pip.cd-now{color:var(--ink);font-weight:600}
+.cd-pip.cd-now i{outline:2px solid var(--violet);outline-offset:2px}
+.cd-gap{font-size:12px;color:var(--muted);padding-bottom:14px}
+.cd-today{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2,var(--rail));border:1px solid var(--line)}
+.cd-today>span{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px}
+.cd-go{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:99px;background:var(--violet);color:var(--bg)}
+.cd-go:hover{opacity:.9}
+.cd-missed{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--violet) 45%,var(--line));background:color-mix(in srgb,var(--violet) 10%,transparent)}
+.cd-missed>span:first-child{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.cd-missed small{font-size:13px;color:var(--muted);line-height:1.5}
+.cd-missed-acts{display:flex;align-items:center;gap:8px}
+.cd-dismiss{font-size:13px;font-weight:600;padding:8px 10px;border-radius:99px;color:var(--muted)}
+.cd-dismiss:hover{color:var(--ink)}
+.cd-notify{align-self:flex-start;font-size:13px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.cd-notify:hover{color:var(--ink)}
+.cd-days{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
+.cd-day{display:flex;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.cd-when{flex:none;width:112px;color:var(--muted)}
+.cd-what{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cd-what small{color:var(--muted);font-size:13px}
+.cd-day.cd-now .cd-when{color:var(--violet);font-weight:600}
+.cd-day.cd-exam b{color:var(--violet)}
+
+/* ===== Night Shift: default theme =====
+   Deep slate, course hues as the colour system, one amber card for the next action.
+   Tokens cover both the shell (shell4.html) and the study views (reading-room.css). */
+:root[data-theme="night"]{
+ --bg:#0E131D;--surface:#161D2B;--surface-2:#1C2433;--surface-3:#242D3E;--line:#263043;--line-2:#34405A;
+ --ink:#EEF1F6;--ink-2:#C3CAD6;--muted:#97A1B2;--faint:#6B768A;
+ --primary:#EEF1F6;--on-primary:#0E131D;
+ --amber:#FFB547;--on-amber:#1A1206;
+ --gold:#FFB547;--gold-soft:#2E2414;--gold-line:#6E5424;
+ --good:#4FD1A5;--good-soft:#122B25;--bad:#FF7A6B;--bad-soft:#331C1C;
+ --c-m135:#7AA2FF;--c-m137:#4FD1A5;--c-chem:#FF7A6B;--c-phys:#FFB547;--c-chlab:#45C9BA;--c-phlab:#B096F2;
+ --tone-m135:#7AA2FF;--tone-m137:#4FD1A5;--tone-chem:#FF7A6B;--tone-phys:#FFB547;--tone-chlab:#45C9BA;--tone-phlab:#B096F2;
+ --rail:#0B1018;--violet:#FFB547;--soft:#2A2416;--mist:#FFB547;--chart:#34405A;
+ --panel-shadow:none;--shadow-pop:0 1px 2px rgba(0,0,0,.35),0 18px 44px rgba(0,0,0,.55);
+ --r:12px;--r-lg:18px;
+ color-scheme:dark}
+
+/* One type family: Geist, bold for display. Serif headings from the reading room are retired here. */
+[data-theme=night] .ui-intro h1,[data-theme=night] .ui-cover strong,[data-theme=night] .ui-head h2,[data-theme=night] .t-title{font-family:var(--font-sans);font-weight:700;letter-spacing:-.035em;line-height:1.12}
+[data-theme=night] .ui-intro h1{font-size:clamp(30px,3.2vw,44px)}
+[data-theme=night] .ui-intro h1 em{font-style:normal;color:var(--ink)}
+[data-theme=night] .t-title{font-size:clamp(28px,2.6vw,36px)}
+[data-theme=night] .t-sub{font-size:var(--fs-sm);line-height:1.55;margin-top:8px;max-width:60ch}
+[data-theme=night] .ui-head h2{font-size:18px;letter-spacing:-.02em}
+
+/* Navigation: neutral selection, amber stays reserved for the next action */
+[data-theme=night] #side{border-right:1px solid var(--line)}
+[data-theme=night] #side .nav[aria-current=page],[data-theme=night] #side .nav[aria-current=page] svg{color:var(--ink);background:var(--surface-2)}
+[data-theme=night] .ui-header{background:var(--bg)}
+[data-theme=night] .ui-user b{background:var(--surface-3);color:var(--ink)}
+[data-theme=night] .tabbar .tab[aria-current=page]{color:var(--ink)}
+
+/* Next-action card: amber sunset */
+[data-theme=night] .ui-feature{background:var(--amber);color:var(--on-amber);border-radius:22px}
+[data-theme=night] .ui-feature h2{color:var(--on-amber);font-weight:700;letter-spacing:-.035em}
+[data-theme=night] .ui-feature p{color:#4A3412}
+[data-theme=night] .ui-kicker{color:#5C3F12}
+[data-theme=night] .ui-feature>.ui-icon{color:var(--on-amber);background:#ffffff55}
+[data-theme=night] .ui-primary{background:var(--on-amber);color:var(--amber);border-radius:12px;box-shadow:none;font-weight:600}
+[data-theme=night] .ui-primary:hover{background:#2E2110}
+[data-theme=night] .night-stars{display:none}
+[data-theme=night] .valley{filter:none}
+[data-theme=night] #sky stop:first-child{stop-color:#FFD48C}
+[data-theme=night] #sky stop:nth-child(2){stop-color:#FFC56A}
+[data-theme=night] #sky stop:last-child{stop-color:#F59E4B}
+[data-theme=night] .v-sun{fill:#FFF1D0}
+[data-theme=night] .v-r1 path{fill:#F2A65A}
+[data-theme=night] .v-r2 path{fill:#D98A4E}
+[data-theme=night] .v-r3 path{fill:#B26E48}
+[data-theme=night] .v-water{fill:#F7C27A}
+[data-theme=night] .v-glint{fill:#FFF1D0}
+[data-theme=night] .v-r4 path{fill:#6E5249}
+[data-theme=night] .v-r5 path{fill:#45394A}
+[data-theme=night] .v-r6 path{fill:#2B2A3A}
+[data-theme=night] .v-r7 path,[data-theme=night] .v-pines path{fill:#161A26}
+[data-theme=night] .v-birds{stroke:#5C3F12}
+
+/* Cards come back as solid slate panels */
+[data-theme=night] .ui-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px 6px}
+[data-theme=night] .ui-exams{border-top:1px solid var(--line)}
+[data-theme=night] .ui-plan .ui-track{background:var(--surface-3)}
+[data-theme=night] .ui-course{background:var(--surface);border-color:var(--line);border-radius:var(--r-lg)}
+[data-theme=night] .ui-cover{background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
+[data-theme=night] .ui-streak{border-color:var(--line)}
+[data-theme=night] .ui-chart div:last-child i{background:var(--amber)}
+[data-theme=night] .ui-task:hover strong,[data-theme=night] .ui-exam:hover strong{color:var(--ink)}
+[data-theme=night] .ui-wrap :focus-visible,[data-theme=night] #side :focus-visible{outline-color:var(--amber)}
+
+/* Shell surfaces */
+[data-theme=night] .modal{background:rgba(4,7,12,.62)}
+[data-theme=night] .seg{background:var(--surface-2)}
+
+@media(max-width:740px){
+ [data-theme=night] .ui-feature{border-radius:18px}
+ [data-theme=night] .ui-card{padding:16px 16px 4px;border-radius:16px}
+ [data-theme=night] .ui-intro h1{font-size:clamp(26px,7.4vw,34px)}
 }
 </style>
 </head>
@@ -47669,12 +47822,15 @@ const INKS = [
   { id: 'spectrum', n: 'Spectrum', r: 'L', c: 'url(#spec)' }
 ];
 const APPEAR = [
-  { id: 'paper', n: 'Paper', r: 'C', bg: '#F5F5F2', fg: '#16171A' },
-  { id: 'graphite', n: 'Graphite', r: 'C', bg: '#111214', fg: '#ECECE8' },
-  { id: 'fog', n: 'Fog', r: 'R', bg: '#ECEEF0', fg: '#1B2026' },
-  { id: 'midnight', n: 'Midnight', r: 'E', bg: '#0D1117', fg: '#E6EAF0' },
-  { id: 'chalk', n: 'Chalk', r: 'R', bg: '#FFFFFF', fg: '#000000' }
+  { id: 'night', n: 'Night Shift', r: 'C', lv: 0, bg: '#0E131D', fg: '#EEF1F6' },
+  { id: 'paper', n: 'Paper', r: 'C', lv: 3, bg: '#F5F5F2', fg: '#16171A' },
+  { id: 'fog', n: 'Fog', r: 'R', lv: 6, bg: '#ECEEF0', fg: '#1B2026' },
+  { id: 'graphite', n: 'Graphite', r: 'R', lv: 9, bg: '#111214', fg: '#ECECE8' },
+  { id: 'chalk', n: 'Chalk', r: 'E', lv: 13, bg: '#FFFFFF', fg: '#000000' },
+  { id: 'midnight', n: 'Midnight', r: 'L', lv: 17, bg: '#0D1117', fg: '#E6EAF0' },
+  { id: 'blueprint', n: 'Blueprint', r: 'L', lv: 25, bg: '#0E2A47', fg: '#EAF2FC' }
 ];
+const DARK_THEMES = ['night', 'graphite', 'midnight', 'blueprint'];
 const CARDS = [
   [
     'euclid',
@@ -47978,6 +48134,8 @@ const ACH = [
   }
 ];
 function passReward(lv) {
+  const theme = APPEAR.find(a => a.lv === lv);
+  if (theme) return { t: 'theme', id: theme.id };
   if (lv % 10 === 0) return { t: 'skin' };
   if (lv % 5 === 0) return { t: 'chest', r: 'E' };
   if (lv % 3 === 0) return { t: 'chest', r: 'R' };
@@ -47985,7 +48143,9 @@ function passReward(lv) {
   return { t: 'pup', k: ['fifty', 'shield', 'skip'][lv % 3] };
 }
 const rewardText = r =>
-  r.t === 'skin'
+  r.t === 'theme'
+    ? `${APPEAR.find(a => a.id === r.id).n} theme`
+    : r.t === 'skin'
     ? 'New ink'
     : r.t === 'chest'
       ? `${RAR[r.r].n} reward`
@@ -48039,9 +48199,9 @@ const DEF = () => ({
   lessonSeen: {},
   updatedAt: 0,
   migrated: false,
-  own: { graphite: 1, paper: 1 },
+  own: { graphite: 1, 't:night': 1 },
   ink: 'graphite',
-  appearance: 'paper',
+  appearance: 'night',
   name: '',
   goal: 60,
   passLv: 1,
@@ -48052,6 +48212,8 @@ const DEF = () => ({
   remindAt: '19:00',
   exams: [],
   flags: [],
+  uni: null,
+  cdTrack: {},
   seenVer: ''
 });
 // Progress can arrive from a file or another device: saved questions are HTML, so strip anything that could run code
@@ -48125,13 +48287,32 @@ function merge(s) {
   o.exams = Array.isArray(s.exams)
     ? s.exams.filter(e => e && typeof e === 'object' && Array.isArray(e.worlds) && typeof e.date === 'string')
     : [];
+  o.uni =
+    s.uni && typeof s.uni === 'object' && Array.isArray(s.uni.courses)
+      ? {
+          inst: 'uwaterloo',
+          method: 'ics',
+          file: String(s.uni.file || '').slice(0, 80),
+          last: String(s.uni.last || '').slice(0, 40),
+          courses: s.uni.courses.filter(id => CREG[id]),
+          syncs: Array.isArray(s.uni.syncs) ? s.uni.syncs.filter(x => x && typeof x === 'object').slice(-20) : []
+        }
+      : null;
   if (typeof o.name !== 'string') o.name = '';
   o.pendingChests = Array.isArray(s.pendingChests) ? s.pendingChests : [];
   if (!CREG[o.course]) o.course = 'm135';
-  if (!APPEAR.find(a => a.id === o.appearance)) o.appearance = 'paper';
+  if (!APPEAR.find(a => a.id === o.appearance)) o.appearance = 'night';
   if (!INKS.find(a => a.id === o.ink)) o.ink = 'graphite';
   o.own.graphite = 1;
-  o.own.paper = 1;
+  for (const id of ['fog', 'midnight', 'chalk'])
+    if (o.own[id]) {
+      o.own['t:' + id] = 1;
+      delete o.own[id];
+    }
+  delete o.own.paper;
+  delete o.own.night;
+  o.own['t:night'] = 1;
+  o.own['t:' + o.appearance] = 1;
   delete o.ach._welcomed2;
   o.bestStreak = Math.max(o.bestStreak || 0, o.streak || 0);
   return o;
@@ -48438,6 +48619,8 @@ function recommended(cid) {
   return (ns.find(n => !S.stars[n.key]) || ns.slice().sort((a, b) => mastery(a.key) - mastery(b.key))[0]).key;
 }
 const owns = id => !!S.own[id];
+const themeKey = id => 't:' + id;
+const ownsTheme = id => id === 'night' || !!S.own[themeKey(id)];
 const collCount = () => Object.keys(S.own).filter(k => S.own[k]).length;
 function addXp(n) {
   if (n <= 0) return;
@@ -48462,6 +48645,10 @@ function grantPass(l) {
     return { t: 'gems', n: 20, txt: '20 gems' };
   }
   const r = passReward(l);
+  if (r.t === 'theme') {
+    S.own[themeKey(r.id)] = 1;
+    return { ...r, txt: `${rewardText(r)} unlocked` };
+  }
   if (r.t === 'gems') {
     S.gems += r.n;
     return { ...r, txt: `${r.n} gems` };
@@ -48491,6 +48678,11 @@ function syncPass() {
     grantPass(S.passLv);
     n++;
   }
+  for (const a of APPEAR)
+    if (a.lv <= lv && !ownsTheme(a.id)) {
+      S.own[themeKey(a.id)] = 1;
+      n++;
+    }
   if (n) toast(`${n} milestone reward${n > 1 ? 's' : ''} unlocked`);
 }
 function checkQuests() {
@@ -48732,6 +48924,15 @@ function go(name) {
   $('#app').innerHTML = fixM(`<div class="page${name === 'ask' ? ' askpage' : ''}">${h}</div>`);
   scrollTo(0, 0);
   after();
+  // innerHTML replaces the page, so move keyboard and screen-reader focus to the new heading
+  // instead of leaving it on a detached nav button.
+  const label = (NAV.find(n => n[0] === name) || [])[1];
+  if (label) document.title = `${label} · Margin`;
+  const h1 = $('#app h1');
+  if (h1 && document.activeElement && document.activeElement !== document.body && !$('#app').contains(document.activeElement)) {
+    h1.tabIndex = -1;
+    h1.focus({ preventScroll: true });
+  }
   if (name === 'ask') {
     showRoute();
     renderMsgs();
@@ -49011,10 +49212,10 @@ function viewLibrary() {
       }
     ).join('')}</div>`;
   else if (LIBTAB === 'appear')
-    o += `<div class="tiles">${APPEAR.map(x => {
-      const o2 = owns(x.id),
+    o += `<p class="t-label" style="margin:0 2px 12px">Each theme unlocks at a level milestone.</p><div class="tiles">${APPEAR.map(x => {
+      const o2 = ownsTheme(x.id),
         eq = S.appearance === x.id;
-      return `<button class="el ${o2 ? '' : 'locked'} ${eq ? 'eq' : ''}" data-act="${o2 ? 'appear' : 'noop'}" data-id="${x.id}" aria-pressed="${eq}"><span class="z"><span>${RAR[x.r].n}</span><span>${eq ? 'In use' : ''}</span></span><span style="margin:auto;width:64px;height:48px;border-radius:8px;background:${x.bg};box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font-family:var(--math);font-size:22px;color:${x.fg}">${o2 ? 'Aa' : '?'}</span><span class="nm">${o2 ? x.n : 'Not found yet'}</span><span class="rar r-${x.r}"></span></button>`;
+      return `<button class="el ${o2 ? '' : 'locked'} ${eq ? 'eq' : ''}" data-act="${o2 ? 'appear' : 'noop'}" data-id="${x.id}" aria-pressed="${eq}" aria-label="${o2 ? x.n : `${x.n}, unlocks at level ${x.lv}`}"><span class="z"><span>${RAR[x.r].n}</span><span>${eq ? 'In use' : ''}</span></span><span style="margin:auto;width:64px;height:48px;border-radius:8px;background:${x.bg};box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font-family:var(--math);font-size:22px;color:${x.fg}">${o2 ? 'Aa' : '?'}</span><span class="nm">${o2 ? x.n : `Level ${x.lv}`}</span><span class="rar r-${x.r}"></span></button>`;
     }).join('')}</div>`;
   else {
     const items = [
@@ -49287,6 +49488,145 @@ const TESTFMT = {
     'Long problems are solved in symbols: free-body diagram, equations, solve, then check units and special cases. Box your answers.'
   ]
 };
+const COUNTDOWN_READY = 70;
+function examCountdown(e) {
+  const dl = daysUntil(e.date);
+  if (dl < 0) return null;
+  const keys = e.worlds
+    .map(w => WREG[w])
+    .filter(Boolean)
+    .flatMap(w => w.nodes.map(n => n.key));
+  const byWeakest = keys.slice().sort((a, b) => mastery(a) - mastery(b));
+  const left = byWeakest.filter(k => mastery(k) < COUNTDOWN_READY);
+  const days = [];
+  if (dl === 0) {
+    days.push({ off: 0, kind: 'exam', keys: byWeakest.slice(0, 3) });
+  } else {
+    const studyDays = dl >= 2 ? dl - 1 : dl;
+    const cut = i => Math.round((i * left.length) / studyDays);
+    for (let i = 0; i < studyDays; i++) {
+      const chunk = left.slice(cut(i), cut(i + 1));
+      days.push(chunk.length ? { off: i, kind: 'learn', keys: chunk } : { off: i, kind: 'mixed', keys: byWeakest.slice(0, 3) });
+    }
+    if (dl >= 2) days.push({ off: dl - 1, kind: 'review', keys: byWeakest.slice(0, 3) });
+    days.push({ off: dl, kind: 'exam', keys: [] });
+  }
+  return { dl, total: keys.length, ready: keys.length - left.length, days };
+}
+const COUNTDOWN_LBL = { learn: 'Learn', mixed: 'Mixed practice', review: 'Final review and simulation', exam: 'Exam day' };
+function countdownDate(off) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + off);
+  return d;
+}
+function countdownPlanHtml(e) {
+  const P = examCountdown(e);
+  if (!P) return '';
+  return `<section class="rs cd-plan"><h2 class="rs-h"><span class="rs-n">Countdown plan</span><span class="gm num">${P.ready}/${P.total} ready</span></h2>
+   <p class="lsub">Topics under ${COUNTDOWN_READY}% mastery are spread across the days you have left, weakest first. The plan updates as you practise.</p>
+   <ol class="cd-days">${P.days
+     .map(d => {
+       const dt = countdownDate(d.off);
+       const when = d.off === 0 ? 'Today' : d.off === 1 ? 'Tomorrow' : dt.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' });
+       return `<li class="cd-day cd-${d.kind}${d.off === 0 ? ' cd-now' : ''}"><span class="cd-when">${when}</span><span class="cd-what"><b>${COUNTDOWN_LBL[d.kind]}</b>${d.keys.length ? `<small>${d.keys.map(k => esc(REG[k].name)).join(', ')}</small>` : ''}</span></li>`;
+     })
+     .join('')}</ol></section>`;
+}
+// A study day counts as done with any answered question or five minutes of study.
+const studiedOn = ds => {
+  const h = S.hist && S.hist[ds];
+  return !!(h && (h.q > 0 || h.ms >= 5 * 60000));
+};
+function countdownTrack(e) {
+  if (!S.cdTrack || typeof S.cdTrack !== 'object') S.cdTrack = {};
+  let t = S.cdTrack[e.id];
+  if (!t || typeof t !== 'object') {
+    t = S.cdTrack[e.id] = { from: dayStr(), ack: '', note: '', nudge: '' };
+    save();
+  }
+  return t;
+}
+// Past days of this exam's countdown with no study, newest first. Looks back at most two weeks.
+function missedStudyDays(e) {
+  if (!e || daysUntil(e.date) < 0) return [];
+  const t = countdownTrack(e);
+  const from = dayNum(t.from || dayStr());
+  const ack = t.ack ? dayNum(t.ack) : -Infinity;
+  const out = [];
+  for (let k = 1; k <= 14; k++) {
+    const ds = dayStr(dayOffset(-k));
+    const n = dayNum(ds);
+    if (n < from) break;
+    if (n <= ack) break;
+    if (!studiedOn(ds)) out.push(ds);
+  }
+  return out;
+}
+function countdownExam() {
+  return typeof upcoming === 'function' ? upcoming().find(x => daysUntil(x.date) <= 60 && daysUntil(x.date) > 0) : null;
+}
+function missedLabel(days) {
+  if (days.length !== 1) return `${days.length} study days`;
+  const [y, m, d] = days[0].split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 12);
+  return dayNum(days[0]) === today() - 1 ? "yesterday's study day" : `${dt.toLocaleDateString('en', { weekday: 'long' })}'s study day`;
+}
+async function cdNotify(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  try {
+    const reg = 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistration());
+    if (reg && reg.showNotification) await reg.showNotification(title, opts);
+    else new Notification(title, opts);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+// No server sends these, so they fire while Margin is open, in a background tab, or when it comes back to the front.
+async function cdReminderCheck() {
+  if (typeof S === 'undefined' || !S) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const e = countdownExam();
+  if (!e) return;
+  const t = countdownTrack(e);
+  const now = dayStr();
+  const missed = missedStudyDays(e);
+  if (missed.length && !studiedOn(now) && t.note !== now) {
+    const sent = await cdNotify('You missed a study day', `You missed ${missedLabel(missed)} for ${e.title}. Today's plan picks up the topics you skipped.`, 'margin-missed');
+    if (sent) {
+      t.note = now;
+      save();
+    }
+  }
+  const [hh, mm] = String(S.remindAt || '19:00').split(':').map(Number);
+  const d = new Date();
+  if (!studiedOn(now) && t.nudge !== now && d.getHours() * 60 + d.getMinutes() >= hh * 60 + mm) {
+    const dl = daysUntil(e.date);
+    const sent = await cdNotify("Today's study day isn't done", `${e.title} is in ${dl} day${dl === 1 ? '' : 's'}. A short session keeps the plan on track.`, 'margin-nudge');
+    if (sent) {
+      t.nudge = now;
+      save();
+    }
+  }
+}
+async function cdEnableReminders() {
+  if (!('Notification' in window)) return toast('This browser can’t show notifications');
+  const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+  if (p === 'granted') {
+    toast('Reminders on', 'check');
+    cdReminderCheck();
+  } else toast('Notifications are blocked in your browser settings');
+  go('today');
+}
+window.addEventListener('load', () => {
+  setTimeout(cdReminderCheck, 3000);
+  setInterval(cdReminderCheck, 60e3);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) cdReminderCheck();
+  });
+});
 function examGuide(id) {
   const e = (S.exams || []).find(x => x.id === id);
   if (!e) return go('today');
@@ -49304,6 +49644,7 @@ function examGuide(id) {
      return `<p class="lsub rdy">Based on ${R.tried} of ${R.ks.length} topics practised, predicted recall on the day${R.mock ? `, and your last simulation (${R.mock.score}/${R.mock.n})` : ''}. ${confLbl[R.conf] || ''}. It's an estimate, not a prediction of your mark.</p>`;
    })()}
    <div class="cta" style="margin:16px 0 8px"><button class="btn btn-primary btn-lg" data-act="start" data-type="exam" data-id="${e.id}"><span class="cta-t"><span>Start test prep</span><small>10 questions from these chapters, weakest topics first</small></span>${ic('chev')}</button></div>
+   ${countdownPlanHtml(e)}
    <section class="rs"><h2 class="rs-h"><span class="rs-n">What's on it</span></h2><ul class="gl">${ws.map(w => `<li>${esc(w.chap ? w.chap + '. ' : '')}${esc(w.title)}: ${w.nodes.map(n => esc(n.name)).join(', ')}</li>`).join('')}</ul></section>
    ${TESTFMT[C.id] ? `<section class="rs"><h2 class="rs-h"><span class="rs-n">What the questions look like</span></h2><ul class="gl">${TESTFMT[C.id].map(t => `<li>${t}</li>`).join('')}</ul><p class="lsub" style="margin-top:6px">Based on your own ${C.name} tests this term. Practice in Margin uses the same formats.</p></section>` : ''}
    <section class="rs"><h2 class="rs-h"><span class="rs-n">Study in this order</span></h2><p class="lsub">Weakest first. Each topic has the idea, the key facts, one worked example and the traps that cost marks.</p></section>
@@ -50106,12 +50447,7 @@ function rollItem(rar) {
     r -= pr[k];
   }
   const tr = Math.random();
-  const pool =
-    tr < 0.65
-      ? CARDS.map(x => ({ ...x, kind: 'card' }))
-      : tr < 0.87
-        ? INKS.map(x => ({ ...x, kind: 'ink' }))
-        : APPEAR.map(x => ({ ...x, kind: 'appear' }));
+  const pool = tr < 0.75 ? CARDS.map(x => ({ ...x, kind: 'card' })) : INKS.map(x => ({ ...x, kind: 'ink' }));
   let c = pool.filter(x => x.r === ir);
   if (!c.length) c = pool.filter(x => x.r !== 'C') || pool;
   if (!c.length) c = pool;
@@ -50163,8 +50499,15 @@ function openPending() {
 }
 function levelUp(lv, from, rewards) {
   const evolved = stageOf(lv) > stageOf(from);
+  const theme = rewards.filter(r => r.t === 'theme').map(r => APPEAR.find(a => a.id === r.id)).pop();
   sfx('done');
-  sparkle(60);
+  sparkle(theme ? 90 : 60);
+  if (theme) {
+    modal(`<div class="levelup"><div class="t-label">Level ${lv} reward</div><div style="display:flex;justify-content:center;margin:20px 0 14px"><span style="width:132px;height:92px;border-radius:14px;background:${theme.bg};box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font-family:var(--math);font-size:34px;color:${theme.fg}">Aa</span></div><h2 class="t-title" style="margin:0">${theme.n}</h2><p class="muted" style="margin:6px 0 0">New theme unlocked</p>
+   <div class="group" style="text-align:left;margin-top:16px">${rewards.filter(r => r.t !== 'theme').map(r => `<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">${r.txt}</span></span>${ic('check', 16, 2)}</div>`).join('')}<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">5 gems level bonus</span></span>${ic('check', 16, 2)}</div></div>
+   <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="appear" data-id="${theme.id}">Use ${theme.n}</button><button class="btn btn-ghost btn-block" data-act="close">Keep current look</button></div></div>`);
+    return;
+  }
   modal(`<div class="levelup"><div class="t-label">Level up</div><div class="lv num" style="margin:8px 0 4px">${lv}</div>${evolved ? `<div style="display:flex;justify-content:center;margin:12px 0">${emblem(128, null, { draw: true })}</div><p style="margin:0 0 8px;font-weight:500">Your emblem reached its ${STAGES[stageOf(lv)][1].toLowerCase()}.</p>` : ''}
    <div class="group" style="text-align:left;margin-top:16px">${rewards.map(r => `<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">${r.txt}</span></span>${ic('check', 16, 2)}</div>`).join('')}<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">5 gems level bonus</span></span>${ic('check', 16, 2)}</div></div>
    <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="close">Continue</button></div></div>`);
@@ -50769,6 +51112,7 @@ function exAdd() {
   save();
   toast(`Added ${EXF.title.trim()}`, 'check');
   EXF = null;
+  if (VIEW.main) go(VIEW.name);
   exams();
 }
 
@@ -50944,8 +51288,8 @@ function settings(confirmReset) {
   modal(`<div class="box-h"><h2 class="t-title">Settings</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
    <div class="field"><div><div class="lbl">Your name</div></div><input class="textin" id="nm" style="max-width:180px" value="${esc(S.name)}" aria-label="Your name"></div>
    <div class="field"><div><div class="lbl">Daily goal</div><div class="help">XP you aim for each day</div></div><div class="seg">${goals.map(g => `<button data-act="goal" data-id="${g}" aria-pressed="${S.goal === g}" class="num">${g}</button>`).join('')}</div></div>
-   <div class="field"><div><div class="lbl">Theme</div><div class="help">More in Library, Themes</div></div><div class="seg">${APPEAR.filter(
-     a => owns(a.id)
+   <div class="field"><div><div class="lbl">Theme</div><div class="help">Level up to unlock more</div></div><div class="seg">${APPEAR.filter(
+     a => ownsTheme(a.id)
    )
      .map(
        a =>
@@ -50957,6 +51301,7 @@ function settings(confirmReset) {
    <div class="field"><div><div class="lbl">Sound</div></div><button class="switch" role="switch" aria-checked="${!S.muted}" data-act="tset" data-id="muted" aria-label="Sound"></button></div>
    <div class="field kbdrow"><div><div class="lbl">Keyboard</div><div class="help"><span class="kbd">1</span>–<span class="kbd">4</span> answer · <span class="kbd">↵</span> continue · <span class="kbd">H</span> hint · <span class="kbd">F</span> focus · <span class="kbd">Esc</span> close</div></div></div>
    <div class="field"><div><div class="lbl">AI tutor</div><div class="help">${IN_CLAUDE ? 'Works in Claude without a key' : aiCfg() ? `Connected · ${PROV[aiCfg().prov].s} (${esc(aiCfg().model)})` : 'Add an API key from any provider'}</div></div><button class="btn btn-secondary btn-sm" data-act="aisettings">${!IN_CLAUDE && aiCfg() ? 'Change' : 'Set up'}</button></div>
+   <div class="field"><div><div class="lbl">University</div><div class="help">${S.uni ? `LEARN calendar imported ${esc(S.uni.last || '')}` : 'Import courses and dates from Waterloo LEARN'}</div></div><button class="btn btn-secondary btn-sm" data-uni="open">${S.uni ? 'Manage' : 'Connect'}</button></div>
    <div class="field"><div><div class="lbl">Upcoming tests</div><div class="help">${
      upcoming().length
        ? upcoming()
@@ -51237,11 +51582,16 @@ document.addEventListener('click', e => {
       toast(`${INKS.find(x => x.id === id).n} ink in use`);
       break;
     case 'appear':
+      if (!ownsTheme(id)) break;
       S.appearance = id;
+      LIBTAB = 'appear';
       applyAppearance();
       save();
-      if (b.dataset.stay) settings();
-      else go('library');
+  if (b.dataset.stay) settings();
+  else {
+    closeModal();
+    go('library');
+  }
       break;
     case 'buy': {
       const P = { chestR: 30, freeze: 20, fifty: 5, shield: 8, skip: 4 }[id];
@@ -51863,9 +52213,10 @@ document.addEventListener('click', e => {
       exAdd();
       break;
     case 'exdel':
-      S.exams = (S.exams || []).filter(e => e.id !== id);
-      save();
-      exams();
+  S.exams = (S.exams || []).filter(e => e.id !== id);
+  save();
+  if (VIEW.main) go(VIEW.name);
+  exams();
       break;
     case 'xshare':
       navigator
@@ -52056,19 +52407,19 @@ function valley() {
     </defs>
     <path fill="url(#sky)" d="M0 0H660V250H0Z"/>
     <g class="night-stars" fill="white">${Array.from({length:68},(_,i)=>`<circle cx="${250+i*137%410}" cy="${i*59%111}" r="${.35+i%4*.25}"/>`).join("")}</g>
-    <circle fill="#fff4d4" cx="500" cy="87" r="35"/>
+    <circle class="v-sun" fill="#fff4d4" cx="500" cy="87" r="35"/>
     <path fill="#fff" opacity=".38" d="M336 64l106-2-27 3zm153 28 136-3-41 4H462zm3-12-81 3h-91l52-4zM610 32l50-3v4h-80z"/>
-    ${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}
-    ${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}
-    ${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}
-    <path fill="#cdc5ee" d="M0 171H660V250H0Z"/>
-    <path fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
-    ${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}
-    ${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}
-    ${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}
-    ${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}
-    ${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}
-    <path fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
+    <g class="v-r1">${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}</g>
+    <g class="v-r2">${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}</g>
+    <g class="v-r3">${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}</g>
+    <path class="v-water" fill="#cdc5ee" d="M0 171H660V250H0Z"/>
+    <path class="v-glint" fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
+    <g class="v-r4">${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}</g>
+    <g class="v-r5">${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}</g>
+    <g class="v-r6">${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}</g>
+    <g class="v-r7">${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}</g>
+    <g class="v-pines">${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}</g>
+    <path class="v-birds" fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
     <path filter="url(#paper)" opacity=".15" d="M0 0H660V250H0Z"/>
     <path fill="url(#haze)" d="M0 0H660V250H0Z"/>
   </svg>`;
@@ -52131,7 +52482,7 @@ go = function(name) {
   },10000);
 };
 function barTitle(label) {
-  const dark=['graphite','midnight'].includes(S.appearance);
+  const dark=DARK_THEMES.includes(S.appearance);
   return `<div class="ui-header">
     <button class="ui-collapse" data-ui="collapse" aria-label="Toggle sidebar">${glyph('panel')}</button>
     <button class="ui-logo" data-act="nav" data-id="today">${logo}Margin</button>
@@ -52143,16 +52494,19 @@ function barTitle(label) {
 }
 function feature(m,item) {
   const time=m?.deadline, expired=time&&time<=Date.now(), marking=m?.wstage && m.wstage!=='write';
-  const status = marking?'Marking':expired?'Time up':m?'In progress':item?'Up next':'All clear';
+  // A student with no history has nothing completed, so don't tell them the plan is done.
+  const fresh=!m && !item && !(S.xp>0) && !Object.keys(S.srs||{}).length && Object.values(S.hist||{}).every(d=>!(d&&d.q>0));
+  const status = marking?'Marking':expired?'Time up':m?'In progress':item?'Up next':fresh?'Getting started':'All clear';
   const course=m?.sp.cid || (item && REG[item.k].course.id);
-  const title=m?m.sp.title:item?REG[item.k].name:'Plan complete';
+  const title=m?m.sp.title:item?REG[item.k].name:fresh?'Start your first topic':'Plan complete';
   const body=m?`${(m.log||[]).length} of ${m.base} answered <span>·</span> ${marking?'Written section':expired?'Time is up':time?`<span id="ui-time" data-end="${time}">${Math.ceil((time-Date.now())/60000)} min left</span>`:'Untimed'}`:
-    item?`${KIND_LBL[item.kind]} · ${item.min} min`:'Explore courses or come back tomorrow.';
+    item?`${KIND_LBL[item.kind]} · ${item.min} min`:fresh?'Import your LEARN dates so Margin can plan around them, or pick a topic.':'Explore courses or come back tomorrow.';
   const run=m?'data-act="mockresume"':item?planAction(item):'data-act="nav" data-id="courses"';
   return `<section class="ui-feature">${valley()}<div class="ui-copy">
      <div class="ui-kicker"><i></i>${status}${course?' &nbsp; · &nbsp; '+esc(CREG[course].name):''}</div>
      <h2>${esc(title)}</h2><p>${body}</p>
-     <button class="ui-primary" ${run}>${m?marking?'Continue marking':expired?'Open exam':'Resume exam':item?'Start studying':'View courses'} ${glyph('arrow')}</button>
+     <div class="ui-ctas"><button class="ui-primary" ${run}>${m?marking?'Continue marking':expired?'Open exam':'Resume exam':item?'Start studying':fresh?'Pick a topic':'View courses'} ${glyph('arrow')}</button>
+     ${fresh&&!(S.uni)?'<button class="ui-secondary" data-uni="open">Connect university</button>':''}</div>
     </div>${m?action('options','Exam options','dots'):''}</section>`;
 }
 const planAction = i=>`data-act="plango" data-id="${i.k}" data-t="${i.kind}"`;
@@ -52177,6 +52531,44 @@ function activity() {
   return `<section class="ui-card ui-activity"><div class="ui-head"><h2>Study activity</h2><button data-act="nav" data-id="stats" aria-label="View statistics">${ic('chev',18)}</button></div>
     <div class="ui-time">${Math.floor(sum/60)}h ${sum%60}m <span>Last 7 days</span></div>
     <div class="ui-chart">${values.map(([d,v],i)=>`<div title="${v} minutes"><span class="sr">${d.toLocaleDateString('en',{weekday:'long'})}, ${v} minutes</span><i style="height:${Math.max(2,Math.round(87*v/peak))}px"></i><span aria-hidden="true">${d.toLocaleDateString('en',{weekday:'short'})}</span></div>`).join('')}</div></section>`;
+}
+function notebookCard() {
+  const n=(S.mistakes||[]).length;
+  if(!n) return '';
+  const counts={};
+  for(const m of S.mistakes) counts[m.nk]=(counts[m.nk]||0)+1;
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  return `<section class="ui-card"><div class="ui-head"><h2>Mistake notebook</h2><button data-uni="notebook" aria-label="Open mistake notebook">${ic('chev',18)}</button></div>
+   <p class="ui-sub">${n} saved mistake${n===1?'':'s'}${top&&REG[top[0]]?`. Most often: ${esc(REG[top[0]].name)} (${top[1]})`:''}.</p>
+   <button class="ui-more" data-uni="notebook">Open notebook ${glyph('arrow',16)}</button></section>`;
+}
+function countdownCard() {
+  if(typeof examCountdown!=='function') return '';
+  const e=upcoming().find(x=>daysUntil(x.date)<=60);
+  const P=e&&examCountdown(e);
+  if(!P||!P.total) return '';
+  const now=P.days[0], pips=P.days.slice(0,14);
+  const dropped=P.days.length>pips.length;
+  if(dropped) pips[pips.length-1]=P.days[P.days.length-1];
+  const startAttrs=now.kind==='learn'||now.kind==='mixed'
+    ? `data-act="start" data-type="node" data-id="${esc(now.keys[0])}"`
+    : `data-act="start" data-type="exam" data-id="${esc(e.id)}"`;
+  const headline=P.dl===0?'Exam today':P.dl===1?'1 day left':`${P.dl} days left`;
+  const missed=typeof missedStudyDays==='function'&&!studiedOn(dayStr())?missedStudyDays(e):[];
+  const canNotify='Notification' in window&&Notification.permission==='default';
+  const alert=missed.length?`<div class="cd-missed" role="status"><span><b>You missed ${esc(missedLabel(missed))}</b><small>Its topics are now spread over the ${P.dl} day${P.dl===1?'':'s'} left. A session today catches you up.</small></span>
+     <span class="cd-missed-acts"><button class="cd-go" ${startAttrs}>Catch up ${ic('chev',16)}</button><button class="cd-dismiss" data-ui="cdack" data-id="${esc(e.id)}">Dismiss</button></span></div>`:'';
+  return `<section class="ui-card ui-countdown" ${tint(e.course)}><div class="ui-head"><h2>Exam countdown</h2><button data-act="guide" data-id="${esc(e.id)}" aria-label="Open the full countdown plan">${ic('chev',18)}</button></div>
+   <div class="cd-top"><span class="cd-big">${headline}</span><small>${courseDot(e.course)}${esc(e.title)}</small></div>${alert}
+   <div class="cd-ready"><div class="cd-bar" role="progressbar" aria-label="Topics ready" aria-valuemin="0" aria-valuemax="${P.total}" aria-valuenow="${P.ready}"><i style="width:${Math.round(P.ready*100/P.total)}%"></i></div><small>${P.ready} of ${P.total} topics ready</small></div>
+   <ol class="cd-pips" aria-label="Days until the exam">${pips.map((d,i)=>{
+     const dt=dayOffset(d.off);
+     return `${dropped&&i===pips.length-1?'<li class="cd-gap" aria-hidden="true">…</li>':''}<li class="cd-pip cd-${d.kind}${d.off===0?' cd-now':''}" title="${dt.toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})}: ${COUNTDOWN_LBL[d.kind]}"><i></i><span>${dt.toLocaleDateString('en',{weekday:'narrow'})}</span></li>`;
+   }).join('')}</ol>
+   <div class="cd-today"><span><b>Today: ${COUNTDOWN_LBL[now.kind]}</b>${now.keys.length?`<small>${now.keys.map(k=>esc(REG[k].name)).join(', ')}</small>`:''}</span>
+   <button class="cd-go" ${startAttrs}>Start ${ic('chev',16)}</button></div>
+   ${canNotify?'<button class="cd-notify" data-ui="cdnotify">Remind me if I miss a study day</button>':''}
+   <button class="ui-more" data-act="guide" data-id="${esc(e.id)}">Full countdown plan ${glyph('arrow',16)}</button></section>`;
 }
 function datesPanel() {
   return `<section class="ui-card ui-exams"><div class="ui-head"><h2>Upcoming exams</h2>
@@ -52207,9 +52599,9 @@ viewToday = function() {
   return `<div class="ui-wrap">${barTitle('Today')}<div class="ui-inner">
     <div class="ui-intro"><div><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
     <h1>${greet()}${S.name?', <em>'+esc(S.name)+'</em>':''}</h1></div>
-    <button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button></div>
-    ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}</div>
-     <aside class="ui-column">${activity()}${datesPanel()}</aside></div></div></div>`;
+    ${liveStreak()>0?`<button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button>`:''}</div>
+    ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}${notebookCard()}</div>
+     <aside class="ui-column">${countdownCard()}${activity()}${datesPanel()}${typeof uniCardHtml==='function'?uniCardHtml():''}</aside></div></div></div>`;
 };
 viewCourses = function() {
   if(detail) return '<button class="ui-back" data-ui="overview">'+ic('back')+' All courses</button>'+original.viewCourses();
@@ -52254,7 +52646,7 @@ document.addEventListener('click',e=>{
   switch(ui){
     case 'collapse':document.body.classList.toggle('ui-hidden');break;
     case 'theme':
-      S.appearance=['graphite','midnight'].includes(S.appearance)?'paper':'graphite';
+      S.appearance=DARK_THEMES.includes(S.appearance)?'paper':'night';
       overviewRequested=VIEW.name==='courses'&&!detail;save();go(VIEW.name);$('[data-ui=theme]').focus({preventScroll:true});break;
     case 'search':uiSearch();break;
     case 'hit':closeModal(true);S.course=REG[id].course.id;detail=true;go('courses');openNode(id);break;
@@ -52264,10 +52656,251 @@ document.addEventListener('click',e=>{
     case 'options':uiModal('Saved exam',mockResumeHtml());break;
     case 'overview':overviewRequested=true;go('courses');break;
     case 'extended':extended=!extended;go('today');break;
+    case 'cdack':{
+      const ex=(S.exams||[]).find(x=>x.id===id);
+      if(ex){countdownTrack(ex).ack=dayStr(dayOffset(-1));save();}
+      go('today');break;
+    }
+    case 'cdnotify':cdEnableReminders();break;
   }
 },true);
 
 })();
+
+// ================= UNIVERSITY CONNECTION =================
+// Plan section 02. A direct LEARN (Brightspace) connector needs the university to approve an API
+// client, so until then Margin imports what students can export themselves: the LEARN calendar
+// (.ics) for courses and assessment dates, and course files through the document library.
+// Read-only by design: no university password is ever asked for or stored.
+const UNI_SRC = 'learn-ics';
+const UNI_INST = [
+  { id: 'uwaterloo', name: 'University of Waterloo', lms: 'LEARN (Brightspace)', status: 'export' }
+];
+const UNI_COVER = [
+  ['Course structure', 'Syllabus or course outline', d => /syllab|outline/i.test(d.name || '')],
+  ['Teaching materials', 'Lecture notes, slides or textbook', d => /Lecture|Slides|Textbook|Handwritten/.test(d.type || '')],
+  ['Practice materials', 'Assignments, problem sets or past exams', d => /Assignment|Past exam/.test(d.type || '')]
+];
+let UNI_PENDING = null;
+
+const uniState = () => (S.uni && typeof S.uni === 'object' ? S.uni : null);
+const uniNorm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const uniCourseFor = code => myCourses().find(c => uniNorm(c.name) === uniNorm(code)) || COURSES.find(c => uniNorm(c.name) === uniNorm(code));
+
+function uniParseIcs(text) {
+  const lines = String(text).replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+  const events = [];
+  let ev = null;
+  for (const line of lines) {
+    if (line === 'BEGIN:VEVENT') ev = {};
+    else if (line === 'END:VEVENT') {
+      if (ev && ev.summary && ev.date) events.push(ev);
+      ev = null;
+    } else if (ev) {
+      const i = line.indexOf(':');
+      if (i < 0) continue;
+      const key = line.slice(0, i).split(';')[0].toUpperCase();
+      const val = line.slice(i + 1).replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+      if (key === 'SUMMARY') ev.summary = val.slice(0, 160);
+      else if (key === 'DESCRIPTION') ev.desc = val.slice(0, 400);
+      else if (key === 'LOCATION') ev.loc = val.slice(0, 160);
+      else if (key === 'UID') ev.uid = val.slice(0, 200);
+      else if (key === 'URL') ev.url = /^https:\/\//i.test(val) ? val.slice(0, 400) : '';
+      else if (key === 'DTSTART' || (key === 'DTEND' && !ev.date)) {
+        const m = val.match(/^(\d{4})(\d{2})(\d{2})/);
+        if (m) ev.date = `${m[1]}-${m[2]}-${m[3]}`;
+      }
+    }
+  }
+  return events;
+}
+
+function uniAnalyse(events, fileName) {
+  const codeRe = /\b([A-Z]{2,5})\s*-?\s*(\d{3}[A-Z]?)\b/;
+  const found = {};
+  const items = [];
+  for (const e of events) {
+    const m = `${e.summary} ${e.loc || ''} ${e.desc || ''}`.match(codeRe);
+    if (!m) continue;
+    const code = `${m[1]} ${m[2]}`;
+    const C = uniCourseFor(code);
+    found[code] = found[code] || { code, cid: C ? C.id : null, n: 0 };
+    found[code].n++;
+    if (!/quiz|midterm|exam|final|test|assignment|due/i.test(e.summary)) continue;
+    items.push({ ...e, code, cid: C ? C.id : null, kind: /assign/i.test(e.summary) ? 'assignment' : 'test' });
+  }
+  return { file: fileName, events: events.length, courses: Object.values(found), items, pick: {} };
+}
+
+function uniModal() {
+  const u = uniState();
+  if (UNI_PENDING) return uniReview();
+  const inst = UNI_INST[0];
+  const mine = u ? (S.exams || []).filter(e => e.src === UNI_SRC) : [];
+  modal(`<div class="box-h"><span class="mark">${ic('book', 18)}</span><div><div class="t-label">${inst.name}</div><h2 class="t-title">University connection</h2></div><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
+   <div class="uni-status ${u ? 'on' : ''}"><b>${u ? 'Connected by calendar export' : 'Not connected'}</b><span>${u ? `Last import ${esc(u.last || '')} from ${esc(u.file || 'LEARN calendar')}. ${u.courses.length} course${u.courses.length === 1 ? '' : 's'}, ${mine.length} assessment date${mine.length === 1 ? '' : 's'}.` : `Import your ${inst.lms} calendar to find your courses and published assessment dates.`}</span></div>
+   <h3 class="uni-h">1. Import from LEARN</h3>
+   <ol class="uni-steps"><li>In LEARN, open <b>Calendar</b>, then <b>Subscribe</b> or <b>Export</b>.</li><li>Download the <b>.ics</b> file for all your courses.</li><li>Choose it below. You review everything before it's added.</li></ol>
+   <label class="btn btn-primary btn-block filebtn">${u ? 'Import an updated calendar' : 'Choose LEARN calendar file'}<input type="file" id="uni-ics" accept=".ics,text/calendar"></label>
+   <p class="uni-note" id="uni-msg" role="status" aria-live="polite"></p>
+   <h3 class="uni-h">2. Add course files</h3>
+   <p class="uni-note">Upload slides, notes, outlines and past exams you're allowed to use. Margin shows what's missing for each course, and never claims full coverage without the files.</p>
+   <div id="uni-cover" class="group"><div class="row"><span class="main-t"><span class="s">Checking your files…</span></span></div></div>
+   ${u && u.syncs && u.syncs.length ? `<h3 class="uni-h">Import history</h3><div class="group">${u.syncs.slice(-5).reverse().map(s => `<div class="row"><span class="main-t"><span class="t">${esc(s.at)}</span><span class="s">${s.events} events read, ${s.added} dates added, ${s.skipped} already known${s.unmatched ? `, ${s.unmatched} for courses not in Margin yet` : ''}</span></span></div>`).join('')}</div>` : ''}
+   <p class="uni-note"><b>Direct LEARN sign-in</b> isn't available yet: it needs the University of Waterloo to approve Margin's API access. Margin never asks for or stores your university password.</p>
+   ${u ? `<button class="btn btn-ghost btn-block" data-uni="disconnect" style="color:var(--bad)">Disconnect and delete imported dates</button>` : ''}`);
+  uniCoverage();
+}
+
+async function uniCoverage() {
+  const box = $('#uni-cover');
+  if (!box) return;
+  const docs = await idbAll('docs').catch(() => []);
+  if (!$('#uni-cover')) return;
+  box.innerHTML = myCourses()
+    .map(c => {
+      const ds = docs.filter(d => d.course === c.id);
+      const dates = (S.exams || []).filter(e => e.course === c.id).length;
+      const have = UNI_COVER.filter(([, , f]) => ds.some(f));
+      const miss = UNI_COVER.filter(x => !have.includes(x));
+      const label = miss.length ? `Missing: ${miss.map(x => x[1].toLowerCase()).join('; ')}` : 'Teaching, practice and structure files present';
+      return `<div class="row"><i class="ui-dot" style="--tone:var(--tone-${c.id},var(--c-${c.id},var(--muted)))"></i><span class="main-t"><span class="t">${esc(c.name)}</span><span class="s">${ds.length} file${ds.length === 1 ? '' : 's'}, ${dates} date${dates === 1 ? '' : 's'}. ${esc(label)}</span></span><span class="end"><button class="btn btn-secondary btn-sm" data-uni="upload" data-id="${c.id}">Upload</button></span></div>`;
+    })
+    .join('');
+}
+
+function uniReview() {
+  const P = UNI_PENDING;
+  const known = new Set((S.exams || []).filter(e => e.uid).map(e => e.uid));
+  const usable = P.items.filter(i => i.cid && daysUntil(i.date) >= 0);
+  modal(`<div class="box-h"><div><div class="t-label">${esc(P.file)}</div><h2 class="t-title">Review what was found</h2></div><button class="icon-btn close" data-uni="cancel" aria-label="Cancel import">${ic('x')}</button></div>
+   <p class="uni-note">${P.events} calendar events read. Nothing is added until you confirm.</p>
+   <h3 class="uni-h">Courses</h3><div class="group">${P.courses.length ? P.courses.map(c => `<div class="row"><span class="main-t"><span class="t">${esc(c.code)}</span><span class="s">${c.n} event${c.n === 1 ? '' : 's'}. ${c.cid ? 'Matches a Margin course' : 'Not in Margin yet: dates are kept out'}</span></span>${c.cid ? `<span class="end">${ic('check', 16)}</span>` : ''}</div>`).join('') : '<div class="row"><span class="main-t"><span class="s">No course codes found. Check that you exported the calendar for all courses.</span></span></div>'}</div>
+   <h3 class="uni-h">Upcoming assessments</h3>
+   ${usable.length ? `<div class="group">${usable.map((i, n) => `<label class="row uni-pick"><input type="checkbox" data-uni="pick" data-id="${n}" ${known.has(i.uid) ? 'disabled' : 'checked'}><span class="main-t"><span class="t">${esc(i.summary)}</span><span class="s">${esc(CREG[i.cid].name)}, ${exDate(i.date)}${known.has(i.uid) ? '. Already imported' : ''}</span></span></label>`).join('')}</div><p class="uni-note">The calendar doesn't say which chapters each one covers, so all chapters are included. Narrow them under Upcoming tests.</p>` : '<p class="uni-note">No upcoming quizzes, exams or assignments with a matching course.</p>'}
+   <div class="stack"><button class="btn btn-primary btn-block" data-uni="confirm">Confirm import</button><button class="btn btn-ghost btn-block" data-uni="cancel">Cancel</button></div>`);
+  P.usable = usable;
+}
+
+function uniConfirm() {
+  const P = UNI_PENDING;
+  if (!P) return;
+  const known = new Set((S.exams || []).filter(e => e.uid).map(e => e.uid));
+  const boxes = [...document.querySelectorAll('[data-uni=pick]')];
+  let added = 0,
+    skipped = 0;
+  P.usable.forEach((i, n) => {
+    const uid = i.uid || `${i.code}|${i.summary}|${i.date}`;
+    if (known.has(uid)) return skipped++;
+    if (boxes[n] && !boxes[n].checked) return;
+    S.exams = (S.exams || []).concat({
+      id: 'u' + Date.now().toString(36) + n,
+      course: i.cid,
+      title: i.summary,
+      date: i.date,
+      worlds: CREG[i.cid].worlds.map(w => w.key),
+      kind: i.kind,
+      src: UNI_SRC,
+      uid,
+      url: i.url || ''
+    });
+    known.add(uid);
+    added++;
+  });
+  const prev = uniState() || { inst: 'uwaterloo', syncs: [] };
+  S.uni = {
+    inst: 'uwaterloo',
+    method: 'ics',
+    file: P.file,
+    last: new Date().toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' }),
+    courses: P.courses.filter(c => c.cid).map(c => c.cid),
+    syncs: (prev.syncs || []).concat({ at: new Date().toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }), events: P.events, added, skipped, unmatched: P.courses.filter(c => !c.cid).length }).slice(-20)
+  };
+  UNI_PENDING = null;
+  save();
+  if (VIEW.main) go(VIEW.name);
+  uniModal();
+  const msg = $('#uni-msg');
+  if (msg) msg.textContent = `${added} assessment date${added === 1 ? '' : 's'} added.`;
+}
+
+function uniDisconnect() {
+  S.exams = (S.exams || []).filter(e => e.src !== UNI_SRC);
+  S.uni = null;
+  save();
+  if (VIEW.main) go(VIEW.name);
+  uniModal();
+  const msg = $('#uni-msg');
+  if (msg) msg.textContent = 'Disconnected. Imported dates were deleted; your own files and progress are kept.';
+}
+
+function uniCardHtml() {
+  const u = uniState();
+  return `<section class="ui-card ui-uni"><div class="ui-head"><h2>University</h2><button data-uni="open" aria-label="Open university connection">${ic('chev', 18)}</button></div>
+   <p class="ui-sub">${u ? `LEARN calendar imported ${esc(u.last || '')}. ${u.courses.length} course${u.courses.length === 1 ? '' : 's'} linked.` : 'Import your LEARN calendar to bring in courses and assessment dates.'}</p>
+   <button class="ui-more" data-uni="open">${u ? 'Update or add files' : 'Connect University of Waterloo'}</button></section>`;
+}
+
+// ================= MISTAKE NOTEBOOK =================
+// Plan section 01: "identification of recurring mistakes". Built only from answers the student got wrong.
+function mistakeNotebook() {
+  const by = {};
+  for (const m of S.mistakes || []) {
+    const n = REG[m.nk];
+    if (!n) continue;
+    (by[m.nk] = by[m.nk] || { n, list: [] }).list.push(m);
+  }
+  const groups = Object.values(by).sort((a, b) => b.list.length - a.list.length);
+  const recurring = groups.filter(g => g.list.length >= 2);
+  const trap = k => ((LX[k] || {}).traps || [])[0];
+  modal(`<div class="box-h"><span class="mark">${ic('undo', 18)}</span><div><div class="t-label">${(S.mistakes || []).length} saved from your rounds</div><h2 class="t-title">Mistake notebook</h2></div><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
+   ${groups.length ? `${recurring.length ? `<p class="uni-note"><b>Recurring:</b> ${recurring.map(g => esc(g.n.name)).join(', ')}. These are the topics to fix first.</p>` : '<p class="uni-note">No topic has more than one saved mistake yet.</p>'}
+   <div class="group">${groups.map(g => `<details class="libt"><summary><span class="mark sm">${g.list.length}</span><span><b>${esc(g.n.name)}</b><small>${esc(g.n.course.name)}, ${esc(g.n.world.title)}</small></span></summary>${trap(g.n.key) ? `<p class="libtrap"><b>Common trap:</b> ${trap(g.n.key)}</p>` : ''}<ul class="uni-mlist">${g.list.slice(0, 5).map(m => `<li>${m.prompt}</li>`).join('')}</ul><button class="btn btn-secondary btn-sm" data-act="node" data-id="${g.n.key}">Practise this topic</button></details>`).join('')}</div>
+   <div class="stack"><button class="btn btn-primary btn-block" data-act="fix">Correct past mistakes</button></div>` : '<p class="uni-note">Nothing here yet. Questions you get wrong are saved here, grouped by topic, so you can see what keeps tripping you up.</p>'}`);
+}
+
+document.addEventListener(
+  'click',
+  e => {
+    const b = e.target.closest('[data-uni]');
+    if (!b || b.dataset.uni === 'pick') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const { uni, id } = b.dataset;
+    if (uni === 'open') uniModal();
+    else if (uni === 'notebook') mistakeNotebook();
+    else if (uni === 'confirm') uniConfirm();
+    else if (uni === 'cancel') {
+      UNI_PENDING = null;
+      uniModal();
+    } else if (uni === 'disconnect') uniDisconnect();
+    else if (uni === 'upload') {
+      docPrefs().c = id;
+      closeModal(true);
+      notesModal();
+    }
+  },
+  true
+);
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'uni-ics') return;
+  const f = e.target.files && e.target.files[0];
+  const msg = $('#uni-msg');
+  if (!f) return;
+  if (f.size > 5e6) {
+    if (msg) msg.textContent = 'That file is over 5 MB. Export only your current term.';
+    return;
+  }
+  try {
+    const text = await f.text();
+    if (!/BEGIN:VCALENDAR/.test(text)) throw new Error('not a calendar');
+    UNI_PENDING = uniAnalyse(uniParseIcs(text), f.name.slice(0, 80));
+    uniReview();
+  } catch (err) {
+    if (msg) msg.textContent = "That isn't a calendar (.ics) file. Export it again from LEARN's Calendar.";
+    if (typeof logErr === 'function') logErr('uni-import', err);
+  }
+});
 
 // ================= BOOT =================
 try {

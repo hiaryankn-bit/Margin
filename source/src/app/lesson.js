@@ -229,6 +229,145 @@ const TESTFMT = {
     'Long problems are solved in symbols: free-body diagram, equations, solve, then check units and special cases. Box your answers.'
   ]
 };
+const COUNTDOWN_READY = 70;
+function examCountdown(e) {
+  const dl = daysUntil(e.date);
+  if (dl < 0) return null;
+  const keys = e.worlds
+    .map(w => WREG[w])
+    .filter(Boolean)
+    .flatMap(w => w.nodes.map(n => n.key));
+  const byWeakest = keys.slice().sort((a, b) => mastery(a) - mastery(b));
+  const left = byWeakest.filter(k => mastery(k) < COUNTDOWN_READY);
+  const days = [];
+  if (dl === 0) {
+    days.push({ off: 0, kind: 'exam', keys: byWeakest.slice(0, 3) });
+  } else {
+    const studyDays = dl >= 2 ? dl - 1 : dl;
+    const cut = i => Math.round((i * left.length) / studyDays);
+    for (let i = 0; i < studyDays; i++) {
+      const chunk = left.slice(cut(i), cut(i + 1));
+      days.push(chunk.length ? { off: i, kind: 'learn', keys: chunk } : { off: i, kind: 'mixed', keys: byWeakest.slice(0, 3) });
+    }
+    if (dl >= 2) days.push({ off: dl - 1, kind: 'review', keys: byWeakest.slice(0, 3) });
+    days.push({ off: dl, kind: 'exam', keys: [] });
+  }
+  return { dl, total: keys.length, ready: keys.length - left.length, days };
+}
+const COUNTDOWN_LBL = { learn: 'Learn', mixed: 'Mixed practice', review: 'Final review and simulation', exam: 'Exam day' };
+function countdownDate(off) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + off);
+  return d;
+}
+function countdownPlanHtml(e) {
+  const P = examCountdown(e);
+  if (!P) return '';
+  return `<section class="rs cd-plan"><h2 class="rs-h"><span class="rs-n">Countdown plan</span><span class="gm num">${P.ready}/${P.total} ready</span></h2>
+   <p class="lsub">Topics under ${COUNTDOWN_READY}% mastery are spread across the days you have left, weakest first. The plan updates as you practise.</p>
+   <ol class="cd-days">${P.days
+     .map(d => {
+       const dt = countdownDate(d.off);
+       const when = d.off === 0 ? 'Today' : d.off === 1 ? 'Tomorrow' : dt.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' });
+       return `<li class="cd-day cd-${d.kind}${d.off === 0 ? ' cd-now' : ''}"><span class="cd-when">${when}</span><span class="cd-what"><b>${COUNTDOWN_LBL[d.kind]}</b>${d.keys.length ? `<small>${d.keys.map(k => esc(REG[k].name)).join(', ')}</small>` : ''}</span></li>`;
+     })
+     .join('')}</ol></section>`;
+}
+// A study day counts as done with any answered question or five minutes of study.
+const studiedOn = ds => {
+  const h = S.hist && S.hist[ds];
+  return !!(h && (h.q > 0 || h.ms >= 5 * 60000));
+};
+function countdownTrack(e) {
+  if (!S.cdTrack || typeof S.cdTrack !== 'object') S.cdTrack = {};
+  let t = S.cdTrack[e.id];
+  if (!t || typeof t !== 'object') {
+    t = S.cdTrack[e.id] = { from: dayStr(), ack: '', note: '', nudge: '' };
+    save();
+  }
+  return t;
+}
+// Past days of this exam's countdown with no study, newest first. Looks back at most two weeks.
+function missedStudyDays(e) {
+  if (!e || daysUntil(e.date) < 0) return [];
+  const t = countdownTrack(e);
+  const from = dayNum(t.from || dayStr());
+  const ack = t.ack ? dayNum(t.ack) : -Infinity;
+  const out = [];
+  for (let k = 1; k <= 14; k++) {
+    const ds = dayStr(dayOffset(-k));
+    const n = dayNum(ds);
+    if (n < from) break;
+    if (n <= ack) break;
+    if (!studiedOn(ds)) out.push(ds);
+  }
+  return out;
+}
+function countdownExam() {
+  return typeof upcoming === 'function' ? upcoming().find(x => daysUntil(x.date) <= 60 && daysUntil(x.date) > 0) : null;
+}
+function missedLabel(days) {
+  if (days.length !== 1) return `${days.length} study days`;
+  const [y, m, d] = days[0].split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 12);
+  return dayNum(days[0]) === today() - 1 ? "yesterday's study day" : `${dt.toLocaleDateString('en', { weekday: 'long' })}'s study day`;
+}
+async function cdNotify(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  try {
+    const reg = 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistration());
+    if (reg && reg.showNotification) await reg.showNotification(title, opts);
+    else new Notification(title, opts);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+// No server sends these, so they fire while Margin is open, in a background tab, or when it comes back to the front.
+async function cdReminderCheck() {
+  if (typeof S === 'undefined' || !S) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const e = countdownExam();
+  if (!e) return;
+  const t = countdownTrack(e);
+  const now = dayStr();
+  const missed = missedStudyDays(e);
+  if (missed.length && !studiedOn(now) && t.note !== now) {
+    const sent = await cdNotify('You missed a study day', `You missed ${missedLabel(missed)} for ${e.title}. Today's plan picks up the topics you skipped.`, 'margin-missed');
+    if (sent) {
+      t.note = now;
+      save();
+    }
+  }
+  const [hh, mm] = String(S.remindAt || '19:00').split(':').map(Number);
+  const d = new Date();
+  if (!studiedOn(now) && t.nudge !== now && d.getHours() * 60 + d.getMinutes() >= hh * 60 + mm) {
+    const dl = daysUntil(e.date);
+    const sent = await cdNotify("Today's study day isn't done", `${e.title} is in ${dl} day${dl === 1 ? '' : 's'}. A short session keeps the plan on track.`, 'margin-nudge');
+    if (sent) {
+      t.nudge = now;
+      save();
+    }
+  }
+}
+async function cdEnableReminders() {
+  if (!('Notification' in window)) return toast('This browser can’t show notifications');
+  const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+  if (p === 'granted') {
+    toast('Reminders on', 'check');
+    cdReminderCheck();
+  } else toast('Notifications are blocked in your browser settings');
+  go('today');
+}
+window.addEventListener('load', () => {
+  setTimeout(cdReminderCheck, 3000);
+  setInterval(cdReminderCheck, 60e3);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) cdReminderCheck();
+  });
+});
 function examGuide(id) {
   const e = (S.exams || []).find(x => x.id === id);
   if (!e) return go('today');
@@ -246,6 +385,7 @@ function examGuide(id) {
      return `<p class="lsub rdy">Based on ${R.tried} of ${R.ks.length} topics practised, predicted recall on the day${R.mock ? `, and your last simulation (${R.mock.score}/${R.mock.n})` : ''}. ${confLbl[R.conf] || ''}. It's an estimate, not a prediction of your mark.</p>`;
    })()}
    <div class="cta" style="margin:16px 0 8px"><button class="btn btn-primary btn-lg" data-act="start" data-type="exam" data-id="${e.id}"><span class="cta-t"><span>Start test prep</span><small>10 questions from these chapters, weakest topics first</small></span>${ic('chev')}</button></div>
+   ${countdownPlanHtml(e)}
    <section class="rs"><h2 class="rs-h"><span class="rs-n">What's on it</span></h2><ul class="gl">${ws.map(w => `<li>${esc(w.chap ? w.chap + '. ' : '')}${esc(w.title)}: ${w.nodes.map(n => esc(n.name)).join(', ')}</li>`).join('')}</ul></section>
    ${TESTFMT[C.id] ? `<section class="rs"><h2 class="rs-h"><span class="rs-n">What the questions look like</span></h2><ul class="gl">${TESTFMT[C.id].map(t => `<li>${t}</li>`).join('')}</ul><p class="lsub" style="margin-top:6px">Based on your own ${C.name} tests this term. Practice in Margin uses the same formats.</p></section>` : ''}
    <section class="rs"><h2 class="rs-h"><span class="rs-n">Study in this order</span></h2><p class="lsub">Weakest first. Each topic has the idea, the key facts, one worked example and the traps that cost marks.</p></section>

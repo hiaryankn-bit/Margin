@@ -1,0 +1,78 @@
+
+/* ===== Night Shift: default theme =====
+   Deep slate, course hues as the colour system, one amber card for the next action.
+   Tokens cover both the shell (shell4.html) and the study views (reading-room.css). */
+:root[data-theme="night"]{
+ --bg:#0E131D;--surface:#161D2B;--surface-2:#1C2433;--surface-3:#242D3E;--line:#263043;--line-2:#34405A;
+ --ink:#EEF1F6;--ink-2:#C3CAD6;--muted:#97A1B2;--faint:#6B768A;
+ --primary:#EEF1F6;--on-primary:#0E131D;
+ --amber:#FFB547;--on-amber:#1A1206;
+ --gold:#FFB547;--gold-soft:#2E2414;--gold-line:#6E5424;
+ --good:#4FD1A5;--good-soft:#122B25;--bad:#FF7A6B;--bad-soft:#331C1C;
+ --c-m135:#7AA2FF;--c-m137:#4FD1A5;--c-chem:#FF7A6B;--c-phys:#FFB547;--c-chlab:#45C9BA;--c-phlab:#B096F2;
+ --tone-m135:#7AA2FF;--tone-m137:#4FD1A5;--tone-chem:#FF7A6B;--tone-phys:#FFB547;--tone-chlab:#45C9BA;--tone-phlab:#B096F2;
+ --rail:#0B1018;--violet:#FFB547;--soft:#2A2416;--mist:#FFB547;--chart:#34405A;
+ --panel-shadow:none;--shadow-pop:0 1px 2px rgba(0,0,0,.35),0 18px 44px rgba(0,0,0,.55);
+ --r:12px;--r-lg:18px;
+ color-scheme:dark}
+
+/* One type family: Geist, bold for display. Serif headings from the reading room are retired here. */
+[data-theme=night] .ui-intro h1,[data-theme=night] .ui-cover strong,[data-theme=night] .ui-head h2,[data-theme=night] .t-title{font-family:var(--font-sans);font-weight:700;letter-spacing:-.035em;line-height:1.12}
+[data-theme=night] .ui-intro h1{font-size:clamp(30px,3.2vw,44px)}
+[data-theme=night] .ui-intro h1 em{font-style:normal;color:var(--ink)}
+[data-theme=night] .t-title{font-size:clamp(28px,2.6vw,36px)}
+[data-theme=night] .t-sub{font-size:var(--fs-sm);line-height:1.55;margin-top:8px;max-width:60ch}
+[data-theme=night] .ui-head h2{font-size:18px;letter-spacing:-.02em}
+
+/* Navigation: neutral selection, amber stays reserved for the next action */
+[data-theme=night] #side{border-right:1px solid var(--line)}
+[data-theme=night] #side .nav[aria-current=page],[data-theme=night] #side .nav[aria-current=page] svg{color:var(--ink);background:var(--surface-2)}
+[data-theme=night] .ui-header{background:var(--bg)}
+[data-theme=night] .ui-user b{background:var(--surface-3);color:var(--ink)}
+[data-theme=night] .tabbar .tab[aria-current=page]{color:var(--ink)}
+
+/* Next-action card: amber sunset */
+[data-theme=night] .ui-feature{background:var(--amber);color:var(--on-amber);border-radius:22px}
+[data-theme=night] .ui-feature h2{color:var(--on-amber);font-weight:700;letter-spacing:-.035em}
+[data-theme=night] .ui-feature p{color:#4A3412}
+[data-theme=night] .ui-kicker{color:#5C3F12}
+[data-theme=night] .ui-feature>.ui-icon{color:var(--on-amber);background:#ffffff55}
+[data-theme=night] .ui-primary{background:var(--on-amber);color:var(--amber);border-radius:12px;box-shadow:none;font-weight:600}
+[data-theme=night] .ui-primary:hover{background:#2E2110}
+[data-theme=night] .night-stars{display:none}
+[data-theme=night] .valley{filter:none}
+[data-theme=night] #sky stop:first-child{stop-color:#FFD48C}
+[data-theme=night] #sky stop:nth-child(2){stop-color:#FFC56A}
+[data-theme=night] #sky stop:last-child{stop-color:#F59E4B}
+[data-theme=night] .v-sun{fill:#FFF1D0}
+[data-theme=night] .v-r1 path{fill:#F2A65A}
+[data-theme=night] .v-r2 path{fill:#D98A4E}
+[data-theme=night] .v-r3 path{fill:#B26E48}
+[data-theme=night] .v-water{fill:#F7C27A}
+[data-theme=night] .v-glint{fill:#FFF1D0}
+[data-theme=night] .v-r4 path{fill:#6E5249}
+[data-theme=night] .v-r5 path{fill:#45394A}
+[data-theme=night] .v-r6 path{fill:#2B2A3A}
+[data-theme=night] .v-r7 path,[data-theme=night] .v-pines path{fill:#161A26}
+[data-theme=night] .v-birds{stroke:#5C3F12}
+
+/* Cards come back as solid slate panels */
+[data-theme=night] .ui-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px 6px}
+[data-theme=night] .ui-exams{border-top:1px solid var(--line)}
+[data-theme=night] .ui-plan .ui-track{background:var(--surface-3)}
+[data-theme=night] .ui-course{background:var(--surface);border-color:var(--line);border-radius:var(--r-lg)}
+[data-theme=night] .ui-cover{background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
+[data-theme=night] .ui-streak{border-color:var(--line)}
+[data-theme=night] .ui-chart div:last-child i{background:var(--amber)}
+[data-theme=night] .ui-task:hover strong,[data-theme=night] .ui-exam:hover strong{color:var(--ink)}
+[data-theme=night] .ui-wrap :focus-visible,[data-theme=night] #side :focus-visible{outline-color:var(--amber)}
+
+/* Shell surfaces */
+[data-theme=night] .modal{background:rgba(4,7,12,.62)}
+[data-theme=night] .seg{background:var(--surface-2)}
+
+@media(max-width:740px){
+ [data-theme=night] .ui-feature{border-radius:18px}
+ [data-theme=night] .ui-card{padding:16px 16px 4px;border-radius:16px}
+ [data-theme=night] .ui-intro h1{font-size:clamp(26px,7.4vw,34px)}
+}

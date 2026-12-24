@@ -262,3 +262,31 @@
 .uni-pick{cursor:pointer;gap:12px}
 .uni-pick input{width:18px;height:18px;accent-color:var(--gold);flex:none}
 .uni-mlist{margin:8px 0 12px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.ui-countdown{display:flex;flex-direction:column;gap:14px}
+.cd-top{display:flex;flex-direction:column;gap:4px}
+.cd-big{font-size:28px;font-weight:600;letter-spacing:-1.25px;line-height:1.1}
+.cd-top small,.cd-ready small,.cd-today small{font-size:13px;color:var(--muted);line-height:1.5}
+.cd-top small .ui-dot{margin-right:6px}
+.cd-ready{display:flex;flex-direction:column;gap:6px}
+.cd-bar{height:6px;border-radius:99px;background:var(--rail);overflow:hidden}
+.cd-bar i{display:block;height:100%;background:var(--tone,var(--violet));border-radius:inherit}
+.cd-pips{display:flex;align-items:flex-end;gap:5px;list-style:none;margin:0;padding:0}
+.cd-pip{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.cd-pip i{display:block;width:100%;height:8px;border-radius:3px;background:var(--rail)}
+.cd-pip.cd-learn i{background:color-mix(in srgb,var(--tone,var(--violet)) 45%,var(--rail))}
+.cd-pip.cd-review i{background:var(--tone,var(--violet));height:14px}
+.cd-pip.cd-exam i{background:var(--ink);height:20px}
+.cd-pip.cd-now{color:var(--ink);font-weight:600}
+.cd-pip.cd-now i{outline:2px solid var(--violet);outline-offset:2px}
+.cd-gap{font-size:12px;color:var(--muted);padding-bottom:14px}
+.cd-today{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2,var(--rail));border:1px solid var(--line)}
+.cd-today>span{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px}
+.cd-go{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:99px;background:var(--violet);color:var(--bg)}
+.cd-go:hover{opacity:.9}
+.cd-days{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
+.cd-day{display:flex;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.cd-when{flex:none;width:112px;color:var(--muted)}
+.cd-what{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cd-what small{color:var(--muted);font-size:13px}
+.cd-day.cd-now .cd-when{color:var(--violet);font-weight:600}
+.cd-day.cd-exam b{color:var(--violet)}

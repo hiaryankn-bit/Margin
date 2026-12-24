@@ -170,6 +170,29 @@ function notebookCard() {
    <p class="ui-sub">${n} saved mistake${n===1?'':'s'}${top&&REG[top[0]]?`. Most often: ${esc(REG[top[0]].name)} (${top[1]})`:''}.</p>
    <button class="ui-more" data-uni="notebook">Open notebook ${glyph('arrow',16)}</button></section>`;
 }
+function countdownCard() {
+  if(typeof examCountdown!=='function') return '';
+  const e=upcoming().find(x=>daysUntil(x.date)<=60);
+  const P=e&&examCountdown(e);
+  if(!P||!P.total) return '';
+  const now=P.days[0], pips=P.days.slice(0,14);
+  const dropped=P.days.length>pips.length;
+  if(dropped) pips[pips.length-1]=P.days[P.days.length-1];
+  const startAttrs=now.kind==='learn'||now.kind==='mixed'
+    ? `data-act="start" data-type="node" data-id="${esc(now.keys[0])}"`
+    : `data-act="start" data-type="exam" data-id="${esc(e.id)}"`;
+  const headline=P.dl===0?'Exam today':P.dl===1?'1 day left':`${P.dl} days left`;
+  return `<section class="ui-card ui-countdown" ${tint(e.course)}><div class="ui-head"><h2>Exam countdown</h2><button data-act="guide" data-id="${esc(e.id)}" aria-label="Open the full countdown plan">${ic('chev',18)}</button></div>
+   <div class="cd-top"><span class="cd-big">${headline}</span><small>${courseDot(e.course)}${esc(e.title)}</small></div>
+   <div class="cd-ready"><div class="cd-bar" role="progressbar" aria-label="Topics ready" aria-valuemin="0" aria-valuemax="${P.total}" aria-valuenow="${P.ready}"><i style="width:${Math.round(P.ready*100/P.total)}%"></i></div><small>${P.ready} of ${P.total} topics ready</small></div>
+   <ol class="cd-pips" aria-label="Days until the exam">${pips.map((d,i)=>{
+     const dt=dayOffset(d.off);
+     return `${dropped&&i===pips.length-1?'<li class="cd-gap" aria-hidden="true">…</li>':''}<li class="cd-pip cd-${d.kind}${d.off===0?' cd-now':''}" title="${dt.toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})}: ${COUNTDOWN_LBL[d.kind]}"><i></i><span>${dt.toLocaleDateString('en',{weekday:'narrow'})}</span></li>`;
+   }).join('')}</ol>
+   <div class="cd-today"><span><b>Today: ${COUNTDOWN_LBL[now.kind]}</b>${now.keys.length?`<small>${now.keys.map(k=>esc(REG[k].name)).join(', ')}</small>`:''}</span>
+   <button class="cd-go" ${startAttrs}>Start ${ic('chev',16)}</button></div>
+   <button class="ui-more" data-act="guide" data-id="${esc(e.id)}">Full countdown plan ${glyph('arrow',16)}</button></section>`;
+}
 function datesPanel() {
   return `<section class="ui-card ui-exams"><div class="ui-head"><h2>Upcoming exams</h2>
    <button data-act="exams" aria-label="Manage exams">${ic('plus',19)}</button></div>
@@ -201,7 +224,7 @@ viewToday = function() {
     <h1>${greet()}${S.name?', <em>'+esc(S.name)+'</em>':''}</h1></div>
     ${liveStreak()>0?`<button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button>`:''}</div>
     ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}${notebookCard()}</div>
-     <aside class="ui-column">${activity()}${datesPanel()}${typeof uniCardHtml==='function'?uniCardHtml():''}</aside></div></div></div>`;
+     <aside class="ui-column">${countdownCard()}${activity()}${datesPanel()}${typeof uniCardHtml==='function'?uniCardHtml():''}</aside></div></div></div>`;
 };
 viewCourses = function() {
   if(detail) return '<button class="ui-back" data-ui="overview">'+ic('back')+' All courses</button>'+original.viewCourses();

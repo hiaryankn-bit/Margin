@@ -229,6 +229,51 @@ const TESTFMT = {
     'Long problems are solved in symbols: free-body diagram, equations, solve, then check units and special cases. Box your answers.'
   ]
 };
+const COUNTDOWN_READY = 70;
+function examCountdown(e) {
+  const dl = daysUntil(e.date);
+  if (dl < 0) return null;
+  const keys = e.worlds
+    .map(w => WREG[w])
+    .filter(Boolean)
+    .flatMap(w => w.nodes.map(n => n.key));
+  const byWeakest = keys.slice().sort((a, b) => mastery(a) - mastery(b));
+  const left = byWeakest.filter(k => mastery(k) < COUNTDOWN_READY);
+  const days = [];
+  if (dl === 0) {
+    days.push({ off: 0, kind: 'exam', keys: byWeakest.slice(0, 3) });
+  } else {
+    const studyDays = dl >= 2 ? dl - 1 : dl;
+    const cut = i => Math.round((i * left.length) / studyDays);
+    for (let i = 0; i < studyDays; i++) {
+      const chunk = left.slice(cut(i), cut(i + 1));
+      days.push(chunk.length ? { off: i, kind: 'learn', keys: chunk } : { off: i, kind: 'mixed', keys: byWeakest.slice(0, 3) });
+    }
+    if (dl >= 2) days.push({ off: dl - 1, kind: 'review', keys: byWeakest.slice(0, 3) });
+    days.push({ off: dl, kind: 'exam', keys: [] });
+  }
+  return { dl, total: keys.length, ready: keys.length - left.length, days };
+}
+const COUNTDOWN_LBL = { learn: 'Learn', mixed: 'Mixed practice', review: 'Final review and simulation', exam: 'Exam day' };
+function countdownDate(off) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + off);
+  return d;
+}
+function countdownPlanHtml(e) {
+  const P = examCountdown(e);
+  if (!P) return '';
+  return `<section class="rs cd-plan"><h2 class="rs-h"><span class="rs-n">Countdown plan</span><span class="gm num">${P.ready}/${P.total} ready</span></h2>
+   <p class="lsub">Topics under ${COUNTDOWN_READY}% mastery are spread across the days you have left, weakest first. The plan updates as you practise.</p>
+   <ol class="cd-days">${P.days
+     .map(d => {
+       const dt = countdownDate(d.off);
+       const when = d.off === 0 ? 'Today' : d.off === 1 ? 'Tomorrow' : dt.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' });
+       return `<li class="cd-day cd-${d.kind}${d.off === 0 ? ' cd-now' : ''}"><span class="cd-when">${when}</span><span class="cd-what"><b>${COUNTDOWN_LBL[d.kind]}</b>${d.keys.length ? `<small>${d.keys.map(k => esc(REG[k].name)).join(', ')}</small>` : ''}</span></li>`;
+     })
+     .join('')}</ol></section>`;
+}
 function examGuide(id) {
   const e = (S.exams || []).find(x => x.id === id);
   if (!e) return go('today');
@@ -246,6 +291,7 @@ function examGuide(id) {
      return `<p class="lsub rdy">Based on ${R.tried} of ${R.ks.length} topics practised, predicted recall on the day${R.mock ? `, and your last simulation (${R.mock.score}/${R.mock.n})` : ''}. ${confLbl[R.conf] || ''}. It's an estimate, not a prediction of your mark.</p>`;
    })()}
    <div class="cta" style="margin:16px 0 8px"><button class="btn btn-primary btn-lg" data-act="start" data-type="exam" data-id="${e.id}"><span class="cta-t"><span>Start test prep</span><small>10 questions from these chapters, weakest topics first</small></span>${ic('chev')}</button></div>
+   ${countdownPlanHtml(e)}
    <section class="rs"><h2 class="rs-h"><span class="rs-n">What's on it</span></h2><ul class="gl">${ws.map(w => `<li>${esc(w.chap ? w.chap + '. ' : '')}${esc(w.title)}: ${w.nodes.map(n => esc(n.name)).join(', ')}</li>`).join('')}</ul></section>
    ${TESTFMT[C.id] ? `<section class="rs"><h2 class="rs-h"><span class="rs-n">What the questions look like</span></h2><ul class="gl">${TESTFMT[C.id].map(t => `<li>${t}</li>`).join('')}</ul><p class="lsub" style="margin-top:6px">Based on your own ${C.name} tests this term. Practice in Margin uses the same formats.</p></section>` : ''}
    <section class="rs"><h2 class="rs-h"><span class="rs-n">Study in this order</span></h2><p class="lsub">Weakest first. Each topic has the idea, the key facts, one worked example and the traps that cost marks.</p></section>

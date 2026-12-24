@@ -200,7 +200,9 @@ document.addEventListener('click', e => {
       toast(`${INKS.find(x => x.id === id).n} ink in use`);
       break;
     case 'appear':
+      if (!ownsTheme(id)) break;
       S.appearance = id;
+      LIBTAB = 'appear';
       applyAppearance();
       save();
       if (b.dataset.stay) settings();

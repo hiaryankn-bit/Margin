@@ -103,6 +103,8 @@ function recommended(cid) {
   return (ns.find(n => !S.stars[n.key]) || ns.slice().sort((a, b) => mastery(a.key) - mastery(b.key))[0]).key;
 }
 const owns = id => !!S.own[id];
+const themeKey = id => 't:' + id;
+const ownsTheme = id => id === 'night' || !!S.own[themeKey(id)];
 const collCount = () => Object.keys(S.own).filter(k => S.own[k]).length;
 function addXp(n) {
   if (n <= 0) return;
@@ -127,6 +129,10 @@ function grantPass(l) {
     return { t: 'gems', n: 20, txt: '20 gems' };
   }
   const r = passReward(l);
+  if (r.t === 'theme') {
+    S.own[themeKey(r.id)] = 1;
+    return { ...r, txt: `${rewardText(r)} unlocked` };
+  }
   if (r.t === 'gems') {
     S.gems += r.n;
     return { ...r, txt: `${r.n} gems` };
@@ -156,6 +162,11 @@ function syncPass() {
     grantPass(S.passLv);
     n++;
   }
+  for (const a of APPEAR)
+    if (a.lv <= lv && !ownsTheme(a.id)) {
+      S.own[themeKey(a.id)] = 1;
+      n++;
+    }
   if (n) toast(`${n} milestone reward${n > 1 ? 's' : ''} unlocked`);
 }
 function checkQuests() {

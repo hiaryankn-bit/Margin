@@ -16,12 +16,7 @@ function rollItem(rar) {
     r -= pr[k];
   }
   const tr = Math.random();
-  const pool =
-    tr < 0.65
-      ? CARDS.map(x => ({ ...x, kind: 'card' }))
-      : tr < 0.87
-        ? INKS.map(x => ({ ...x, kind: 'ink' }))
-        : APPEAR.map(x => ({ ...x, kind: 'appear' }));
+  const pool = tr < 0.75 ? CARDS.map(x => ({ ...x, kind: 'card' })) : INKS.map(x => ({ ...x, kind: 'ink' }));
   let c = pool.filter(x => x.r === ir);
   if (!c.length) c = pool.filter(x => x.r !== 'C') || pool;
   if (!c.length) c = pool;
@@ -73,8 +68,15 @@ function openPending() {
 }
 function levelUp(lv, from, rewards) {
   const evolved = stageOf(lv) > stageOf(from);
+  const theme = rewards.filter(r => r.t === 'theme').map(r => APPEAR.find(a => a.id === r.id)).pop();
   sfx('done');
-  sparkle(60);
+  sparkle(theme ? 90 : 60);
+  if (theme) {
+    modal(`<div class="levelup"><div class="t-label">Level ${lv} reward</div><div style="display:flex;justify-content:center;margin:20px 0 14px"><span style="width:132px;height:92px;border-radius:14px;background:${theme.bg};box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font-family:var(--math);font-size:34px;color:${theme.fg}">Aa</span></div><h2 class="t-title" style="margin:0">${theme.n}</h2><p class="muted" style="margin:6px 0 0">New theme unlocked</p>
+   <div class="group" style="text-align:left;margin-top:16px">${rewards.filter(r => r.t !== 'theme').map(r => `<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">${r.txt}</span></span>${ic('check', 16, 2)}</div>`).join('')}<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">5 gems level bonus</span></span>${ic('check', 16, 2)}</div></div>
+   <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="appear" data-id="${theme.id}">Use ${theme.n}</button><button class="btn btn-ghost btn-block" data-act="close">Keep current look</button></div></div>`);
+    return;
+  }
   modal(`<div class="levelup"><div class="t-label">Level up</div><div class="lv num" style="margin:8px 0 4px">${lv}</div>${evolved ? `<div style="display:flex;justify-content:center;margin:12px 0">${emblem(128, null, { draw: true })}</div><p style="margin:0 0 8px;font-weight:500">Your emblem reached its ${STAGES[stageOf(lv)][1].toLowerCase()}.</p>` : ''}
    <div class="group" style="text-align:left;margin-top:16px">${rewards.map(r => `<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">${r.txt}</span></span>${ic('check', 16, 2)}</div>`).join('')}<div class="row" style="min-height:44px"><span class="main-t"><span class="t" style="font-weight:400">5 gems level bonus</span></span>${ic('check', 16, 2)}</div></div>
    <div class="stack"><button class="btn btn-primary btn-lg btn-block" data-act="close">Continue</button></div></div>`);

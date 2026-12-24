@@ -250,12 +250,12 @@ const INKS = [
   { id: 'spectrum', n: 'Spectrum', r: 'L', c: 'url(#spec)' }
 ];
 const APPEAR = [
-  { id: 'night', n: 'Night Shift', r: 'C', bg: '#0E131D', fg: '#EEF1F6' },
-  { id: 'paper', n: 'Paper', r: 'C', bg: '#F5F5F2', fg: '#16171A' },
-  { id: 'graphite', n: 'Graphite', r: 'C', bg: '#111214', fg: '#ECECE8' },
-  { id: 'fog', n: 'Fog', r: 'R', bg: '#ECEEF0', fg: '#1B2026' },
-  { id: 'midnight', n: 'Midnight', r: 'E', bg: '#0D1117', fg: '#E6EAF0' },
-  { id: 'chalk', n: 'Chalk', r: 'R', bg: '#FFFFFF', fg: '#000000' }
+  { id: 'night', n: 'Night Shift', r: 'C', lv: 0, bg: '#0E131D', fg: '#EEF1F6' },
+  { id: 'paper', n: 'Paper', r: 'C', lv: 3, bg: '#F5F5F2', fg: '#16171A' },
+  { id: 'fog', n: 'Fog', r: 'R', lv: 6, bg: '#ECEEF0', fg: '#1B2026' },
+  { id: 'graphite', n: 'Graphite', r: 'R', lv: 9, bg: '#111214', fg: '#ECECE8' },
+  { id: 'chalk', n: 'Chalk', r: 'E', lv: 13, bg: '#FFFFFF', fg: '#000000' },
+  { id: 'midnight', n: 'Midnight', r: 'L', lv: 17, bg: '#0D1117', fg: '#E6EAF0' }
 ];
 const DARK_THEMES = ['night', 'graphite', 'midnight'];
 const CARDS = [
@@ -561,6 +561,8 @@ const ACH = [
   }
 ];
 function passReward(lv) {
+  const theme = APPEAR.find(a => a.lv === lv);
+  if (theme) return { t: 'theme', id: theme.id };
   if (lv % 10 === 0) return { t: 'skin' };
   if (lv % 5 === 0) return { t: 'chest', r: 'E' };
   if (lv % 3 === 0) return { t: 'chest', r: 'R' };
@@ -568,7 +570,9 @@ function passReward(lv) {
   return { t: 'pup', k: ['fifty', 'shield', 'skip'][lv % 3] };
 }
 const rewardText = r =>
-  r.t === 'skin'
+  r.t === 'theme'
+    ? `${APPEAR.find(a => a.id === r.id).n} theme`
+    : r.t === 'skin'
     ? 'New ink'
     : r.t === 'chest'
       ? `${RAR[r.r].n} reward`

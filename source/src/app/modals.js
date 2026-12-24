@@ -406,8 +406,8 @@ function settings(confirmReset) {
   modal(`<div class="box-h"><h2 class="t-title">Settings</h2><button class="icon-btn close" data-act="close" aria-label="Close">${ic('x')}</button></div>
    <div class="field"><div><div class="lbl">Your name</div></div><input class="textin" id="nm" style="max-width:180px" value="${esc(S.name)}" aria-label="Your name"></div>
    <div class="field"><div><div class="lbl">Daily goal</div><div class="help">XP you aim for each day</div></div><div class="seg">${goals.map(g => `<button data-act="goal" data-id="${g}" aria-pressed="${S.goal === g}" class="num">${g}</button>`).join('')}</div></div>
-   <div class="field"><div><div class="lbl">Theme</div><div class="help">More in Library, Themes</div></div><div class="seg">${APPEAR.filter(
-     a => owns(a.id)
+   <div class="field"><div><div class="lbl">Theme</div><div class="help">Level up to unlock more</div></div><div class="seg">${APPEAR.filter(
+     a => ownsTheme(a.id)
    )
      .map(
        a =>

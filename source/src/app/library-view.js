@@ -32,10 +32,10 @@ function viewLibrary() {
       }
     ).join('')}</div>`;
   else if (LIBTAB === 'appear')
-    o += `<div class="tiles">${APPEAR.map(x => {
-      const o2 = owns(x.id),
+    o += `<p class="t-label" style="margin:0 2px 12px">Each theme unlocks at a level milestone.</p><div class="tiles">${APPEAR.map(x => {
+      const o2 = ownsTheme(x.id),
         eq = S.appearance === x.id;
-      return `<button class="el ${o2 ? '' : 'locked'} ${eq ? 'eq' : ''}" data-act="${o2 ? 'appear' : 'noop'}" data-id="${x.id}" aria-pressed="${eq}"><span class="z"><span>${RAR[x.r].n}</span><span>${eq ? 'In use' : ''}</span></span><span style="margin:auto;width:64px;height:48px;border-radius:8px;background:${x.bg};box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font-family:var(--math);font-size:22px;color:${x.fg}">${o2 ? 'Aa' : '?'}</span><span class="nm">${o2 ? x.n : 'Not found yet'}</span><span class="rar r-${x.r}"></span></button>`;
+      return `<button class="el ${o2 ? '' : 'locked'} ${eq ? 'eq' : ''}" data-act="${o2 ? 'appear' : 'noop'}" data-id="${x.id}" aria-pressed="${eq}" aria-label="${o2 ? x.n : `${x.n}, unlocks at level ${x.lv}`}"><span class="z"><span>${RAR[x.r].n}</span><span>${eq ? 'In use' : ''}</span></span><span style="margin:auto;width:64px;height:48px;border-radius:8px;background:${x.bg};box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font-family:var(--math);font-size:22px;color:${x.fg}">${o2 ? 'Aa' : '?'}</span><span class="nm">${o2 ? x.n : `Level ${x.lv}`}</span><span class="rar r-${x.r}"></span></button>`;
     }).join('')}</div>`;
   else {
     const items = [

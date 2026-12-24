@@ -41,7 +41,7 @@ const DEF = () => ({
   lessonSeen: {},
   updatedAt: 0,
   migrated: false,
-  own: { graphite: 1, paper: 1, night: 1 },
+  own: { graphite: 1, 't:night': 1 },
   ink: 'graphite',
   appearance: 'night',
   name: '',
@@ -133,8 +133,15 @@ function merge(s) {
   if (!APPEAR.find(a => a.id === o.appearance)) o.appearance = 'night';
   if (!INKS.find(a => a.id === o.ink)) o.ink = 'graphite';
   o.own.graphite = 1;
-  o.own.paper = 1;
-  o.own.night = 1;
+  for (const id of ['fog', 'midnight', 'chalk'])
+    if (o.own[id]) {
+      o.own['t:' + id] = 1;
+      delete o.own[id];
+    }
+  delete o.own.paper;
+  delete o.own.night;
+  o.own['t:night'] = 1;
+  o.own['t:' + o.appearance] = 1;
   delete o.ach._welcomed2;
   o.bestStreak = Math.max(o.bestStreak || 0, o.streak || 0);
   return o;

@@ -44,6 +44,15 @@ function go(name) {
   $('#app').innerHTML = fixM(`<div class="page${name === 'ask' ? ' askpage' : ''}">${h}</div>`);
   scrollTo(0, 0);
   after();
+  // innerHTML replaces the page, so move keyboard and screen-reader focus to the new heading
+  // instead of leaving it on a detached nav button.
+  const label = (NAV.find(n => n[0] === name) || [])[1];
+  if (label) document.title = `${label} · Margin`;
+  const h1 = $('#app h1');
+  if (h1 && document.activeElement && document.activeElement !== document.body && !$('#app').contains(document.activeElement)) {
+    h1.tabIndex = -1;
+    h1.focus({ preventScroll: true });
+  }
   if (name === 'ask') {
     showRoute();
     renderMsgs();

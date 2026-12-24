@@ -419,6 +419,7 @@ function settings(confirmReset) {
    <div class="field"><div><div class="lbl">Sound</div></div><button class="switch" role="switch" aria-checked="${!S.muted}" data-act="tset" data-id="muted" aria-label="Sound"></button></div>
    <div class="field kbdrow"><div><div class="lbl">Keyboard</div><div class="help"><span class="kbd">1</span>–<span class="kbd">4</span> answer · <span class="kbd">↵</span> continue · <span class="kbd">H</span> hint · <span class="kbd">F</span> focus · <span class="kbd">Esc</span> close</div></div></div>
    <div class="field"><div><div class="lbl">AI tutor</div><div class="help">${IN_CLAUDE ? 'Works in Claude without a key' : aiCfg() ? `Connected · ${PROV[aiCfg().prov].s} (${esc(aiCfg().model)})` : 'Add an API key from any provider'}</div></div><button class="btn btn-secondary btn-sm" data-act="aisettings">${!IN_CLAUDE && aiCfg() ? 'Change' : 'Set up'}</button></div>
+   <div class="field"><div><div class="lbl">University</div><div class="help">${S.uni ? `LEARN calendar imported ${esc(S.uni.last || '')}` : 'Import courses and dates from Waterloo LEARN'}</div></div><button class="btn btn-secondary btn-sm" data-uni="open">${S.uni ? 'Manage' : 'Connect'}</button></div>
    <div class="field"><div><div class="lbl">Upcoming tests</div><div class="help">${
      upcoming().length
        ? upcoming()

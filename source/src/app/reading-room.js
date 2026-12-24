@@ -122,16 +122,19 @@ function barTitle(label) {
 }
 function feature(m,item) {
   const time=m?.deadline, expired=time&&time<=Date.now(), marking=m?.wstage && m.wstage!=='write';
-  const status = marking?'Marking':expired?'Time up':m?'In progress':item?'Up next':'All clear';
+  // A student with no history has nothing completed, so don't tell them the plan is done.
+  const fresh=!m && !item && !(S.xp>0) && !Object.keys(S.srs||{}).length && Object.values(S.hist||{}).every(d=>!(d&&d.q>0));
+  const status = marking?'Marking':expired?'Time up':m?'In progress':item?'Up next':fresh?'Getting started':'All clear';
   const course=m?.sp.cid || (item && REG[item.k].course.id);
-  const title=m?m.sp.title:item?REG[item.k].name:'Plan complete';
+  const title=m?m.sp.title:item?REG[item.k].name:fresh?'Start your first topic':'Plan complete';
   const body=m?`${(m.log||[]).length} of ${m.base} answered <span>·</span> ${marking?'Written section':expired?'Time is up':time?`<span id="ui-time" data-end="${time}">${Math.ceil((time-Date.now())/60000)} min left</span>`:'Untimed'}`:
-    item?`${KIND_LBL[item.kind]} · ${item.min} min`:'Explore courses or come back tomorrow.';
+    item?`${KIND_LBL[item.kind]} · ${item.min} min`:fresh?'Import your LEARN dates so Margin can plan around them, or pick a topic.':'Explore courses or come back tomorrow.';
   const run=m?'data-act="mockresume"':item?planAction(item):'data-act="nav" data-id="courses"';
   return `<section class="ui-feature">${valley()}<div class="ui-copy">
      <div class="ui-kicker"><i></i>${status}${course?' &nbsp; · &nbsp; '+esc(CREG[course].name):''}</div>
      <h2>${esc(title)}</h2><p>${body}</p>
-     <button class="ui-primary" ${run}>${m?marking?'Continue marking':expired?'Open exam':'Resume exam':item?'Start studying':'View courses'} ${glyph('arrow')}</button>
+     <div class="ui-ctas"><button class="ui-primary" ${run}>${m?marking?'Continue marking':expired?'Open exam':'Resume exam':item?'Start studying':fresh?'Pick a topic':'View courses'} ${glyph('arrow')}</button>
+     ${fresh&&!(S.uni)?'<button class="ui-secondary" data-uni="open">Connect university</button>':''}</div>
     </div>${m?action('options','Exam options','dots'):''}</section>`;
 }
 const planAction = i=>`data-act="plango" data-id="${i.k}" data-t="${i.kind}"`;
@@ -156,6 +159,16 @@ function activity() {
   return `<section class="ui-card ui-activity"><div class="ui-head"><h2>Study activity</h2><button data-act="nav" data-id="stats" aria-label="View statistics">${ic('chev',18)}</button></div>
     <div class="ui-time">${Math.floor(sum/60)}h ${sum%60}m <span>Last 7 days</span></div>
     <div class="ui-chart">${values.map(([d,v],i)=>`<div title="${v} minutes"><span class="sr">${d.toLocaleDateString('en',{weekday:'long'})}, ${v} minutes</span><i style="height:${Math.max(2,Math.round(87*v/peak))}px"></i><span aria-hidden="true">${d.toLocaleDateString('en',{weekday:'short'})}</span></div>`).join('')}</div></section>`;
+}
+function notebookCard() {
+  const n=(S.mistakes||[]).length;
+  if(!n) return '';
+  const counts={};
+  for(const m of S.mistakes) counts[m.nk]=(counts[m.nk]||0)+1;
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  return `<section class="ui-card"><div class="ui-head"><h2>Mistake notebook</h2><button data-uni="notebook" aria-label="Open mistake notebook">${ic('chev',18)}</button></div>
+   <p class="ui-sub">${n} saved mistake${n===1?'':'s'}${top&&REG[top[0]]?`. Most often: ${esc(REG[top[0]].name)} (${top[1]})`:''}.</p>
+   <button class="ui-more" data-uni="notebook">Open notebook ${glyph('arrow',16)}</button></section>`;
 }
 function datesPanel() {
   return `<section class="ui-card ui-exams"><div class="ui-head"><h2>Upcoming exams</h2>
@@ -186,9 +199,9 @@ viewToday = function() {
   return `<div class="ui-wrap">${barTitle('Today')}<div class="ui-inner">
     <div class="ui-intro"><div><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
     <h1>${greet()}${S.name?', <em>'+esc(S.name)+'</em>':''}</h1></div>
-    <button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button></div>
-    ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}</div>
-     <aside class="ui-column">${activity()}${datesPanel()}</aside></div></div></div>`;
+    ${liveStreak()>0?`<button class="ui-streak" data-act="level">${ic('flame',18,1.9)} ${liveStreak()}<span>-day streak</span></button>`:''}</div>
+    ${feature(m,plan.items[0])}<div class="ui-layout"><div class="ui-column">${planList(plan)}${notebookCard()}</div>
+     <aside class="ui-column">${activity()}${datesPanel()}${typeof uniCardHtml==='function'?uniCardHtml():''}</aside></div></div></div>`;
 };
 viewCourses = function() {
   if(detail) return '<button class="ui-back" data-ui="overview">'+ic('back')+' All courses</button>'+original.viewCourses();

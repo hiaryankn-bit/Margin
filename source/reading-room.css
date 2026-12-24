@@ -248,3 +248,17 @@
  .ui-course .motif{width:43%}
  .ui-activity{padding-top:13px;border-top:1px solid var(--line)}
 }
+.ui-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ui-secondary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:500;color:inherit;background:transparent;border:1px solid currentColor;opacity:.85}
+.ui-secondary:hover{opacity:1}
+.ui-uni .ui-sub{margin-bottom:4px}
+.uni-status{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin:4px 0 8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;line-height:1.5}
+.uni-status span{color:var(--muted)}
+.uni-status.on b{color:var(--good)}
+.uni-h{font-size:15px;font-weight:600;margin:18px 0 8px}
+.uni-steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.uni-note{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0}
+.uni-note b{color:var(--ink-2)}
+.uni-pick{cursor:pointer;gap:12px}
+.uni-pick input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+.uni-mlist{margin:8px 0 12px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink-2)}

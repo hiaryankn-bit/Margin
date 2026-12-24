@@ -68,6 +68,7 @@
   "app/modals",
   "app/events",
   "app/reading-room",
+  "app/university",
   "app/boot"
  ],
  "generatorTests": [

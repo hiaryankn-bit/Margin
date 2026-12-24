@@ -54,6 +54,7 @@ const DEF = () => ({
   remindAt: '19:00',
   exams: [],
   flags: [],
+  uni: null,
   seenVer: ''
 });
 // Progress can arrive from a file or another device: saved questions are HTML, so strip anything that could run code
@@ -127,6 +128,17 @@ function merge(s) {
   o.exams = Array.isArray(s.exams)
     ? s.exams.filter(e => e && typeof e === 'object' && Array.isArray(e.worlds) && typeof e.date === 'string')
     : [];
+  o.uni =
+    s.uni && typeof s.uni === 'object' && Array.isArray(s.uni.courses)
+      ? {
+          inst: 'uwaterloo',
+          method: 'ics',
+          file: String(s.uni.file || '').slice(0, 80),
+          last: String(s.uni.last || '').slice(0, 40),
+          courses: s.uni.courses.filter(id => CREG[id]),
+          syncs: Array.isArray(s.uni.syncs) ? s.uni.syncs.filter(x => x && typeof x === 'object').slice(-20) : []
+        }
+      : null;
   if (typeof o.name !== 'string') o.name = '';
   o.pendingChests = Array.isArray(s.pendingChests) ? s.pendingChests : [];
   if (!CREG[o.course]) o.course = 'm135';

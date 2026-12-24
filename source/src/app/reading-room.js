@@ -182,8 +182,12 @@ function countdownCard() {
     ? `data-act="start" data-type="node" data-id="${esc(now.keys[0])}"`
     : `data-act="start" data-type="exam" data-id="${esc(e.id)}"`;
   const headline=P.dl===0?'Exam today':P.dl===1?'1 day left':`${P.dl} days left`;
+  const missed=typeof missedStudyDays==='function'&&!studiedOn(dayStr())?missedStudyDays(e):[];
+  const canNotify='Notification' in window&&Notification.permission==='default';
+  const alert=missed.length?`<div class="cd-missed" role="status"><span><b>You missed ${esc(missedLabel(missed))}</b><small>Its topics are now spread over the ${P.dl} day${P.dl===1?'':'s'} left. A session today catches you up.</small></span>
+     <span class="cd-missed-acts"><button class="cd-go" ${startAttrs}>Catch up ${ic('chev',16)}</button><button class="cd-dismiss" data-ui="cdack" data-id="${esc(e.id)}">Dismiss</button></span></div>`:'';
   return `<section class="ui-card ui-countdown" ${tint(e.course)}><div class="ui-head"><h2>Exam countdown</h2><button data-act="guide" data-id="${esc(e.id)}" aria-label="Open the full countdown plan">${ic('chev',18)}</button></div>
-   <div class="cd-top"><span class="cd-big">${headline}</span><small>${courseDot(e.course)}${esc(e.title)}</small></div>
+   <div class="cd-top"><span class="cd-big">${headline}</span><small>${courseDot(e.course)}${esc(e.title)}</small></div>${alert}
    <div class="cd-ready"><div class="cd-bar" role="progressbar" aria-label="Topics ready" aria-valuemin="0" aria-valuemax="${P.total}" aria-valuenow="${P.ready}"><i style="width:${Math.round(P.ready*100/P.total)}%"></i></div><small>${P.ready} of ${P.total} topics ready</small></div>
    <ol class="cd-pips" aria-label="Days until the exam">${pips.map((d,i)=>{
      const dt=dayOffset(d.off);
@@ -191,6 +195,7 @@ function countdownCard() {
    }).join('')}</ol>
    <div class="cd-today"><span><b>Today: ${COUNTDOWN_LBL[now.kind]}</b>${now.keys.length?`<small>${now.keys.map(k=>esc(REG[k].name)).join(', ')}</small>`:''}</span>
    <button class="cd-go" ${startAttrs}>Start ${ic('chev',16)}</button></div>
+   ${canNotify?'<button class="cd-notify" data-ui="cdnotify">Remind me if I miss a study day</button>':''}
    <button class="ui-more" data-act="guide" data-id="${esc(e.id)}">Full countdown plan ${glyph('arrow',16)}</button></section>`;
 }
 function datesPanel() {
@@ -279,6 +284,12 @@ document.addEventListener('click',e=>{
     case 'options':uiModal('Saved exam',mockResumeHtml());break;
     case 'overview':overviewRequested=true;go('courses');break;
     case 'extended':extended=!extended;go('today');break;
+    case 'cdack':{
+      const ex=(S.exams||[]).find(x=>x.id===id);
+      if(ex){countdownTrack(ex).ack=dayStr(dayOffset(-1));save();}
+      go('today');break;
+    }
+    case 'cdnotify':cdEnableReminders();break;
   }
 },true);
 

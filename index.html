@@ -1035,6 +1035,14 @@ details.ga{border:1px solid var(--line);border-radius:12px;padding:10px 12px}det
 .cd-today>span{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px}
 .cd-go{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:99px;background:var(--violet);color:var(--bg)}
 .cd-go:hover{opacity:.9}
+.cd-missed{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--violet) 45%,var(--line));background:color-mix(in srgb,var(--violet) 10%,transparent)}
+.cd-missed>span:first-child{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.cd-missed small{font-size:13px;color:var(--muted);line-height:1.5}
+.cd-missed-acts{display:flex;align-items:center;gap:8px}
+.cd-dismiss{font-size:13px;font-weight:600;padding:8px 10px;border-radius:99px;color:var(--muted)}
+.cd-dismiss:hover{color:var(--ink)}
+.cd-notify{align-self:flex-start;font-size:13px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.cd-notify:hover{color:var(--ink)}
 .cd-days{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
 .cd-day{display:flex;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
 .cd-when{flex:none;width:112px;color:var(--muted)}
@@ -48205,6 +48213,7 @@ const DEF = () => ({
   exams: [],
   flags: [],
   uni: null,
+  cdTrack: {},
   seenVer: ''
 });
 // Progress can arrive from a file or another device: saved questions are HTML, so strip anything that could run code
@@ -49524,6 +49533,100 @@ function countdownPlanHtml(e) {
      })
      .join('')}</ol></section>`;
 }
+// A study day counts as done with any answered question or five minutes of study.
+const studiedOn = ds => {
+  const h = S.hist && S.hist[ds];
+  return !!(h && (h.q > 0 || h.ms >= 5 * 60000));
+};
+function countdownTrack(e) {
+  if (!S.cdTrack || typeof S.cdTrack !== 'object') S.cdTrack = {};
+  let t = S.cdTrack[e.id];
+  if (!t || typeof t !== 'object') {
+    t = S.cdTrack[e.id] = { from: dayStr(), ack: '', note: '', nudge: '' };
+    save();
+  }
+  return t;
+}
+// Past days of this exam's countdown with no study, newest first. Looks back at most two weeks.
+function missedStudyDays(e) {
+  if (!e || daysUntil(e.date) < 0) return [];
+  const t = countdownTrack(e);
+  const from = dayNum(t.from || dayStr());
+  const ack = t.ack ? dayNum(t.ack) : -Infinity;
+  const out = [];
+  for (let k = 1; k <= 14; k++) {
+    const ds = dayStr(dayOffset(-k));
+    const n = dayNum(ds);
+    if (n < from) break;
+    if (n <= ack) break;
+    if (!studiedOn(ds)) out.push(ds);
+  }
+  return out;
+}
+function countdownExam() {
+  return typeof upcoming === 'function' ? upcoming().find(x => daysUntil(x.date) <= 60 && daysUntil(x.date) > 0) : null;
+}
+function missedLabel(days) {
+  if (days.length !== 1) return `${days.length} study days`;
+  const [y, m, d] = days[0].split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 12);
+  return dayNum(days[0]) === today() - 1 ? "yesterday's study day" : `${dt.toLocaleDateString('en', { weekday: 'long' })}'s study day`;
+}
+async function cdNotify(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  try {
+    const reg = 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistration());
+    if (reg && reg.showNotification) await reg.showNotification(title, opts);
+    else new Notification(title, opts);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+// No server sends these, so they fire while Margin is open, in a background tab, or when it comes back to the front.
+async function cdReminderCheck() {
+  if (typeof S === 'undefined' || !S) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const e = countdownExam();
+  if (!e) return;
+  const t = countdownTrack(e);
+  const now = dayStr();
+  const missed = missedStudyDays(e);
+  if (missed.length && !studiedOn(now) && t.note !== now) {
+    const sent = await cdNotify('You missed a study day', `You missed ${missedLabel(missed)} for ${e.title}. Today's plan picks up the topics you skipped.`, 'margin-missed');
+    if (sent) {
+      t.note = now;
+      save();
+    }
+  }
+  const [hh, mm] = String(S.remindAt || '19:00').split(':').map(Number);
+  const d = new Date();
+  if (!studiedOn(now) && t.nudge !== now && d.getHours() * 60 + d.getMinutes() >= hh * 60 + mm) {
+    const dl = daysUntil(e.date);
+    const sent = await cdNotify("Today's study day isn't done", `${e.title} is in ${dl} day${dl === 1 ? '' : 's'}. A short session keeps the plan on track.`, 'margin-nudge');
+    if (sent) {
+      t.nudge = now;
+      save();
+    }
+  }
+}
+async function cdEnableReminders() {
+  if (!('Notification' in window)) return toast('This browser can’t show notifications');
+  const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+  if (p === 'granted') {
+    toast('Reminders on', 'check');
+    cdReminderCheck();
+  } else toast('Notifications are blocked in your browser settings');
+  go('today');
+}
+window.addEventListener('load', () => {
+  setTimeout(cdReminderCheck, 3000);
+  setInterval(cdReminderCheck, 60e3);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) cdReminderCheck();
+  });
+});
 function examGuide(id) {
   const e = (S.exams || []).find(x => x.id === id);
   if (!e) return go('today');
@@ -52449,8 +52552,12 @@ function countdownCard() {
     ? `data-act="start" data-type="node" data-id="${esc(now.keys[0])}"`
     : `data-act="start" data-type="exam" data-id="${esc(e.id)}"`;
   const headline=P.dl===0?'Exam today':P.dl===1?'1 day left':`${P.dl} days left`;
+  const missed=typeof missedStudyDays==='function'&&!studiedOn(dayStr())?missedStudyDays(e):[];
+  const canNotify='Notification' in window&&Notification.permission==='default';
+  const alert=missed.length?`<div class="cd-missed" role="status"><span><b>You missed ${esc(missedLabel(missed))}</b><small>Its topics are now spread over the ${P.dl} day${P.dl===1?'':'s'} left. A session today catches you up.</small></span>
+     <span class="cd-missed-acts"><button class="cd-go" ${startAttrs}>Catch up ${ic('chev',16)}</button><button class="cd-dismiss" data-ui="cdack" data-id="${esc(e.id)}">Dismiss</button></span></div>`:'';
   return `<section class="ui-card ui-countdown" ${tint(e.course)}><div class="ui-head"><h2>Exam countdown</h2><button data-act="guide" data-id="${esc(e.id)}" aria-label="Open the full countdown plan">${ic('chev',18)}</button></div>
-   <div class="cd-top"><span class="cd-big">${headline}</span><small>${courseDot(e.course)}${esc(e.title)}</small></div>
+   <div class="cd-top"><span class="cd-big">${headline}</span><small>${courseDot(e.course)}${esc(e.title)}</small></div>${alert}
    <div class="cd-ready"><div class="cd-bar" role="progressbar" aria-label="Topics ready" aria-valuemin="0" aria-valuemax="${P.total}" aria-valuenow="${P.ready}"><i style="width:${Math.round(P.ready*100/P.total)}%"></i></div><small>${P.ready} of ${P.total} topics ready</small></div>
    <ol class="cd-pips" aria-label="Days until the exam">${pips.map((d,i)=>{
      const dt=dayOffset(d.off);
@@ -52458,6 +52565,7 @@ function countdownCard() {
    }).join('')}</ol>
    <div class="cd-today"><span><b>Today: ${COUNTDOWN_LBL[now.kind]}</b>${now.keys.length?`<small>${now.keys.map(k=>esc(REG[k].name)).join(', ')}</small>`:''}</span>
    <button class="cd-go" ${startAttrs}>Start ${ic('chev',16)}</button></div>
+   ${canNotify?'<button class="cd-notify" data-ui="cdnotify">Remind me if I miss a study day</button>':''}
    <button class="ui-more" data-act="guide" data-id="${esc(e.id)}">Full countdown plan ${glyph('arrow',16)}</button></section>`;
 }
 function datesPanel() {
@@ -52546,6 +52654,12 @@ document.addEventListener('click',e=>{
     case 'options':uiModal('Saved exam',mockResumeHtml());break;
     case 'overview':overviewRequested=true;go('courses');break;
     case 'extended':extended=!extended;go('today');break;
+    case 'cdack':{
+      const ex=(S.exams||[]).find(x=>x.id===id);
+      if(ex){countdownTrack(ex).ack=dayStr(dayOffset(-1));save();}
+      go('today');break;
+    }
+    case 'cdnotify':cdEnableReminders();break;
   }
 },true);
 

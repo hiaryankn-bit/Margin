@@ -55,6 +55,7 @@ const DEF = () => ({
   exams: [],
   flags: [],
   uni: null,
+  cdTrack: {},
   seenVer: ''
 });
 // Progress can arrive from a file or another device: saved questions are HTML, so strip anything that could run code

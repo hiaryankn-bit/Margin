@@ -274,6 +274,100 @@ function countdownPlanHtml(e) {
      })
      .join('')}</ol></section>`;
 }
+// A study day counts as done with any answered question or five minutes of study.
+const studiedOn = ds => {
+  const h = S.hist && S.hist[ds];
+  return !!(h && (h.q > 0 || h.ms >= 5 * 60000));
+};
+function countdownTrack(e) {
+  if (!S.cdTrack || typeof S.cdTrack !== 'object') S.cdTrack = {};
+  let t = S.cdTrack[e.id];
+  if (!t || typeof t !== 'object') {
+    t = S.cdTrack[e.id] = { from: dayStr(), ack: '', note: '', nudge: '' };
+    save();
+  }
+  return t;
+}
+// Past days of this exam's countdown with no study, newest first. Looks back at most two weeks.
+function missedStudyDays(e) {
+  if (!e || daysUntil(e.date) < 0) return [];
+  const t = countdownTrack(e);
+  const from = dayNum(t.from || dayStr());
+  const ack = t.ack ? dayNum(t.ack) : -Infinity;
+  const out = [];
+  for (let k = 1; k <= 14; k++) {
+    const ds = dayStr(dayOffset(-k));
+    const n = dayNum(ds);
+    if (n < from) break;
+    if (n <= ack) break;
+    if (!studiedOn(ds)) out.push(ds);
+  }
+  return out;
+}
+function countdownExam() {
+  return typeof upcoming === 'function' ? upcoming().find(x => daysUntil(x.date) <= 60 && daysUntil(x.date) > 0) : null;
+}
+function missedLabel(days) {
+  if (days.length !== 1) return `${days.length} study days`;
+  const [y, m, d] = days[0].split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 12);
+  return dayNum(days[0]) === today() - 1 ? "yesterday's study day" : `${dt.toLocaleDateString('en', { weekday: 'long' })}'s study day`;
+}
+async function cdNotify(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  try {
+    const reg = 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistration());
+    if (reg && reg.showNotification) await reg.showNotification(title, opts);
+    else new Notification(title, opts);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+// No server sends these, so they fire while Margin is open, in a background tab, or when it comes back to the front.
+async function cdReminderCheck() {
+  if (typeof S === 'undefined' || !S) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const e = countdownExam();
+  if (!e) return;
+  const t = countdownTrack(e);
+  const now = dayStr();
+  const missed = missedStudyDays(e);
+  if (missed.length && !studiedOn(now) && t.note !== now) {
+    const sent = await cdNotify('You missed a study day', `You missed ${missedLabel(missed)} for ${e.title}. Today's plan picks up the topics you skipped.`, 'margin-missed');
+    if (sent) {
+      t.note = now;
+      save();
+    }
+  }
+  const [hh, mm] = String(S.remindAt || '19:00').split(':').map(Number);
+  const d = new Date();
+  if (!studiedOn(now) && t.nudge !== now && d.getHours() * 60 + d.getMinutes() >= hh * 60 + mm) {
+    const dl = daysUntil(e.date);
+    const sent = await cdNotify("Today's study day isn't done", `${e.title} is in ${dl} day${dl === 1 ? '' : 's'}. A short session keeps the plan on track.`, 'margin-nudge');
+    if (sent) {
+      t.nudge = now;
+      save();
+    }
+  }
+}
+async function cdEnableReminders() {
+  if (!('Notification' in window)) return toast('This browser can’t show notifications');
+  const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+  if (p === 'granted') {
+    toast('Reminders on', 'check');
+    cdReminderCheck();
+  } else toast('Notifications are blocked in your browser settings');
+  go('today');
+}
+window.addEventListener('load', () => {
+  setTimeout(cdReminderCheck, 3000);
+  setInterval(cdReminderCheck, 60e3);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) cdReminderCheck();
+  });
+});
 function examGuide(id) {
   const e = (S.exams || []).find(x => x.id === id);
   if (!e) return go('today');

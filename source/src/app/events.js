@@ -205,8 +205,11 @@ document.addEventListener('click', e => {
       LIBTAB = 'appear';
       applyAppearance();
       save();
-      if (b.dataset.stay) settings();
-      else go('library');
+  if (b.dataset.stay) settings();
+  else {
+    closeModal();
+    go('library');
+  }
       break;
     case 'buy': {
       const P = { chestR: 30, freeze: 20, fifty: 5, shield: 8, skip: 4 }[id];

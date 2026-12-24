@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F5F2">
+<meta name="theme-color" content="#0E131D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -974,6 +974,84 @@ details.ga{border:1px solid var(--line);border-radius:12px;padding:10px 12px}det
  .ui-cover strong{font-size:30px}
  .ui-course .motif{width:43%}
  .ui-activity{padding-top:13px;border-top:1px solid var(--line)}
+}
+
+/* ===== Night Shift: default theme =====
+   Deep slate, course hues as the colour system, one amber card for the next action.
+   Tokens cover both the shell (shell4.html) and the study views (reading-room.css). */
+:root[data-theme="night"]{
+ --bg:#0E131D;--surface:#161D2B;--surface-2:#1C2433;--surface-3:#242D3E;--line:#263043;--line-2:#34405A;
+ --ink:#EEF1F6;--ink-2:#C3CAD6;--muted:#97A1B2;--faint:#6B768A;
+ --primary:#EEF1F6;--on-primary:#0E131D;
+ --amber:#FFB547;--on-amber:#1A1206;
+ --gold:#FFB547;--gold-soft:#2E2414;--gold-line:#6E5424;
+ --good:#4FD1A5;--good-soft:#122B25;--bad:#FF7A6B;--bad-soft:#331C1C;
+ --c-m135:#7AA2FF;--c-m137:#4FD1A5;--c-chem:#FF7A6B;--c-phys:#FFB547;--c-chlab:#45C9BA;--c-phlab:#B096F2;
+ --tone-m135:#7AA2FF;--tone-m137:#4FD1A5;--tone-chem:#FF7A6B;--tone-phys:#FFB547;--tone-chlab:#45C9BA;--tone-phlab:#B096F2;
+ --rail:#0B1018;--violet:#FFB547;--soft:#2A2416;--mist:#FFB547;--chart:#34405A;
+ --panel-shadow:none;--shadow-pop:0 1px 2px rgba(0,0,0,.35),0 18px 44px rgba(0,0,0,.55);
+ --r:12px;--r-lg:18px;
+ color-scheme:dark}
+
+/* One type family: Geist, bold for display. Serif headings from the reading room are retired here. */
+[data-theme=night] .ui-intro h1,[data-theme=night] .ui-cover strong,[data-theme=night] .ui-head h2,[data-theme=night] .t-title{font-family:var(--font-sans);font-weight:700;letter-spacing:-.035em;line-height:1.12}
+[data-theme=night] .ui-intro h1{font-size:clamp(30px,3.2vw,44px)}
+[data-theme=night] .ui-intro h1 em{font-style:normal;color:var(--ink)}
+[data-theme=night] .t-title{font-size:clamp(28px,2.6vw,36px)}
+[data-theme=night] .t-sub{font-size:var(--fs-sm);line-height:1.55;margin-top:8px;max-width:60ch}
+[data-theme=night] .ui-head h2{font-size:18px;letter-spacing:-.02em}
+
+/* Navigation: neutral selection, amber stays reserved for the next action */
+[data-theme=night] #side{border-right:1px solid var(--line)}
+[data-theme=night] #side .nav[aria-current=page],[data-theme=night] #side .nav[aria-current=page] svg{color:var(--ink);background:var(--surface-2)}
+[data-theme=night] .ui-header{background:var(--bg)}
+[data-theme=night] .ui-user b{background:var(--surface-3);color:var(--ink)}
+[data-theme=night] .tabbar .tab[aria-current=page]{color:var(--ink)}
+
+/* Next-action card: amber sunset */
+[data-theme=night] .ui-feature{background:var(--amber);color:var(--on-amber);border-radius:22px}
+[data-theme=night] .ui-feature h2{color:var(--on-amber);font-weight:700;letter-spacing:-.035em}
+[data-theme=night] .ui-feature p{color:#4A3412}
+[data-theme=night] .ui-kicker{color:#5C3F12}
+[data-theme=night] .ui-feature>.ui-icon{color:var(--on-amber);background:#ffffff55}
+[data-theme=night] .ui-primary{background:var(--on-amber);color:var(--amber);border-radius:12px;box-shadow:none;font-weight:600}
+[data-theme=night] .ui-primary:hover{background:#2E2110}
+[data-theme=night] .night-stars{display:none}
+[data-theme=night] .valley{filter:none}
+[data-theme=night] #sky stop:first-child{stop-color:#FFD48C}
+[data-theme=night] #sky stop:nth-child(2){stop-color:#FFC56A}
+[data-theme=night] #sky stop:last-child{stop-color:#F59E4B}
+[data-theme=night] .v-sun{fill:#FFF1D0}
+[data-theme=night] .v-r1 path{fill:#F2A65A}
+[data-theme=night] .v-r2 path{fill:#D98A4E}
+[data-theme=night] .v-r3 path{fill:#B26E48}
+[data-theme=night] .v-water{fill:#F7C27A}
+[data-theme=night] .v-glint{fill:#FFF1D0}
+[data-theme=night] .v-r4 path{fill:#6E5249}
+[data-theme=night] .v-r5 path{fill:#45394A}
+[data-theme=night] .v-r6 path{fill:#2B2A3A}
+[data-theme=night] .v-r7 path,[data-theme=night] .v-pines path{fill:#161A26}
+[data-theme=night] .v-birds{stroke:#5C3F12}
+
+/* Cards come back as solid slate panels */
+[data-theme=night] .ui-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px 6px}
+[data-theme=night] .ui-exams{border-top:1px solid var(--line)}
+[data-theme=night] .ui-plan .ui-track{background:var(--surface-3)}
+[data-theme=night] .ui-course{background:var(--surface);border-color:var(--line);border-radius:var(--r-lg)}
+[data-theme=night] .ui-cover{background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
+[data-theme=night] .ui-streak{border-color:var(--line)}
+[data-theme=night] .ui-chart div:last-child i{background:var(--amber)}
+[data-theme=night] .ui-task:hover strong,[data-theme=night] .ui-exam:hover strong{color:var(--ink)}
+[data-theme=night] .ui-wrap :focus-visible,[data-theme=night] #side :focus-visible{outline-color:var(--amber)}
+
+/* Shell surfaces */
+[data-theme=night] .modal{background:rgba(4,7,12,.62)}
+[data-theme=night] .seg{background:var(--surface-2)}
+
+@media(max-width:740px){
+ [data-theme=night] .ui-feature{border-radius:18px}
+ [data-theme=night] .ui-card{padding:16px 16px 4px;border-radius:16px}
+ [data-theme=night] .ui-intro h1{font-size:clamp(26px,7.4vw,34px)}
 }
 </style>
 </head>
@@ -47669,12 +47747,14 @@ const INKS = [
   { id: 'spectrum', n: 'Spectrum', r: 'L', c: 'url(#spec)' }
 ];
 const APPEAR = [
+  { id: 'night', n: 'Night Shift', r: 'C', bg: '#0E131D', fg: '#EEF1F6' },
   { id: 'paper', n: 'Paper', r: 'C', bg: '#F5F5F2', fg: '#16171A' },
   { id: 'graphite', n: 'Graphite', r: 'C', bg: '#111214', fg: '#ECECE8' },
   { id: 'fog', n: 'Fog', r: 'R', bg: '#ECEEF0', fg: '#1B2026' },
   { id: 'midnight', n: 'Midnight', r: 'E', bg: '#0D1117', fg: '#E6EAF0' },
   { id: 'chalk', n: 'Chalk', r: 'R', bg: '#FFFFFF', fg: '#000000' }
 ];
+const DARK_THEMES = ['night', 'graphite', 'midnight'];
 const CARDS = [
   [
     'euclid',
@@ -48039,9 +48119,9 @@ const DEF = () => ({
   lessonSeen: {},
   updatedAt: 0,
   migrated: false,
-  own: { graphite: 1, paper: 1 },
+  own: { graphite: 1, paper: 1, night: 1 },
   ink: 'graphite',
-  appearance: 'paper',
+  appearance: 'night',
   name: '',
   goal: 60,
   passLv: 1,
@@ -48128,10 +48208,11 @@ function merge(s) {
   if (typeof o.name !== 'string') o.name = '';
   o.pendingChests = Array.isArray(s.pendingChests) ? s.pendingChests : [];
   if (!CREG[o.course]) o.course = 'm135';
-  if (!APPEAR.find(a => a.id === o.appearance)) o.appearance = 'paper';
+  if (!APPEAR.find(a => a.id === o.appearance)) o.appearance = 'night';
   if (!INKS.find(a => a.id === o.ink)) o.ink = 'graphite';
   o.own.graphite = 1;
   o.own.paper = 1;
+  o.own.night = 1;
   delete o.ach._welcomed2;
   o.bestStreak = Math.max(o.bestStreak || 0, o.streak || 0);
   return o;
@@ -52056,19 +52137,19 @@ function valley() {
     </defs>
     <path fill="url(#sky)" d="M0 0H660V250H0Z"/>
     <g class="night-stars" fill="white">${Array.from({length:68},(_,i)=>`<circle cx="${250+i*137%410}" cy="${i*59%111}" r="${.35+i%4*.25}"/>`).join("")}</g>
-    <circle fill="#fff4d4" cx="500" cy="87" r="35"/>
+    <circle class="v-sun" fill="#fff4d4" cx="500" cy="87" r="35"/>
     <path fill="#fff" opacity=".38" d="M336 64l106-2-27 3zm153 28 136-3-41 4H462zm3-12-81 3h-91l52-4zM610 32l50-3v4h-80z"/>
-    ${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}
-    ${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}
-    ${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}
-    <path fill="#cdc5ee" d="M0 171H660V250H0Z"/>
-    <path fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
-    ${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}
-    ${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}
-    ${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}
-    ${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}
-    ${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}
-    <path fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
+    <g class="v-r1">${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}</g>
+    <g class="v-r2">${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}</g>
+    <g class="v-r3">${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}</g>
+    <path class="v-water" fill="#cdc5ee" d="M0 171H660V250H0Z"/>
+    <path class="v-glint" fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
+    <g class="v-r4">${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}</g>
+    <g class="v-r5">${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}</g>
+    <g class="v-r6">${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}</g>
+    <g class="v-r7">${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}</g>
+    <g class="v-pines">${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}</g>
+    <path class="v-birds" fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
     <path filter="url(#paper)" opacity=".15" d="M0 0H660V250H0Z"/>
     <path fill="url(#haze)" d="M0 0H660V250H0Z"/>
   </svg>`;
@@ -52131,7 +52212,7 @@ go = function(name) {
   },10000);
 };
 function barTitle(label) {
-  const dark=['graphite','midnight'].includes(S.appearance);
+  const dark=DARK_THEMES.includes(S.appearance);
   return `<div class="ui-header">
     <button class="ui-collapse" data-ui="collapse" aria-label="Toggle sidebar">${glyph('panel')}</button>
     <button class="ui-logo" data-act="nav" data-id="today">${logo}Margin</button>
@@ -52254,7 +52335,7 @@ document.addEventListener('click',e=>{
   switch(ui){
     case 'collapse':document.body.classList.toggle('ui-hidden');break;
     case 'theme':
-      S.appearance=['graphite','midnight'].includes(S.appearance)?'paper':'graphite';
+      S.appearance=DARK_THEMES.includes(S.appearance)?'paper':'night';
       overviewRequested=VIEW.name==='courses'&&!detail;save();go(VIEW.name);$('[data-ui=theme]').focus({preventScroll:true});break;
     case 'search':uiSearch();break;
     case 'hit':closeModal(true);S.course=REG[id].course.id;detail=true;go('courses');openNode(id);break;

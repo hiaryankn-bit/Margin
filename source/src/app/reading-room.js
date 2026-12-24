@@ -35,19 +35,19 @@ function valley() {
     </defs>
     <path fill="url(#sky)" d="M0 0H660V250H0Z"/>
     <g class="night-stars" fill="white">${Array.from({length:68},(_,i)=>`<circle cx="${250+i*137%410}" cy="${i*59%111}" r="${.35+i%4*.25}"/>`).join("")}</g>
-    <circle fill="#fff4d4" cx="500" cy="87" r="35"/>
+    <circle class="v-sun" fill="#fff4d4" cx="500" cy="87" r="35"/>
     <path fill="#fff" opacity=".38" d="M336 64l106-2-27 3zm153 28 136-3-41 4H462zm3-12-81 3h-91l52-4zM610 32l50-3v4h-80z"/>
-    ${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}
-    ${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}
-    ${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}
-    <path fill="#cdc5ee" d="M0 171H660V250H0Z"/>
-    <path fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
-    ${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}
-    ${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}
-    ${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}
-    ${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}
-    ${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}
-    <path fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
+    <g class="v-r1">${ridge([[0,130],[260,94],[340,125],[408,99],[458,134],[505,113],[526,117],[586,75],[623,102],[664,71]],'#b4a9d7',4)}</g>
+    <g class="v-r2">${ridge([[0,160],[300,145],[384,114],[463,150],[561,112],[578,120],[644,85],[664,88]],'#918aca',4)}</g>
+    <g class="v-r3">${ridge([[0,180],[255,112],[295,129],[359,138],[429,170],[552,147],[620,108],[664,100]],'#7370b9',3)}</g>
+    <path class="v-water" fill="#cdc5ee" d="M0 171H660V250H0Z"/>
+    <path class="v-glint" fill="#fff2d9" opacity=".8" d="M380 173l130 1-55 2h-55l21-2zm64 9 120 1-105 2zm-42 12 65-2 35 2z"/>
+    <g class="v-r4">${ridge([[0,128],[270,134],[365,163],[396,179],[425,184],[463,189],[342,218]],'#59569c',2,10)}</g>
+    <g class="v-r5">${ridge([[408,225],[496,198],[538,178],[568,176],[617,143],[666,119]],'#484486',3,15)}</g>
+    <g class="v-r6">${ridge([[0,216],[269,183],[335,203],[358,220],[452,246],[480,251]],'#353471',3,17)}</g>
+    <g class="v-r7">${ridge([[402,254],[512,220],[568,212],[667,169]],'#2d295e',2,24)}</g>
+    <g class="v-pines">${[[552,230,53],[575,221,76],[595,217,48],[608,223,111],[637,206,140],[660,213,100],[327,226,57],[349,239,91],[365,248,54]].map(a=>pine(...a,'#282554')).join('')}</g>
+    <path class="v-birds" fill="none" stroke="#494167" stroke-linecap="round" stroke-width="1.6" d="M411 60q6-1 9 4 2-6 9-7m-34-12q5 0 7 3 2-5 6-5m33 0q4 0 6 3 2-5 7-5"/>
     <path filter="url(#paper)" opacity=".15" d="M0 0H660V250H0Z"/>
     <path fill="url(#haze)" d="M0 0H660V250H0Z"/>
   </svg>`;
@@ -110,7 +110,7 @@ go = function(name) {
   },10000);
 };
 function barTitle(label) {
-  const dark=['graphite','midnight'].includes(S.appearance);
+  const dark=DARK_THEMES.includes(S.appearance);
   return `<div class="ui-header">
     <button class="ui-collapse" data-ui="collapse" aria-label="Toggle sidebar">${glyph('panel')}</button>
     <button class="ui-logo" data-act="nav" data-id="today">${logo}Margin</button>
@@ -233,7 +233,7 @@ document.addEventListener('click',e=>{
   switch(ui){
     case 'collapse':document.body.classList.toggle('ui-hidden');break;
     case 'theme':
-      S.appearance=['graphite','midnight'].includes(S.appearance)?'paper':'graphite';
+      S.appearance=DARK_THEMES.includes(S.appearance)?'paper':'night';
       overviewRequested=VIEW.name==='courses'&&!detail;save();go(VIEW.name);$('[data-ui=theme]').focus({preventScroll:true});break;
     case 'search':uiSearch();break;
     case 'hit':closeModal(true);S.course=REG[id].course.id;detail=true;go('courses');openNode(id);break;

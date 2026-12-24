@@ -41,9 +41,9 @@ const DEF = () => ({
   lessonSeen: {},
   updatedAt: 0,
   migrated: false,
-  own: { graphite: 1, paper: 1 },
+  own: { graphite: 1, paper: 1, night: 1 },
   ink: 'graphite',
-  appearance: 'paper',
+  appearance: 'night',
   name: '',
   goal: 60,
   passLv: 1,
@@ -130,10 +130,11 @@ function merge(s) {
   if (typeof o.name !== 'string') o.name = '';
   o.pendingChests = Array.isArray(s.pendingChests) ? s.pendingChests : [];
   if (!CREG[o.course]) o.course = 'm135';
-  if (!APPEAR.find(a => a.id === o.appearance)) o.appearance = 'paper';
+  if (!APPEAR.find(a => a.id === o.appearance)) o.appearance = 'night';
   if (!INKS.find(a => a.id === o.ink)) o.ink = 'graphite';
   o.own.graphite = 1;
   o.own.paper = 1;
+  o.own.night = 1;
   delete o.ach._welcomed2;
   o.bestStreak = Math.max(o.bestStreak || 0, o.streak || 0);
   return o;

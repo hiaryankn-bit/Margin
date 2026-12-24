@@ -250,12 +250,14 @@ const INKS = [
   { id: 'spectrum', n: 'Spectrum', r: 'L', c: 'url(#spec)' }
 ];
 const APPEAR = [
+  { id: 'night', n: 'Night Shift', r: 'C', bg: '#0E131D', fg: '#EEF1F6' },
   { id: 'paper', n: 'Paper', r: 'C', bg: '#F5F5F2', fg: '#16171A' },
   { id: 'graphite', n: 'Graphite', r: 'C', bg: '#111214', fg: '#ECECE8' },
   { id: 'fog', n: 'Fog', r: 'R', bg: '#ECEEF0', fg: '#1B2026' },
   { id: 'midnight', n: 'Midnight', r: 'E', bg: '#0D1117', fg: '#E6EAF0' },
   { id: 'chalk', n: 'Chalk', r: 'R', bg: '#FFFFFF', fg: '#000000' }
 ];
+const DARK_THEMES = ['night', 'graphite', 'midnight'];
 const CARDS = [
   [
     'euclid',

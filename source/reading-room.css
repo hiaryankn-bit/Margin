@@ -10,6 +10,30 @@
  --violet:#b1a5ff;--soft:#322e51;--mist:#27253f;--chart:#5d5791;
  --tone-m135:#b1a5ff;--tone-m137:#6bd8c8;--tone-chem:#ffad83;--tone-phys:#8dbdfa;
 }
+:root[data-theme=blueprint]{
+ --rail:#0B2440;--violet:#F2C14E;--soft:#1E4670;--mist:#173B62;--chart:#4F7DB3;
+ --tone-m135:#9DBBFF;--tone-m137:#6EDDB4;--tone-chem:#FF9C7E;--tone-phys:#F2C14E;
+}
+[data-theme=blueprint] body{background-image:linear-gradient(#EAF2FC0B 1px,transparent 1px),linear-gradient(90deg,#EAF2FC0B 1px,transparent 1px);background-size:24px 24px;background-attachment:fixed}
+[data-theme=blueprint] #side{border-right:1px solid var(--line)}
+[data-theme=blueprint] #side .nav[aria-current=page],[data-theme=blueprint] #side .nav[aria-current=page] svg{color:var(--ink)}
+[data-theme=blueprint] .ui-primary{background:#F2C14E;color:#0E2A47;box-shadow:none;font-weight:600}
+[data-theme=blueprint] .ui-primary:hover{background:#F6D27A}
+[data-theme=blueprint] .valley{filter:none}
+[data-theme=blueprint] .night-stars{display:none}
+[data-theme=blueprint] #sky stop:first-child{stop-color:#2E6DB0}
+[data-theme=blueprint] #sky stop:nth-child(2){stop-color:#24588F}
+[data-theme=blueprint] #sky stop:last-child{stop-color:#1B4672}
+[data-theme=blueprint] .v-sun,[data-theme=blueprint] .v-glint{fill:#F2C14E}
+[data-theme=blueprint] .v-r1 path{fill:#3F7DBF}
+[data-theme=blueprint] .v-r2 path{fill:#336CA8}
+[data-theme=blueprint] .v-r3 path{fill:#295B90}
+[data-theme=blueprint] .v-water{fill:#4A8AC9}
+[data-theme=blueprint] .v-r4 path{fill:#1F4A78}
+[data-theme=blueprint] .v-r5 path{fill:#183D65}
+[data-theme=blueprint] .v-r6 path{fill:#123254}
+[data-theme=blueprint] .v-r7 path,[data-theme=blueprint] .v-pines path{fill:#0B2440}
+[data-theme=blueprint] .v-birds{stroke:#EAF2FC}
 #side{width:228px;background:var(--rail);padding:0 15px 18px;gap:4px;overflow:auto}
 .ui-logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:650;letter-spacing:-1.15px;height:82px;padding:0 10px;flex:none}
 #side .nav{min-height:41px;gap:13px;padding:0 13px;border-radius:9px;letter-spacing:-.15px}

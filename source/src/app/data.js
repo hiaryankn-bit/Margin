@@ -255,9 +255,10 @@ const APPEAR = [
   { id: 'fog', n: 'Fog', r: 'R', lv: 6, bg: '#ECEEF0', fg: '#1B2026' },
   { id: 'graphite', n: 'Graphite', r: 'R', lv: 9, bg: '#111214', fg: '#ECECE8' },
   { id: 'chalk', n: 'Chalk', r: 'E', lv: 13, bg: '#FFFFFF', fg: '#000000' },
-  { id: 'midnight', n: 'Midnight', r: 'L', lv: 17, bg: '#0D1117', fg: '#E6EAF0' }
+  { id: 'midnight', n: 'Midnight', r: 'L', lv: 17, bg: '#0D1117', fg: '#E6EAF0' },
+  { id: 'blueprint', n: 'Blueprint', r: 'L', lv: 25, bg: '#0E2A47', fg: '#EAF2FC' }
 ];
-const DARK_THEMES = ['night', 'graphite', 'midnight'];
+const DARK_THEMES = ['night', 'graphite', 'midnight', 'blueprint'];
 const CARDS = [
   [
     'euclid',

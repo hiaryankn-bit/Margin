@@ -831,9 +831,10 @@ document.addEventListener('click', e => {
       exAdd();
       break;
     case 'exdel':
-      S.exams = (S.exams || []).filter(e => e.id !== id);
-      save();
-      exams();
+  S.exams = (S.exams || []).filter(e => e.id !== id);
+  save();
+  if (VIEW.main) go(VIEW.name);
+  exams();
       break;
     case 'xshare':
       navigator

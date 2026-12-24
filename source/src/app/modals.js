@@ -231,6 +231,7 @@ function exAdd() {
   save();
   toast(`Added ${EXF.title.trim()}`, 'check');
   EXF = null;
+  if (VIEW.main) go(VIEW.name);
   exams();
 }
 
